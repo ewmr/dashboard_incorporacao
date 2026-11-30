@@ -138,3 +138,27 @@ test("feriados: validação do cadastro", () => {
   assert.match(validarFeriado({ ini: "2026-12-25", fim: "2026-12-20", nome: "x", abrangencia: "ambas" }).erro, /data final/);
   assert.match(validarFeriado({ ini: "2026-12-25", nome: "x", abrangencia: "todas" }).erro, /abrangência/);
 });
+
+/* ---------- Feriados API ---------- */
+import { buscarFeriados, compararComCadastro, paraDia } from "../src/feriadosapi.js";
+
+test("Feriados API: lê o formato documentado, marca facultativos e compara com o cadastro", async () => {
+  let pedido;
+  const fetchFn = async (url, op) => {
+    pedido = { url, auth: op.headers.Authorization };
+    return new Response(JSON.stringify({ ano: "2027", feriados: [
+      { id: "1", data: "01/01/2027", nome: "Confraternização Universal", tipo: "NACIONAL" },
+      { id: "2", data: "08/09/2027", nome: "Nossa Senhora da Luz dos Pinhais", tipo: "MUNICIPAL" },
+      { id: "3", data: "08/02/2027", nome: "Carnaval", tipo: "FACULTATIVO" },
+      { id: "4", data: "19/12/2027", nome: "Emancipação Política do Paraná", tipo: "ESTADUAL" },
+    ], meta: { total: 4 } }));
+  };
+  const sug = await buscarFeriados(2027, "chave-teste", { fetchFn });
+  assert.match(pedido.url, /ano=2027&ibge=4106902&facultativos=true/);
+  assert.equal(pedido.auth, "Bearer chave-teste");
+  const cmp = compararComCadastro(sug, [{ id: 9, ini: "2027-01-01", fim: null, nome: "Confraternização Universal" }, { id: 8, ini: "2027-12-19", nome: "Emancipação do PR" }]);
+  assert.deepEqual(cmp.map(c => [c.ini, c.situacao, c.marcado]), [
+    ["2027-01-01", "cadastrado", false], ["2027-09-08", "novo", true], ["2027-02-08", "novo", false], ["2027-12-19", "cadastrado com outro nome", false]]);
+  await assert.rejects(buscarFeriados(2027, ""), /FERIADOS_API_KEY/);
+  assert.equal(paraDia("2027-05-27"), "2027-05-27");
+});

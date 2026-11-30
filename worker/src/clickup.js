@@ -89,6 +89,7 @@ export function normalizar(cruas, { lerDuracao, campoDuracao } = {}) {
       lbFim: diaDeMs(campo(t, CAMPOS.lbFim)?.value),
       semanaPassada: diaDeMs(campo(t, CAMPOS.semanaPassada)?.value),
       setor: opcao(campo(t, CAMPOS.setor)),
+      marco: campo(t, CAMPOS.marco)?.value === true || campo(t, CAMPOS.marco)?.value === "true",
       codigo: (campo(t, CAMPOS.codigo)?.value || []).map(v => (campo(t, CAMPOS.codigo).type_config?.options || []).find(o => o.id === v)?.label).filter(Boolean),
       responsaveis: (t.assignees || []).map(a => a.username || a.email).filter(Boolean),
       ...(dur ? { duracao: dur } : {}),

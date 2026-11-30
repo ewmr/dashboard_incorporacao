@@ -58,3 +58,9 @@ jobs:
           if [ -z "$CLICKUP_TOKEN" ]; then echo "::warning::Segredo CLICKUP_TOKEN ausente."; exit 0; fi
           printf '%s' "$CLICKUP_TOKEN" | npx wrangler secret put CLICKUP_TOKEN > /dev/null
           echo "Token repassado ao Worker."
+      - name: Repassar a chave da Feriados API ao Worker
+        env: { FERIADOS_API_KEY: "${{ secrets.FERIADOS_API_KEY }}" }
+        run: |
+          if [ -z "$FERIADOS_API_KEY" ]; then echo "::notice::Segredo FERIADOS_API_KEY ausente: a busca de feriados fica desligada."; exit 0; fi
+          printf '%s' "$FERIADOS_API_KEY" | npx wrangler secret put FERIADOS_API_KEY > /dev/null
+          echo "Chave repassada ao Worker."

@@ -28,7 +28,7 @@ LISTAS_PERMITIDAS = "901321778134:makeit"
 ACCESS_TEAM_DOMAIN = ""
 ACCESS_AUD = ""
 # ID do campo de texto "⏱️ Duração (GPI)" ("15d" corridos, "15du" úteis); vazio = dias corridos pelas datas
-CAMPO_DURACAO = ""
+CAMPO_DURACAO = "a0175d30-acb0-431e-a633-19a527dcf051"
 
 [observability]
 enabled = true

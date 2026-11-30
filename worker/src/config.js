@@ -14,6 +14,8 @@ export const CAMPOS = {
   semanaPassada: "943f0c3a-a967-4bd5-8838-b9534e672bcc",        // Data Semana Passada
   lbFim: "aa589ee0-8706-4d52-8146-f69dd117c65f",                // 🗓️ LB data de término — somente leitura
   setor: "3ae0bace-da1d-4444-a177-3646d8d52894",                // Dep. p/ Gantt
+  marco: "76d8f7b4-c8c8-406c-94b0-0abd9933143f",                // 🗓️ Marco (caixa de seleção)
+  duracao: "a0175d30-acb0-431e-a633-19a527dcf051",              // ⏱️ Duração (GPI): "15d" corridos, "15du" úteis
 };
 
 /* Campos que nunca podem ser alterados (briefing, seção 0). A escrita (Pacote 3) recusa qualquer um deles. */

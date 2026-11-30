@@ -5,6 +5,7 @@ import { validarAccess } from "./access.js";
 import { Store } from "./store.js";
 import { rodarRotina } from "./rotina.js";
 import { listasPermitidas } from "./config.js";
+import { buscarFeriados, compararComCadastro } from "./feriadosapi.js";
 import { ehDia, diaDeMs, somaDias, diaDaSemana } from "./motor.js";
 
 const resp = (dados, status = 200) => new Response(JSON.stringify(dados), {
@@ -81,6 +82,26 @@ async function rotear(request, url, env, ctx, email) {
 
   if (p === "/api/feriados" && m === "GET") return resp(await store.feriados());
   if (p === "/api/feriados/log" && m === "GET") return resp(await store.logFeriados());
+  if (p === "/api/feriados/sugestao" && m === "GET") {
+    // prévia da Feriados API para um ano, comparada com o cadastro; nada é gravado aqui
+    const ano = +url.searchParams.get("ano");
+    if (!(ano >= 2020 && ano <= 2100)) return erro(400, "ano inválido");
+    let sug;
+    try { sug = await buscarFeriados(ano, env.FERIADOS_API_KEY); } catch (e) { return erro(502, e.message); }
+    return resp({ ano, fonte: "feriadosapi.com", itens: compararComCadastro(sug, await store.feriados()) });
+  }
+  if (p === "/api/feriados/importar" && m === "POST") {
+    // grava só os itens confirmados na tela
+    const b = await request.json().catch(() => null), itens = Array.isArray(b?.itens) ? b.itens.slice(0, 200) : null;
+    if (!itens) return erro(400, "corpo inválido");
+    const ok = [], falhas = [];
+    for (const it of itens) {
+      const f = validarFeriado(it);
+      if (f.erro) { falhas.push({ item: it, erro: f.erro }); continue; }
+      ok.push(await store.criarFeriado({ ...f, origem: "feriadosapi", ref: typeof it.ref === "string" ? it.ref.slice(0, 80) : null }, email));
+    }
+    return resp({ gravados: ok.length, falhas }, falhas.length && !ok.length ? 400 : 201);
+  }
   if (p === "/api/feriados" && m === "POST") {
     const f = validarFeriado(await request.json().catch(() => null));
     if (f.erro) return erro(400, f.erro);

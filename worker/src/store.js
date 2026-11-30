@@ -54,12 +54,12 @@ export class Store {
   }
 
   async feriados() {
-    const { results } = await this.db.prepare("SELECT id, ini, fim, nome, abrangencia, criado_por, criado_em FROM feriados ORDER BY ini").all();
+    const { results } = await this.db.prepare("SELECT id, ini, fim, nome, abrangencia, criado_por, criado_em, origem, ref FROM feriados ORDER BY ini").all();
     return results;
   }
   async criarFeriado(f, quem) {
-    const r = await this.db.prepare("INSERT INTO feriados (ini, fim, nome, abrangencia, criado_por, criado_em) VALUES (?, ?, ?, ?, ?, ?) RETURNING *")
-      .bind(f.ini, f.fim || null, f.nome, f.abrangencia, quem, agoraIso()).first();
+    const r = await this.db.prepare("INSERT INTO feriados (ini, fim, nome, abrangencia, criado_por, criado_em, origem, ref) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING *")
+      .bind(f.ini, f.fim || null, f.nome, f.abrangencia, quem, agoraIso(), f.origem || "manual", f.ref || null).first();
     await this.logFeriado(quem, "criar", null, r);
     return r;
   }
