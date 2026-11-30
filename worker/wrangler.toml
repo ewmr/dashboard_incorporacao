@@ -28,6 +28,8 @@ LISTAS_PERMITIDAS = "901321778134:makeit"
 ACCESS_TEAM_DOMAIN = ""
 ACCESS_AUD = ""
 # ID do campo de texto "⏱️ Duração (GPI)" ("15d" corridos, "15du" úteis); vazio = dias corridos pelas datas
+# tipos de tarefa tratados como Etapa (1004 = "Etapa"; a lista de teste usa 1002 = "Projeto")
+ETAPA_TIPOS = "1004,1002"  # 1002 só enquanto a lista de teste usar "Projeto" nas tarefas mãe; rever antes das listas reais
 CAMPO_DURACAO = "a0175d30-acb0-431e-a633-19a527dcf051"
 
 [observability]

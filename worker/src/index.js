@@ -17,7 +17,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
-    const auth = await validarAccess(request, env);
+    const auth = acessoLocal(url, env) || await validarAccess(request, env);
     if (auth.erro) return erro(401, auth.erro);
     // escritas exigem um cabeçalho próprio: o navegador não o envia em requisições de outros sites (proteção contra CSRF)
     if (request.method !== "GET" && request.headers.get("X-GPI") !== "1") return erro(403, "requisição sem o cabeçalho da área da GPI");
@@ -33,12 +33,19 @@ export default {
   },
 };
 
+/* Desenvolvimento local (wrangler dev): DEV_EMAIL em .dev.vars dispensa o Access, mas SÓ em localhost.
+   Em produção o endereço é gpi.grupogadens.workers.dev, então isto nunca vale lá. */
+export function acessoLocal(url, env) {
+  if (!env.DEV_EMAIL) return null;
+  return ["localhost", "127.0.0.1"].includes(url.hostname) ? { email: String(env.DEV_EMAIL).toLowerCase() } : null;
+}
+
 async function rotear(request, url, env, ctx, email) {
   const store = new Store(env.DB), m = request.method, p = url.pathname;
   const listas = listasPermitidas(env);
   const listaOk = id => Object.prototype.hasOwnProperty.call(listas, id);
 
-  if (m === "GET" && p === "/api/eu") return resp({ email, listas });
+  if (m === "GET" && p === "/api/eu") return resp({ email, listas, local: !!acessoLocal(url, env) });
 
   if (m === "GET" && p === "/api/listas") {
     const out = [];

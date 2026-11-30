@@ -1,1 +1,52 @@
-<!doctype html><title>Área da GPI</title>
+<!doctype html>
+<html lang="pt-BR" data-inc="Make It">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Área da GPI · Incorporação Grupo Gadens</title>
+<meta name="robots" content="noindex,nofollow">
+<script>try{var t=localStorage.getItem("dash-tema")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="stylesheet" href="painel.css">
+<link rel="stylesheet" href="gpi.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i class="sky"></i><i class="rays"></i><i class="warm"></i><i class="tint"></i></div>
+
+<header class="top" id="top">
+  <nav class="glass navpill" id="nav" aria-label="Páginas da área da GPI">
+    <a class="ni" href="#vinculos" data-p="vinculos"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span class="nl">Vínculos e datas</span></a>
+    <a class="ni" href="#gantt" data-p="gantt"><svg viewBox="0 0 24 24"><path d="M4 4.5v15h16"/><rect x="7" y="7" width="7" height="3" rx="1.5"/><rect x="10" y="12.5" width="8" height="3" rx="1.5"/></svg><span class="nl">Gantt</span></a>
+    <a class="ni" href="#etapas" data-p="etapas"><svg viewBox="0 0 24 24"><rect x="10" y="5" width="10" height="2.6" rx="1.3"/><rect x="4" y="10.7" width="16" height="2.6" rx="1.3"/><rect x="4" y="16.4" width="10" height="2.6" rx="1.3"/></svg><span class="nl">Etapas</span></a>
+    <a class="ni" href="#comparacao" data-p="comparacao"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="11" height="3.2" rx="1.6"/><rect x="4" y="10.4" width="14" height="3.2" rx="1.6" opacity=".45"/><path d="M4 18.5h16"/></svg><span class="nl">Semana passada</span></a>
+    <a class="ni" href="#rede" data-p="rede"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="2.3"/><circle cx="18.5" cy="6" r="2.3"/><circle cx="18.5" cy="18" r="2.3"/><path d="M7.7 11 16.3 7M7.7 13l8.6 4"/></svg><span class="nl">Rede de vínculos</span></a>
+    <a class="ni" href="#agenda" data-p="agenda"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span class="nl">Agenda</span></a>
+    <a class="ni" href="#calendario" data-p="calendario"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="15.5" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg><span class="nl">Dias não úteis</span></a>
+  </nav>
+  <button class="glass circ" id="rodarBtn" aria-label="Ler o ClickUp agora">
+    <svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg>
+  </button>
+  <button class="glass circ" id="temaBtn" aria-label="Alternar tema claro e escuro">
+    <svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+  </button>
+</header>
+
+<main id="main">
+  <div class="gpi-cab">
+    <div>
+      <h1>Área da GPI</h1>
+      <p class="cap" id="cabInfo">Carregando…</p>
+    </div>
+    <div class="gpi-cab-d">
+      <label class="gpi-lista"><span>Cronograma</span><select id="listaSel" aria-label="Cronograma"></select></label>
+      <span class="gpi-quem" id="quem"></span>
+    </div>
+  </div>
+  <div class="gpi-aviso" id="aviso" hidden></div>
+  <section class="page" id="pagina" aria-live="polite"></section>
+</main>
+
+<div class="tip" id="tip" hidden></div>
+<div class="gpi-toast glass" id="toast" hidden role="status"></div>
+<script type="module" src="gpi.js"></script>
+</body>
+</html>

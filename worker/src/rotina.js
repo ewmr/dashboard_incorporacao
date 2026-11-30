@@ -4,7 +4,7 @@
 
 import { Calendario, calcular, lerDuracao, propostasNativas } from "./motor.js";
 import { ClickUp, normalizar, dependenciasNativas } from "./clickup.js";
-import { listasPermitidas } from "./config.js";
+import { listasPermitidas, tiposEtapa } from "./config.js";
 
 /** Datas que mudaram desde a última fotografia (na Fase 1 a rotina nunca escreve, então toda mudança é externa). */
 export function mudancasExternas(anteriores, atuais) {
@@ -21,8 +21,8 @@ export function mudancasExternas(anteriores, atuais) {
 }
 
 /** Prévia de uma lista a partir das tarefas cruas (sem I/O: usada pela rotina e pelos testes). */
-export function previaDaLista({ cruas, feriados, empresa, anteriores, campoDuracao }) {
-  const tarefas = normalizar(cruas, { lerDuracao, campoDuracao });
+export function previaDaLista({ cruas, feriados, empresa, anteriores, campoDuracao, tipos }) {
+  const tarefas = normalizar(cruas, { lerDuracao, campoDuracao, tiposEtapa: tipos });
   const cal = new Calendario(feriados, empresa);
   const r = calcular(tarefas, { calendario: cal });
   const nativas = propostasNativas(tarefas, dependenciasNativas(cruas));
@@ -60,7 +60,7 @@ export async function rodarRotina(env, store, { origem = "cron", quem = null, cl
     for (const [lista, info] of Object.entries(listasPermitidas(env))) {
       const cruas = await cu.tarefasDaLista(lista);
       const anterior = await store.ultimaFoto(lista);
-      const p = previaDaLista({ cruas, feriados, empresa: info.empresa, anteriores: anterior?.tarefas, campoDuracao: env.CAMPO_DURACAO || null });
+      const p = previaDaLista({ cruas, feriados, empresa: info.empresa, anteriores: anterior?.tarefas, campoDuracao: env.CAMPO_DURACAO || null, tipos: tiposEtapa(env) });
       await store.salvarFoto(id, lista, p.tarefas);
       await store.salvarPrevia(id, lista, { lista, nome: info.nome, empresa: info.empresa, fotoAnterior: anterior?.quando || null, ...p, tarefas: undefined });
       resumo[lista] = p.resumo;

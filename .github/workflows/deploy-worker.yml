@@ -1,11 +1,11 @@
 name: Área da GPI — testes e deploy do Worker
 # Testa o motor e o Worker em todo PR que mexe em worker/**; publica o Worker "gpi" na Cloudflare
-# quando worker/** muda na main (ou pelo botão "Run workflow").
+# quando worker/** (ou o app.css do Painel, que a área da GPI reaproveita) muda na main, ou pelo botão "Run workflow".
 # Segredos do repositório: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID e CLICKUP_TOKEN (repassado ao Worker).
 on:
   push:
     branches: [main]
-    paths: ["worker/**", ".github/workflows/deploy-worker.yml"]
+    paths: ["worker/**", "app.css", "vendor/fonts/**", ".github/workflows/deploy-worker.yml"]
   pull_request:
     paths: ["worker/**", ".github/workflows/deploy-worker.yml"]
   workflow_dispatch: {}

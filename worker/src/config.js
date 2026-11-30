@@ -37,3 +37,9 @@ export function listasPermitidas(env = {}) {
   }
   return out;
 }
+
+/** Tipos de tarefa tratados como Etapa: ETAPA_TIPOS ("1004,1002") substitui o padrão (1004, "Etapa"). */
+export function tiposEtapa(env = {}) {
+  const v = String(env.ETAPA_TIPOS || "").split(",").map(x => +x.trim()).filter(Boolean);
+  return v.length ? v : [TIPO_ETAPA];
+}

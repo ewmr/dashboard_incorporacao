@@ -69,8 +69,9 @@ const opcao = c => {
 /**
  * Converte as tarefas cruas de uma lista. `campoDuracao` é o ID do campo de texto opcional
  * "⏱️ Duração (GPI)" ("15d" corridos, "15du" úteis); sem ele, toda duração é em dias corridos.
+ * `tiposEtapa`: IDs de tipo de tarefa tratados como Etapa (padrão: 1004, "Etapa").
  */
-export function normalizar(cruas, { lerDuracao, campoDuracao } = {}) {
+export function normalizar(cruas, { lerDuracao, campoDuracao, tiposEtapa = [TIPO_ETAPA] } = {}) {
   return cruas.map(t => {
     const dur = campoDuracao && lerDuracao ? lerDuracao(texto(t, campoDuracao)) : null;
     return {
@@ -78,7 +79,8 @@ export function normalizar(cruas, { lerDuracao, campoDuracao } = {}) {
       nome: t.name,
       lista: t.list?.id || null,
       pai: t.parent || null,
-      etapa: Number(t.custom_item_id) === TIPO_ETAPA,
+      // Etapa = tarefa mãe (sem pai) com o tipo de tarefa "Etapa" (ou outro tipo configurado em ETAPA_TIPOS)
+      etapa: !t.parent && tiposEtapa.includes(Number(t.custom_item_id)),
       status: t.status?.status || null,
       statusTipo: t.status?.type || "open",
       ini: diaDeMs(t.start_date),

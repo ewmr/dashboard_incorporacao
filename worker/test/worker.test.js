@@ -162,3 +162,19 @@ test("Feriados API: lê o formato documentado, marca facultativos e compara com 
   await assert.rejects(buscarFeriados(2027, ""), /FERIADOS_API_KEY/);
   assert.equal(paraDia("2027-05-27"), "2027-05-27");
 });
+
+test("acesso local: só em localhost e só com DEV_EMAIL; nunca no endereço publicado", async () => {
+  const { acessoLocal } = await import("../src/index.js");
+  assert.deepEqual(acessoLocal(new URL("http://localhost:8787/api/eu"), { DEV_EMAIL: "Dev@X.com" }), { email: "dev@x.com" });
+  assert.equal(acessoLocal(new URL("https://gpi.grupogadens.workers.dev/api/eu"), { DEV_EMAIL: "dev@x.com" }), null);
+  assert.equal(acessoLocal(new URL("http://localhost:8787/api/eu"), {}), null);
+  const r = await worker.fetch(new Request("https://gpi.grupogadens.workers.dev/api/listas"), { DEV_EMAIL: "dev@x.com" }, {});
+  assert.equal(r.status, 401);
+});
+
+test("tipo de Etapa configurável; subtarefa nunca é Etapa", async () => {
+  const { tiposEtapa } = await import("../src/config.js");
+  const cr = [crua("p", { custom_item_id: 1002 }), crua("f", { custom_item_id: 1002, parent: "p" })];
+  assert.deepEqual(normalizar(cr).map(t => t.etapa), [false, false]);
+  assert.deepEqual(normalizar(cr, { tiposEtapa: tiposEtapa({ ETAPA_TIPOS: "1004,1002" }) }).map(t => t.etapa), [true, false]);
+});

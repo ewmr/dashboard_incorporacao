@@ -2,3 +2,7 @@ node_modules/
 .wrangler/
 public/motor.js
 dist/
+dev/semente*.json
+.dev.vars
+public/painel.css
+public/vendor/
