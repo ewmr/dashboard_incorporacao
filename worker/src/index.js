@@ -1,0 +1,109 @@
+/* Worker "gpi": serve a interface da área da GPI (assets estáticos) e a API, e roda a rotina de hora em hora.
+   Toda rota /api/* exige o JWT do Cloudflare Access. Fase 1: nenhuma escrita no ClickUp. */
+
+import { validarAccess } from "./access.js";
+import { Store } from "./store.js";
+import { rodarRotina } from "./rotina.js";
+import { listasPermitidas } from "./config.js";
+import { ehDia, diaDeMs, somaDias, diaDaSemana } from "./motor.js";
+
+const resp = (dados, status = 200) => new Response(JSON.stringify(dados), {
+  status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" },
+});
+const erro = (status, msg) => resp({ erro: msg }, status);
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+    const auth = await validarAccess(request, env);
+    if (auth.erro) return erro(401, auth.erro);
+    // escritas exigem um cabeçalho próprio: o navegador não o envia em requisições de outros sites (proteção contra CSRF)
+    if (request.method !== "GET" && request.headers.get("X-GPI") !== "1") return erro(403, "requisição sem o cabeçalho da área da GPI");
+    try {
+      return await rotear(request, url, env, ctx, auth.email);
+    } catch (e) {
+      console.error(e);
+      return erro(500, "erro interno");
+    }
+  },
+  async scheduled(evento, env, ctx) {
+    ctx.waitUntil(rodarRotina(env, new Store(env.DB), { origem: "cron" }));
+  },
+};
+
+async function rotear(request, url, env, ctx, email) {
+  const store = new Store(env.DB), m = request.method, p = url.pathname;
+  const listas = listasPermitidas(env);
+  const listaOk = id => Object.prototype.hasOwnProperty.call(listas, id);
+
+  if (m === "GET" && p === "/api/eu") return resp({ email, listas });
+
+  if (m === "GET" && p === "/api/listas") {
+    const out = [];
+    for (const [id, info] of Object.entries(listas)) {
+      const pv = await store.ultimaPrevia(id);
+      out.push({ id, ...info, quando: pv?.quando || null, resumo: pv?.resumo || null });
+    }
+    return resp(out);
+  }
+
+  if (m === "GET" && p === "/api/previa") {
+    const lista = url.searchParams.get("lista");
+    if (!listaOk(lista)) return erro(404, "lista não permitida");
+    const [pv, foto] = await Promise.all([store.ultimaPrevia(lista), store.ultimaFoto(lista)]);
+    if (!pv) return erro(404, "a rotina ainda não leu esta lista");
+    return resp({ ...pv, tarefas: foto?.tarefas || [] });
+  }
+
+  if (m === "GET" && p === "/api/comparacao") {
+    // Gantt de hoje sobreposto ao da segunda-feira anterior
+    const lista = url.searchParams.get("lista");
+    if (!listaOk(lista)) return erro(404, "lista não permitida");
+    const hoje = diaDeMs(Date.now());
+    let seg = somaDias(hoje, -((diaDaSemana(hoje) + 6) % 7));
+    if (seg === hoje) seg = somaDias(seg, -7);
+    const pedido = url.searchParams.get("dia");
+    const dia = ehDia(pedido) ? pedido : seg;
+    const ate = new Date(Date.parse(somaDias(dia, 1) + "T03:00:00Z")).toISOString(); // fim do dia em São Paulo
+    const [atual, antes] = await Promise.all([store.ultimaFoto(lista), store.ultimaFoto(lista, ate)]);
+    return resp({ dia, atual, anterior: antes });
+  }
+
+  if (m === "GET" && p === "/api/execucoes") return resp(await store.execucoes());
+
+  if (m === "POST" && p === "/api/rodar") {
+    const ult = (await store.execucoes(1))[0];
+    if (ult && Date.now() - Date.parse(ult.inicio) < 2 * 60e3) return erro(429, "a rotina rodou há menos de 2 minutos");
+    ctx.waitUntil(rodarRotina(env, store, { origem: "manual", quem: email }));
+    return resp({ ok: true, mensagem: "rotina iniciada" }, 202);
+  }
+
+  if (p === "/api/feriados" && m === "GET") return resp(await store.feriados());
+  if (p === "/api/feriados/log" && m === "GET") return resp(await store.logFeriados());
+  if (p === "/api/feriados" && m === "POST") {
+    const f = validarFeriado(await request.json().catch(() => null));
+    if (f.erro) return erro(400, f.erro);
+    return resp(await store.criarFeriado(f, email), 201);
+  }
+  const mf = p.match(/^\/api\/feriados\/(\d+)$/);
+  if (mf && m === "PUT") {
+    const f = validarFeriado(await request.json().catch(() => null));
+    if (f.erro) return erro(400, f.erro);
+    const r = await store.alterarFeriado(+mf[1], f, email);
+    return r ? resp(r) : erro(404, "feriado não encontrado");
+  }
+  if (mf && m === "DELETE") return (await store.excluirFeriado(+mf[1], email)) ? resp({ ok: true }) : erro(404, "feriado não encontrado");
+
+  return erro(404, "rota não encontrada");
+}
+
+export function validarFeriado(b) {
+  if (!b || typeof b !== "object") return { erro: "corpo inválido" };
+  const nome = String(b.nome || "").trim().slice(0, 120);
+  if (!ehDia(b.ini)) return { erro: "data inicial inválida (AAAA-MM-DD)" };
+  if (b.fim && (!ehDia(b.fim) || b.fim < b.ini)) return { erro: "data final inválida" };
+  if (!nome) return { erro: "informe o nome" };
+  if (!["makeit", "gadens", "ambas"].includes(b.abrangencia)) return { erro: "abrangência deve ser makeit, gadens ou ambas" };
+  return { ini: b.ini, fim: b.fim && b.fim !== b.ini ? b.fim : null, nome, abrangencia: b.abrangencia };
+}

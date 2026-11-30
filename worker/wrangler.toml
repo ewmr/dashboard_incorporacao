@@ -1,0 +1,34 @@
+# Worker "gpi" — área da GPI (interface, API e rotina). Deploy pelo workflow .github/workflows/deploy-worker.yml.
+name = "gpi"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+# interface: arquivos estáticos de ./public; a API (/api/*) passa sempre pelo Worker
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+# rotina de hora em hora (minuto 23, longe das rotinas do GitHub Actions)
+[triggers]
+crons = ["23 * * * *"]
+
+# o database_id é preenchido pelo workflow de deploy (o D1 é criado na primeira vez)
+[[d1_databases]]
+binding = "DB"
+database_name = "gpi"
+database_id = "PREENCHIDO_NO_DEPLOY"
+migrations_dir = "migrations"
+
+[vars]
+# só a lista de teste até autorização explícita ("id:empresa", separados por vírgula)
+LISTAS_PERMITIDAS = "901321778134:makeit"
+# Cloudflare Access: enquanto vazios, a API responde 401
+ACCESS_TEAM_DOMAIN = ""
+ACCESS_AUD = ""
+# ID do campo de texto "⏱️ Duração (GPI)" ("15d" corridos, "15du" úteis); vazio = dias corridos pelas datas
+CAMPO_DURACAO = ""
+
+[observability]
+enabled = true

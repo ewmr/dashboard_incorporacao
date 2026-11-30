@@ -1,0 +1,111 @@
+/* Leitura do ClickUp pela API REST (v2), em lote e respeitando a cota.
+   Fase 1: SOMENTE leitura. Não há nenhuma função de escrita neste módulo. */
+
+import { CHAMADAS_POR_MINUTO, CAMPOS, TIPO_ETAPA } from "./config.js";
+import { diaDeMs } from "./motor.js";
+
+const BASE = "https://api.clickup.com/api/v2";
+const espera = ms => new Promise(r => setTimeout(r, ms));
+
+/**
+ * Cliente com limite de ritmo (janela deslizante de 60 s) e nova tentativa no HTTP 429.
+ * `fetchFn` e `agora`/`dormir` podem ser trocados nos testes.
+ */
+export class ClickUp {
+  constructor(token, { fetchFn = fetch, porMinuto = CHAMADAS_POR_MINUTO, agora = () => Date.now(), dormir = espera } = {}) {
+    if (!token) throw new Error("CLICKUP_TOKEN ausente");
+    this.token = token; this.fetch = fetchFn; this.porMinuto = porMinuto; this.agora = agora; this.dormir = dormir;
+    this.janela = []; this.chamadas = 0;
+  }
+  async ritmo() {
+    for (;;) {
+      const t = this.agora();
+      this.janela = this.janela.filter(x => t - x < 60000);
+      if (this.janela.length < this.porMinuto) { this.janela.push(t); return; }
+      await this.dormir(60000 - (t - this.janela[0]) + 50);
+    }
+  }
+  async get(caminho, params = {}) {
+    const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null).map(([k, v]) => [k, String(v)]));
+    const url = `${BASE}${caminho}${q.toString() ? "?" + q : ""}`;
+    for (let tentativa = 0; ; tentativa++) {
+      await this.ritmo();
+      this.chamadas++;
+      const r = await this.fetch(url, { headers: { Authorization: this.token } });
+      if (r.status === 429 && tentativa < 5) {
+        const reset = Number(r.headers.get("X-RateLimit-Reset")) * 1000;
+        const ms = reset && reset > this.agora() ? reset - this.agora() + 500 : 15000 * (tentativa + 1);
+        await this.dormir(Math.min(ms, 65000));
+        continue;
+      }
+      if (r.status >= 500 && tentativa < 2) { await this.dormir(3000 * (tentativa + 1)); continue; }
+      if (!r.ok) throw new Error(`ClickUp ${r.status} em ${caminho}: ${(await r.text()).slice(0, 200)}`);
+      return r.json();
+    }
+  }
+  /** Todas as tarefas da lista, com subtarefas e fechadas, paginando (100 por página). */
+  async tarefasDaLista(listaId) {
+    const out = [];
+    for (let page = 0; page < 100; page++) {
+      const d = await this.get(`/list/${listaId}/task`, { subtasks: true, include_closed: true, archived: false, page });
+      out.push(...(d.tasks || []));
+      if (d.last_page !== false || !(d.tasks || []).length) break;
+    }
+    return out;
+  }
+}
+
+/* ---------- normalização: tarefa da API -> modelo do motor ---------- */
+
+const campo = (t, id) => (t.custom_fields || []).find(c => c.id === id);
+const texto = (t, id) => { const v = campo(t, id)?.value; return typeof v === "string" ? v : v == null ? "" : String(v); };
+const opcao = c => {
+  if (!c || c.value === undefined || c.value === null) return null;
+  const ops = c.type_config?.options || [];
+  const o = ops.find(o => o.id === c.value || String(o.orderindex) === String(c.value));
+  return o ? o.name || o.label : null;
+};
+
+/**
+ * Converte as tarefas cruas de uma lista. `campoDuracao` é o ID do campo de texto opcional
+ * "⏱️ Duração (GPI)" ("15d" corridos, "15du" úteis); sem ele, toda duração é em dias corridos.
+ */
+export function normalizar(cruas, { lerDuracao, campoDuracao } = {}) {
+  return cruas.map(t => {
+    const dur = campoDuracao && lerDuracao ? lerDuracao(texto(t, campoDuracao)) : null;
+    return {
+      id: t.id,
+      nome: t.name,
+      lista: t.list?.id || null,
+      pai: t.parent || null,
+      etapa: Number(t.custom_item_id) === TIPO_ETAPA,
+      status: t.status?.status || null,
+      statusTipo: t.status?.type || "open",
+      ini: diaDeMs(t.start_date),
+      fim: diaDeMs(t.due_date),
+      ms: { ini: t.start_date || null, fim: t.due_date || null },
+      predecessoras: texto(t, CAMPOS.predecessoras).trim(),
+      predecessorasLeitura: texto(t, CAMPOS.predecessorasLeitura),
+      lbFim: diaDeMs(campo(t, CAMPOS.lbFim)?.value),
+      semanaPassada: diaDeMs(campo(t, CAMPOS.semanaPassada)?.value),
+      setor: opcao(campo(t, CAMPOS.setor)),
+      codigo: (campo(t, CAMPOS.codigo)?.value || []).map(v => (campo(t, CAMPOS.codigo).type_config?.options || []).find(o => o.id === v)?.label).filter(Boolean),
+      responsaveis: (t.assignees || []).map(a => a.username || a.email).filter(Boolean),
+      ...(dur ? { duracao: dur } : {}),
+      atualizada: t.date_updated || null,
+      url: t.url || `https://app.clickup.com/t/${t.id}`,
+    };
+  });
+}
+
+/** Dependências nativas ("aguardando"): [{tarefa, dependeDe, lagMs}] sem repetir. */
+export function dependenciasNativas(cruas) {
+  const vistas = new Set(), out = [];
+  for (const t of cruas) for (const d of t.dependencies || []) {
+    const k = `${d.task_id}>${d.depends_on}`;
+    if (!d.task_id || !d.depends_on || vistas.has(k)) continue;
+    vistas.add(k);
+    out.push({ tarefa: d.task_id, dependeDe: d.depends_on, lagMs: Number(d.lag_ms || d.lag || 0) || 0 });
+  }
+  return out;
+}
