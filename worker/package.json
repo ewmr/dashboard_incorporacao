@@ -1,0 +1,9 @@
+{
+  "name": "gpi",
+  "private": true,
+  "type": "module",
+  "description": "Área da GPI: Worker da Cloudflare (interface, API e rotina) e motor de cronograma",
+  "scripts": {
+    "test": "node --test"
+  }
+}
