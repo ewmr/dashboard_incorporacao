@@ -109,34 +109,40 @@ export class Calendario {
 
 /* ---------- durações ---------- */
 
-/** "15d" = 15 dias úteis; "e15d" = 15 dias corridos ("decorridos"). */
+/*
+ * Unidade padrão = dias corridos. Dias úteis só quando pedidos com "du":
+ *   "15d"  = 15 dias corridos      "15du" = 15 dias úteis (pelo calendário de dias não úteis)
+ *   "e15d" também é aceito como corridos (forma antiga, explícita).
+ */
+const RE_DUR = /^(e?)(\d+)(du|d)$/;
 export function lerDuracao(txt) {
-  const m = String(txt ?? "").trim().toLowerCase().replace(/\s+/g, "").match(/^(e?)(\d+)d$/);
-  return m ? { n: +m[2], unidade: m[1] ? "corridos" : "uteis" } : null;
+  const m = String(txt ?? "").trim().toLowerCase().replace(/\s+/g, "").match(RE_DUR);
+  if (!m || (m[1] && m[3] === "du")) return null;
+  return { n: +m[2], unidade: m[3] === "du" ? "uteis" : "corridos" };
 }
-export const formataDuracao = d => (d ? (d.unidade === "corridos" ? "e" : "") + d.n + "d" : "");
+export const formataDuracao = d => (d ? d.n + (d.unidade === "uteis" ? "du" : "d") : "");
 
 /** término a partir do início e da duração (os dois extremos contam: 1d = mesmo dia). */
 export function fimPorDuracao(ini, dur, cal) {
   if (!ini || !dur || dur.n < 1) return ini;
-  return dur.unidade === "corridos" ? somaDias(ini, dur.n - 1) : cal.somaUteis(ini, dur.n - 1);
+  return dur.unidade === "uteis" ? cal.somaUteis(ini, dur.n - 1) : somaDias(ini, dur.n - 1);
 }
-/** duração entre início e término; sem unidade informada, usa dias úteis quando os dois extremos são úteis. */
-export function duracaoEntre(ini, fim, cal, unidade) {
+/** duração entre início e término, em dias corridos salvo quando pedido em dias úteis. */
+export function duracaoEntre(ini, fim, cal, unidade = "corridos") {
   if (!ini || !fim) return null;
-  const u = unidade || (cal.ehUtil(ini) && cal.ehUtil(fim) ? "uteis" : "corridos");
-  return { n: u === "corridos" ? difDias(ini, fim) + 1 : cal.contaUteis(ini, fim), unidade: u };
+  return { n: unidade === "uteis" ? cal.contaUteis(ini, fim) : difDias(ini, fim) + 1, unidade };
 }
 
 /* ---------- campo "🔗 Predecessoras" ---------- */
 
 export const TIPOS = ["TI", "II", "TT", "IT"];
 const RE_ID = /^[a-z0-9][a-z0-9-]*$/;
-const RE_DEF = /^([+-]?)(e?)([+-]?)(\d+)d$/;
+const RE_DEF = /^([+-]?)(e?)([+-]?)(\d+)(du|d)$/;
 
 /**
  * Lê o texto do campo. Exemplos válidos:
- *   "17tpepd0b8p"  "17tpepd0b8p II"  "17tpepd0b8p TI e15d; 86b2x91kq TT; 86b3a07mp II e-5d"
+ *   "17tpepd0b8p"  "17tpepd0b8p II"  "17tpepd0b8p TI 15d; 86b2x91kq TT; 86b3a07mp II -5du"
+ * Defasagem: "15d" = dias corridos (padrão); "15du" = dias úteis.
  * Devolve {vinculos: [{id, tipo, def: {n, unidade}, texto}], erros: [{texto, erro}]}.
  */
 export function lerPredecessoras(txt) {
@@ -155,30 +161,32 @@ export function lerPredecessoras(txt) {
       if (m) {
         if (def) { erro = "defasagem repetida"; break; }
         if (m[1] && m[3]) { erro = "sinal repetido na defasagem"; break; }
+        if (m[2] && m[5] === "du") { erro = `defasagem ambígua: ${t0} (use "d" para corridos ou "du" para úteis)`; break; }
         const sinal = (m[1] || m[3]) === "-" ? -1 : 1;
-        def = { n: sinal * +m[4], unidade: m[2] ? "corridos" : "uteis" };
+        def = { n: sinal * +m[4], unidade: m[5] === "du" ? "uteis" : "corridos" };
         continue;
       }
       erro = /^[a-z]{2}$/i.test(t0) ? `tipo de vínculo inválido: ${t0}` : `trecho não reconhecido: ${t0}`;
       break;
     }
     if (erro) { erros.push({ texto, erro }); continue; }
-    vinculos.push({ id, tipo: tipo || "TI", def: def || { n: 0, unidade: "uteis" }, texto });
+    vinculos.push({ id, tipo: tipo || "TI", def: def || { n: 0, unidade: "corridos" }, texto });
   }
   return { vinculos, erros };
 }
 
+const textoDef = d => (d && d.n !== 0 ? d.n + (d.unidade === "uteis" ? "du" : "d") : "");
 /** Texto canônico de um vínculo (o que a área da GPI grava no campo). */
 export function formataVinculo(v) {
-  const d = v.def && v.def.n !== 0 ? " " + (v.def.unidade === "corridos" ? "e" : "") + v.def.n + "d" : "";
-  return `${v.id}${v.tipo && v.tipo !== "TI" ? " " + v.tipo : d ? " TI" : ""}${d}`;
+  const d = textoDef(v.def);
+  return `${v.id}${v.tipo && v.tipo !== "TI" ? " " + v.tipo : d ? " TI" : ""}${d ? " " + d : ""}`;
 }
 export const formataPredecessoras = vs => vs.map(formataVinculo).join("; ");
 
 /** Versão legível ("Registro de Incorporação (TI +15d); Aprovação do Stand (TT)") */
 export function predecessorasLegiveis(vs, nomeDe) {
   return vs.map(v => {
-    const d = v.def && v.def.n !== 0 ? ` ${v.def.n > 0 ? "+" : "−"}${Math.abs(v.def.n)}d${v.def.unidade === "corridos" ? " corridos" : ""}` : "";
+    const d = v.def && v.def.n !== 0 ? ` ${v.def.n > 0 ? "+" : "−"}${Math.abs(v.def.n)}d${v.def.unidade === "uteis" ? " úteis" : ""}` : "";
     return `${nomeDe(v.id) || v.id} (${v.tipo}${d})`;
   }).join("; ");
 }
@@ -188,16 +196,15 @@ export function predecessorasLegiveis(vs, nomeDe) {
 /**
  * Data exigida pela restrição de um vínculo sobre a sucessora.
  * TI e II restringem o início; TT e IT, o término.
- * TI tem um dia implícito: sem defasagem, a sucessora começa no dia (útil) seguinte ao término.
+ * TI tem um dia implícito: sem defasagem, a sucessora começa no dia seguinte ao término
+ * (dia corrido; com defasagem em "du", o próximo dia útil e a contagem em dias úteis a partir dele).
  */
 export function dataExigida(v, pred, cal) {
   const base = v.tipo === "TI" || v.tipo === "TT" ? pred.fim : pred.ini;
   if (!base) return null;
   const { n, unidade } = v.def;
-  if (v.tipo === "TI") {
-    return unidade === "corridos" ? somaDias(base, 1 + n) : cal.somaUteis(somaDias(base, 1), n);
-  }
-  return unidade === "corridos" ? somaDias(base, n) : cal.somaUteis(base, n);
+  if (v.tipo === "TI") return unidade === "uteis" ? cal.somaUteis(somaDias(base, 1), n) : somaDias(base, 1 + n);
+  return unidade === "uteis" ? cal.somaUteis(base, n) : somaDias(base, n);
 }
 export const restringe = tipo => (tipo === "TI" || tipo === "II" ? "ini" : "fim");
 
@@ -208,9 +215,17 @@ const fechado = t => t === "done" || t === "closed";
 /**
  * tarefas: [{id, nome, lista, pai, etapa: bool, statusTipo: "open"|"custom"|"done"|"closed",
  *            ini, fim, predecessoras: "texto do campo", duracao?: {n, unidade}}]
- * opcoes:  {calendario: Calendario, listas?: [ids permitidos]}
+ * opcoes:  {calendario: Calendario}
  *
- * Devolve {tarefas: Map id -> {ini, fim}, etapas: [...], mudancas: [...], sinalizacoes: [...], erros: [...]}
+ * Qualquer tarefa pode ter predecessoras e qualquer tarefa pode ser predecessora
+ * (Etapa com Etapa, subtarefa com Etapa, Etapa com subtarefa, subtarefa com subtarefa).
+ * Só não vale depender de si mesma, da própria tarefa mãe (ou avó) nem das próprias subtarefas,
+ * porque as datas da mãe são derivadas das filhas.
+ *
+ * Toda tarefa com subtarefas é um bloco: as datas dela são derivadas das descendentes,
+ * e quando ela se move, as descendentes se movem juntas.
+ *
+ * Devolve {tarefas: Map id -> {ini, fim}, linhas, etapas, mudancas, sinalizacoes, erros}.
  * Nada é gravado: o resultado é a prévia que a rotina, a área da GPI e a simulação usam.
  */
 export function calcular(tarefas, opcoes = {}) {
@@ -221,203 +236,227 @@ export function calcular(tarefas, opcoes = {}) {
     if (!filhos.has(t.pai)) filhos.set(t.pai, []);
     filhos.get(t.pai).push(t.id);
   }
+  const temFilhos = id => (filhos.get(id) || []).length > 0;
   const descendentes = id => {
     const out = [], pilha = [...(filhos.get(id) || [])];
     while (pilha.length) { const x = pilha.pop(); out.push(x); pilha.push(...(filhos.get(x) || [])); }
     return out;
   };
-  const etapaDe = id => { let t = porId.get(id); while (t && !t.etapa && t.pai) t = porId.get(t.pai); return t && t.etapa ? t.id : null; };
-  const etapas = [...porId.values()].filter(t => t.etapa);
+  const ancestrais = id => { const out = []; let t = porId.get(id); while (t && t.pai && porId.has(t.pai)) { out.push(t.pai); t = porId.get(t.pai); } return out; };
+  const etapaDe = id => { if (porId.get(id)?.etapa) return id; return ancestrais(id).find(a => porId.get(a).etapa) || null; };
   const erros = [], sinalizacoes = [], mudancas = [];
+  const nome = id => porId.get(id)?.nome || id;
 
-  /* datas derivadas da Etapa: menor início e maior término entre as descendentes com data */
-  function derivadas(eid) {
-    const ds = descendentes(eid).map(x => porId.get(x));
+  /* datas de um bloco: menor início e maior término entre as descendentes com data */
+  function derivadas(id) {
+    const t = porId.get(id);
+    if (!temFilhos(id)) return { ini: t.ini, fim: t.fim, donoFim: null, bloco: false };
     let ini = null, fim = null, donoFim = null;
-    for (const d of ds) {
+    for (const d of descendentes(id).map(x => porId.get(x))) {
       ini = minDia(ini, d.ini);
-      if (d.fim && (!fim || d.fim > fim)) { fim = d.fim; donoFim = d.id; }
+      if (d.fim && (!fim || d.fim > fim)) fim = d.fim;
     }
-    const e = porId.get(eid);
-    if (!ds.length || (!ini && !fim)) return { ini: e.ini, fim: e.fim, donoFim: null, comSubs: ds.length > 0 };
-    return { ini: ini || e.ini, fim: fim || e.fim, donoFim, comSubs: true };
+    /* dona do término: a tarefa de nível mais baixo (sem filhas) que define o maior término */
+    donoFim = descendentes(id).filter(x => !temFilhos(x) && porId.get(x).fim === fim).sort()[0] || null;
+    if (!ini && !fim) return { ini: t.ini, fim: t.fim, donoFim: null, bloco: true };
+    return { ini: ini || t.ini, fim: fim || t.fim, donoFim, bloco: true };
   }
-  const situacao = e => {
-    if (fechado(e.statusTipo)) return "concluida";
-    const algumIniciado = [e, ...descendentes(e.id).map(x => porId.get(x))].some(t => t.statusTipo && t.statusTipo !== "open");
-    return algumIniciado ? "iniciada" : "nao_iniciada";
+  const situacao = id => {
+    const t = porId.get(id);
+    if (fechado(t.statusTipo)) return "concluida";
+    return [t, ...descendentes(id).map(x => porId.get(x))].some(x => x.statusTipo && x.statusTipo !== "open") ? "iniciada" : "nao_iniciada";
   };
 
-  /* vínculos de cada Etapa, validados */
-  const links = new Map(); // sucessora -> [{v, predId, predEtapa}]
+  /* vínculos validados de cada tarefa */
+  const links = new Map(); // sucessora -> [{v, pred}]
   for (const t of porId.values()) {
     const txt = (t.predecessoras || "").trim();
     if (!txt) continue;
-    if (!t.etapa) { erros.push({ tarefa: t.id, texto: txt, erro: "vínculos só valem em Etapas (tarefa mãe)" }); continue; }
     const { vinculos, erros: es } = lerPredecessoras(txt);
     es.forEach(x => erros.push({ tarefa: t.id, ...x }));
-    const ok = [];
+    const ok = [], anc = new Set(ancestrais(t.id)), desc = new Set(descendentes(t.id));
     for (const v of vinculos) {
       const p = porId.get(v.id);
-      if (!p) { erros.push({ tarefa: t.id, texto: v.texto, erro: "tarefa predecessora não encontrada nesta lista" }); continue; }
-      if (p.lista && t.lista && p.lista !== t.lista) { erros.push({ tarefa: t.id, texto: v.texto, erro: "predecessora em outra lista (não há vínculos entre listas)" }); continue; }
-      const pe = etapaDe(p.id);
-      if (p.id === t.id || pe === t.id) { erros.push({ tarefa: t.id, texto: v.texto, erro: "a Etapa não pode depender de si mesma" }); continue; }
-      if (ok.some(o => o.v.id === v.id && o.v.tipo === v.tipo)) { erros.push({ tarefa: t.id, texto: v.texto, erro: "vínculo repetido" }); continue; }
-      ok.push({ v, predId: p.id, predEtapa: pe });
+      let erro = null;
+      if (!p) erro = "tarefa predecessora não encontrada nesta lista";
+      else if (p.lista && t.lista && p.lista !== t.lista) erro = "predecessora em outra lista (não há vínculos entre listas)";
+      else if (p.id === t.id) erro = "a tarefa não pode depender de si mesma";
+      else if (anc.has(p.id)) erro = "a tarefa não pode depender da própria tarefa mãe";
+      else if (desc.has(p.id)) erro = "a tarefa não pode depender das próprias subtarefas";
+      else if (ok.some(o => o.v.id === v.id && o.v.tipo === v.tipo)) erro = "vínculo repetido";
+      if (erro) { erros.push({ tarefa: t.id, texto: v.texto, erro }); continue; }
+      ok.push({ v, pred: p.id });
     }
     if (ok.length) links.set(t.id, ok);
   }
 
-  /* ciclos: vínculos de Etapas em ciclo não são aplicados */
-  const adj = new Map(etapas.map(e => [e.id, []]));
-  for (const [s, ls] of links) for (const l of ls) if (l.predEtapa) adj.get(l.predEtapa)?.push(s);
-  const emCiclo = acharCiclos(adj);
+  /* ordem de cálculo: cada tarefa tem dois momentos —
+     B (aplica os próprios vínculos e move o bloco) e F (datas finais, derivadas das filhas).
+     B(mãe) -> B(filha); F(filha) -> F(mãe); B(x) -> F(x); vínculo P -> S: F(P) -> B(S). */
+  const ids = [...porId.keys()];
+  const montaGrafo = () => {
+    const adj = new Map();
+    const liga = (a, b) => { if (!adj.has(a)) adj.set(a, []); adj.get(a).push(b); };
+    for (const id of ids) {
+      adj.has("B" + id) || adj.set("B" + id, []); adj.has("F" + id) || adj.set("F" + id, []);
+      liga("B" + id, "F" + id);
+      for (const c of filhos.get(id) || []) { liga("B" + id, "B" + c); liga("F" + c, "F" + id); }
+    }
+    for (const [s, ls] of links) for (const l of ls) liga("F" + l.pred, "B" + s);
+    return adj;
+  };
+  let adj = montaGrafo();
+  const comp = componentes(adj);
+  let tirou = false;
   for (const [s, ls] of links) {
     const manter = ls.filter(l => {
-      if (l.predEtapa && emCiclo.has(l.predEtapa) && emCiclo.has(s) && alcanca(adj, s, l.predEtapa)) {
-        erros.push({ tarefa: s, texto: l.v.texto, erro: "ciclo de vínculos" }); return false;
-      }
+      if (comp.get("F" + l.pred) === comp.get("B" + s)) { erros.push({ tarefa: s, texto: l.v.texto, erro: "ciclo de vínculos" }); tirou = true; return false; }
       return true;
     });
     if (manter.length) links.set(s, manter); else links.delete(s);
   }
+  if (tirou) adj = montaGrafo();
+  const ordem = topologica(adj);
 
-  /* ordem topológica (Kahn) sobre as Etapas */
-  const grau = new Map(etapas.map(e => [e.id, 0]));
-  for (const [s, ls] of links) for (const l of ls) if (l.predEtapa && l.predEtapa !== s) grau.set(s, grau.get(s) + 1);
-  const fila = etapas.filter(e => grau.get(e.id) === 0).map(e => e.id), ordem = [];
-  const sucessoras = new Map();
-  for (const [s, ls] of links) for (const l of ls) if (l.predEtapa) { if (!sucessoras.has(l.predEtapa)) sucessoras.set(l.predEtapa, []); sucessoras.get(l.predEtapa).push(s); }
-  while (fila.length) {
-    const id = fila.shift(); ordem.push(id);
-    for (const s of sucessoras.get(id) || []) { grau.set(s, grau.get(s) - 1); if (grau.get(s) === 0) fila.push(s); }
-  }
-
-  /* datas atuais (antes do cálculo), para o relatório */
   const atuais = new Map([...porId.values()].map(t => [t.id, { ini: t.ini, fim: t.fim }]));
-  const datasDe = id => { const t = porId.get(id); return t.etapa ? derivadas(id) : { ini: t.ini, fim: t.fim }; };
-  const resultadoEtapas = [];
-
-  for (const eid of ordem) {
-    const e = porId.get(eid), der = derivadas(eid), sit = situacao(e);
-    const linha = {
-      id: eid, nome: e.nome, situacao: sit,
-      atual: { ini: atuais.get(eid).ini, fim: atuais.get(eid).fim },
-      derivada: { ini: der.ini, fim: der.fim }, donoFim: der.donoFim,
-      calculada: { ini: der.ini, fim: der.fim }, delta: 0, manda: null, restricoes: [], acao: "nenhuma", motivo: [],
-    };
-    if (der.comSubs && (e.ini !== der.ini || e.fim !== der.fim)) linha.motivo.push("datas da Etapa diferentes das subtarefas");
-
-    /* restrições dos vínculos */
-    const cands = [];
-    for (const l of links.get(eid) || []) {
-      const pd = datasDe(l.predId), exig = dataExigida(l.v, pd, cal);
-      const alvo = restringe(l.v.tipo);
-      const r = { vinculo: l.v, pred: l.predId, alvo, exigida: exig, atual: der[alvo] };
-      linha.restricoes.push(r);
-      if (!exig || !der.ini) continue;
-      const iniNecessario = alvo === "ini" ? exig : inicioParaTermino(der, exig, eid, cal);
-      cands.push({ r, ini: iniNecessario });
+  const linhas = new Map();
+  const linhaDe = id => {
+    if (!linhas.has(id)) {
+      const t = porId.get(id), d = derivadas(id);
+      linhas.set(id, {
+        id, nome: t.nome, etapa: !!t.etapa, pai: t.pai || null, situacao: situacao(id),
+        atual: { ...atuais.get(id) }, derivada: { ini: d.ini, fim: d.fim }, donoFim: d.donoFim,
+        calculada: { ini: d.ini, fim: d.fim }, delta: 0, manda: null, restricoes: [], acao: "nenhuma", motivo: [],
+      });
     }
-    if (cands.length && der.ini) {
-      const top = cands.reduce((a, b) => (b.ini > a.ini ? b : a));
-      linha.manda = top.r.pred;
-      top.r.manda = true;
-      const novoIni = top.ini, delta = difDias(der.ini, novoIni);
+    return linhas.get(id);
+  };
+  const candidatos = (id, cur) => (links.get(id) || []).map(l => {
+    const exig = dataExigida(l.v, derivadas(l.pred), cal), alvo = restringe(l.v.tipo);
+    const r = { vinculo: l.v, pred: l.pred, alvo, exigida: exig, atual: cur[alvo] };
+    const ini = !exig || !cur.ini ? null : alvo === "ini" ? exig : inicioParaTermino(cur, exig);
+    return { r, ini };
+  });
+
+  for (const no of ordem) {
+    const id = no.slice(1), t = porId.get(id);
+    if (no[0] === "B") {
+      if (!links.has(id)) continue;
+      const linha = linhaDe(id), cur = derivadas(id), sit = linha.situacao;
+      const cands = candidatos(id, cur);
+      linha.restricoes = cands.map(c => c.r);
+      const validos = cands.filter(c => c.ini);
+      if (!validos.length) continue;
+      const top = validos.reduce((a, b) => (b.ini > a.ini ? b : a));
+      linha.manda = top.r.pred; top.r.manda = true;
+      const delta = difDias(cur.ini, top.ini);
       if (sit === "nao_iniciada") {
         if (delta !== 0) {
-          moverBloco(eid, novoIni, der);
-          const d2 = derivadas(eid);
-          linha.calculada = { ini: d2.ini, fim: d2.fim };
+          moverBloco(id, top.ini, cur.ini);
           linha.delta = delta; linha.acao = "mover";
-          linha.motivo.push(`${delta > 0 ? "adiada" : "antecipada"} ${Math.abs(delta)} d pelo vínculo com ${porId.get(top.r.pred)?.nome || top.r.pred} (${formataVinculo(top.r.vinculo)})`);
+          linha.motivo.push(`${delta > 0 ? "adiada" : "antecipada"} ${Math.abs(delta)} d pelo vínculo com ${nome(top.r.pred)} (${formataVinculo(top.r.vinculo)})`);
         }
       } else if (sit === "iniciada") {
-        const violadas = cands.filter(c => c.ini > der.ini);
-        if (violadas.length) {
+        for (const c of validos.filter(c => c.ini > cur.ini)) {
           linha.acao = "sinalizar";
-          for (const c of violadas) {
-            const msg = `Etapa iniciada: o vínculo ${formataVinculo(c.r.vinculo)} pede ${c.r.alvo === "ini" ? "início" : "término"} em ${br(c.r.exigida)}, mas o início não pode mudar`;
-            sinalizacoes.push({ tarefa: eid, tipo: "vinculo_violado", mensagem: msg, exigida: c.r.exigida, atual: der[c.r.alvo] });
-            linha.motivo.push(msg);
-          }
+          const msg = `Iniciada: o vínculo ${formataVinculo(c.r.vinculo)} pede ${c.r.alvo === "ini" ? "início" : "término"} em ${br(c.r.exigida)}, mas o início não pode mudar`;
+          sinalizacoes.push({ tarefa: id, tipo: "vinculo_violado", mensagem: msg, exigida: c.r.exigida, atual: cur[c.r.alvo] });
+          linha.motivo.push(msg);
+        }
+      }
+    } else {
+      if (!temFilhos(id)) continue;
+      const d = derivadas(id), sit = situacao(id);
+      if (sit !== "concluida") { t.ini = d.ini; t.fim = d.fim; }
+      const a = atuais.get(id);
+      if (sit !== "concluida" && (a.ini !== d.ini || a.fim !== d.fim)) {
+        const linha = linhaDe(id);
+        if (linha.acao === "nenhuma") linha.acao = "ajustar_mae";
+        if (!linha.motivo.some(m => m.startsWith("datas"))) linha.motivo.unshift("datas diferentes das subtarefas");
+      }
+      /* conferência: depois de ajustadas as filhas, os vínculos da própria mãe continuam atendidos? */
+      if (links.has(id) && sit !== "concluida") for (const c of candidatos(id, d)) {
+        if (c.ini && c.ini > d.ini && linhaDe(id).acao !== "sinalizar" && sit === "nao_iniciada") {
+          const msg = `Depois de ajustadas as subtarefas, o vínculo ${formataVinculo(c.r.vinculo)} deixou de ser atendido`;
+          sinalizacoes.push({ tarefa: id, tipo: "conflito_subtarefas", mensagem: msg, exigida: c.r.exigida, atual: d[c.r.alvo] });
+          linhaDe(id).motivo.push(msg);
         }
       }
     }
-
-    /* a própria Etapa acompanha as subtarefas */
-    const fin = derivadas(eid);
-    if (sit !== "concluida" && fin.comSubs) { e.ini = fin.ini; e.fim = fin.fim; }
-    if (linha.acao === "nenhuma" && sit !== "concluida" && fin.comSubs && (atuais.get(eid).ini !== fin.ini || atuais.get(eid).fim !== fin.fim)) linha.acao = "ajustar_etapa";
-    linha.calculada = { ini: e.ini, fim: e.fim };
-    resultadoEtapas.push(linha);
   }
 
   for (const t of porId.values()) {
     const a = atuais.get(t.id);
     for (const campo of ["ini", "fim"]) if (a[campo] !== t[campo]) mudancas.push({ tarefa: t.id, nome: t.nome, campo, antes: a[campo], depois: t[campo], etapa: etapaDe(t.id) });
+    if (t.etapa) linhaDe(t.id);
   }
-
+  for (const l of linhas.values()) {
+    const d = derivadas(l.id); l.calculada = { ini: porId.get(l.id).ini, fim: porId.get(l.id).fim }; l.donoFim = d.donoFim;
+  }
+  const todas = [...linhas.values()];
   return {
     tarefas: new Map([...porId.values()].map(t => [t.id, { ini: t.ini, fim: t.fim }])),
-    etapas: resultadoEtapas, mudancas, sinalizacoes, erros,
+    linhas: todas, etapas: todas.filter(l => l.etapa), mudancas, sinalizacoes, erros,
   };
 
-  /* desloca a Etapa inteira para começar em novoIni: cada descendente mantém o afastamento
-     em relação ao início do bloco e a própria duração, cada um na sua unidade */
-  function moverBloco(eid, novoIni, der) {
-    const iniBloco = der.ini;
-    const mover = [eid, ...descendentes(eid)].map(x => porId.get(x)).filter(t => t.etapa ? !filhos.get(t.id)?.length : true);
-    for (const t of mover) {
-      if (!t.ini && !t.fim) continue;
+  /* desloca o bloco para começar em novoIni: cada tarefa sem filhas mantém o afastamento em relação
+     ao início do bloco e a própria duração (dias corridos, salvo duração informada em dias úteis) */
+  function moverBloco(id, novoIni, iniBloco) {
+    for (const x of [id, ...descendentes(id)]) {
+      const t = porId.get(x);
+      if (temFilhos(x) || (!t.ini && !t.fim)) continue;
       const iniT = t.ini || t.fim;
-      const unidade = t.duracao?.unidade || (cal.ehUtil(iniBloco) && cal.ehUtil(iniT) && (!t.fim || cal.ehUtil(t.fim)) ? "uteis" : "corridos");
-      const dur = t.duracao || duracaoEntre(t.ini || t.fim, t.fim || t.ini, cal, unidade);
-      const novoIniT = unidade === "uteis" ? cal.somaUteis(novoIni, cal.distanciaUteis(iniBloco, iniT)) : somaDias(novoIni, difDias(iniBloco, iniT));
-      const novoFimT = fimPorDuracao(novoIniT, dur, cal);
-      if (t.ini) t.ini = novoIniT;
-      if (t.fim) t.fim = t.ini ? novoFimT : novoIniT;
+      const uteis = t.duracao?.unidade === "uteis";
+      const dur = t.duracao || duracaoEntre(iniT, t.fim || iniT, cal, "corridos");
+      const novoIniT = uteis ? cal.somaUteis(novoIni, cal.distanciaUteis(iniBloco, iniT)) : somaDias(novoIni, difDias(iniBloco, iniT));
+      if (t.ini) { t.ini = novoIniT; if (t.fim) t.fim = fimPorDuracao(novoIniT, dur, cal); }
+      else t.fim = novoIniT;
     }
   }
 }
 
-/* início que o bloco precisa ter para terminar em `fimExigido`, mantendo a forma do bloco */
-function inicioParaTermino(der, fimExigido, eid, cal) {
-  if (!der.fim) return null;
-  const uteis = cal.ehUtil(der.ini) && cal.ehUtil(der.fim);
-  return uteis ? cal.somaUteis(fimExigido, -cal.distanciaUteis(der.ini, der.fim)) : somaDias(fimExigido, -difDias(der.ini, der.fim));
+/* início que o bloco precisa ter para terminar em `fimExigido`, mantendo a extensão em dias corridos */
+function inicioParaTermino(cur, fimExigido) {
+  if (!cur.fim || !cur.ini) return null;
+  return somaDias(fimExigido, -difDias(cur.ini, cur.fim));
 }
 
-/* nós que fazem parte de algum ciclo (Tarjan) */
-function acharCiclos(adj) {
-  let idx = 0; const ind = new Map(), low = new Map(), pilha = [], naPilha = new Set(), out = new Set();
-  const visita = v => {
-    ind.set(v, idx); low.set(v, idx); idx++; pilha.push(v); naPilha.add(v);
-    for (const w of adj.get(v) || []) {
-      if (!ind.has(w)) { visita(w); low.set(v, Math.min(low.get(v), low.get(w))); }
-      else if (naPilha.has(w)) low.set(v, Math.min(low.get(v), ind.get(w)));
+/* componentes fortemente conexos (Tarjan, iterativo): nó -> número do componente */
+function componentes(adj) {
+  let idx = 0, nc = 0; const ind = new Map(), low = new Map(), pilha = [], naPilha = new Set(), comp = new Map();
+  for (const raiz of adj.keys()) {
+    if (ind.has(raiz)) continue;
+    const trab = [[raiz, 0]];
+    ind.set(raiz, idx); low.set(raiz, idx); idx++; pilha.push(raiz); naPilha.add(raiz);
+    while (trab.length) {
+      const top = trab[trab.length - 1], [v, i] = top, viz = adj.get(v) || [];
+      if (i < viz.length) {
+        top[1]++;
+        const w = viz[i];
+        if (!ind.has(w)) { ind.set(w, idx); low.set(w, idx); idx++; pilha.push(w); naPilha.add(w); trab.push([w, 0]); }
+        else if (naPilha.has(w)) low.set(v, Math.min(low.get(v), ind.get(w)));
+      } else {
+        trab.pop();
+        if (trab.length) { const u = trab[trab.length - 1][0]; low.set(u, Math.min(low.get(u), low.get(v))); }
+        if (low.get(v) === ind.get(v)) { let w; do { w = pilha.pop(); naPilha.delete(w); comp.set(w, nc); } while (w !== v); nc++; }
+      }
     }
-    if (low.get(v) === ind.get(v)) {
-      const comp = []; let w;
-      do { w = pilha.pop(); naPilha.delete(w); comp.push(w); } while (w !== v);
-      if (comp.length > 1 || (adj.get(v) || []).includes(v)) comp.forEach(x => out.add(x));
-    }
-  };
-  for (const v of adj.keys()) if (!ind.has(v)) visita(v);
-  return out;
+  }
+  return comp;
 }
-function alcanca(adj, de, ate) {
-  const vistos = new Set([de]), pilha = [de];
-  while (pilha.length) { const v = pilha.pop(); if (v === ate) return true; for (const w of adj.get(v) || []) if (!vistos.has(w)) { vistos.add(w); pilha.push(w); } }
-  return false;
+function topologica(adj) {
+  const grau = new Map([...adj.keys()].map(k => [k, 0]));
+  for (const vs of adj.values()) for (const w of vs) grau.set(w, (grau.get(w) || 0) + 1);
+  const fila = [...grau].filter(([, g]) => g === 0).map(([k]) => k), out = [];
+  while (fila.length) { const v = fila.shift(); out.push(v); for (const w of adj.get(v) || []) { grau.set(w, grau.get(w) - 1); if (grau.get(w) === 0) fila.push(w); } }
+  return out;
 }
 
 /* ---------- dependências nativas do ClickUp (Fase 1: só relatório) ---------- */
 
 /**
- * dependencias: [{tarefa, dependeDe, tipo: 0|1, lagMs?}] como na API (tipo 1 = "aguardando").
- * Propõe o vínculo TI equivalente no campo da sucessora, sem duplicar o que já existe.
+ * dependencias: [{tarefa, dependeDe, lagMs?}] como na API.
+ * Propõe o vínculo TI equivalente no campo da sucessora (defasagem em dias corridos), sem duplicar.
  */
 export function propostasNativas(tarefas, dependencias) {
   const porId = new Map(tarefas.map(t => [t.id, t]));
@@ -426,9 +465,7 @@ export function propostasNativas(tarefas, dependencias) {
     const s = porId.get(d.tarefa), p = porId.get(d.dependeDe);
     if (!s || !p) continue;
     const ja = lerPredecessoras(s.predecessoras || "").vinculos.some(v => v.id === p.id);
-    const lagDias = d.lagMs ? Math.round(d.lagMs / 864e5) : 0;
-    const v = { id: p.id, tipo: "TI", def: { n: lagDias, unidade: "corridos" } };
-    if (!lagDias) v.def = { n: 0, unidade: "uteis" };
+    const v = { id: p.id, tipo: "TI", def: { n: d.lagMs ? Math.round(d.lagMs / 864e5) : 0, unidade: "corridos" } };
     out.push({ sucessora: s.id, predecessora: p.id, vinculo: formataVinculo(v), jaNoCampo: ja, acao: ja ? "remover nativa" : "acrescentar ao campo e remover nativa" });
   }
   return out;
