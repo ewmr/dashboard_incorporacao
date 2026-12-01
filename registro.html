@@ -564,10 +564,31 @@ function saveState(){store[co]={lists,data,lanc,opts,currentList,ready:!!opts,at
 function loadState(){const st=store[co]||{};metaAt=st.at||0;lists=st.lists||[];data=st.data||{};lanc=st.lanc||{};opts=st.opts||null;currentList=st.currentList||null;return !!st.ready;}
 function paintCompany(animate){const root=document.documentElement;root.dataset.co=co;const sw=$("#coSwitch");sw.setAttribute("aria-checked",co==="gadens");sw.setAttribute("aria-label","Incorporadora: "+CO[co].name);
   if(animate){const m=$("#mark");m.classList.remove("swap");void m.getBoundingClientRect();m.classList.add("swap");}}
+/* Na área da GPI (gpi.grupogadens.workers.dev), o Cloudflare Access identifica a pessoa e os registros
+   vão sozinhos ao ClickUp: ficam numa fila no servidor (D1) e o Worker cria as tarefas em segundo plano. */
+const NA_GPI=/\.workers\.dev$/.test(location.hostname)||(location.hostname==="localhost"&&location.port==="8787");
+let GPI_EU=null;
 async function boot(){mcp=null;db=null;updFila();
+  if(NA_GPI){
+    try{const r=await fetch("/api/eu",{cache:"no-store"});if(!r.ok)throw new Error(r.status);GPI_EU=(await r.json()).email;}
+    catch{banner("Acesso não autorizado. Entre pelo Cloudflare Access com um e-mail autorizado.","err");return;}
+    const v=$("#voltar");v.href="/";v.textContent="‹ Área da GPI";v.hidden=false;
+    mostraQuem();await loadCompany();sincronizaServidor();setInterval(sincronizaServidor,20000);return;}
   if(!gpiSessao()){telaLogin();return;}
   mostraQuem();await loadCompany();}
-function mostraQuem(){const s=gpiSessao(),q=$("#quem");if(!s||!q)return;q.hidden=false;q.innerHTML=`<b>${esc(s.nome)}</b><button type="button" id="sair">Sair</button>`;$("#sair").addEventListener("click",()=>{if(lerFila().some(x=>!x.baixado)&&!confirm("Há registros na fila que ainda não foram baixados. Eles continuam guardados neste navegador. Sair mesmo assim?"))return;gpiSai();location.reload();});}
+/* envio automático: manda à fila do servidor o que ainda não foi aceito e atualiza o estado do que já está lá */
+async function apiReg(caminho,corpo){const r=await fetch("/api/registros"+caminho,corpo?{method:"POST",headers:{"content-type":"application/json","X-GPI":"1"},body:JSON.stringify(corpo)}:{cache:"no-store"});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erro||("HTTP "+r.status));return j;}
+function aplicaEstados(es){if(!es?.length)return;const m=new Map(es.map(x=>[x.rid,x]));const fila=lerFila();let mud=false;
+  for(const x of fila){const e=m.get(x.rid);if(!e||e.status==="desconhecido")continue;if(x.srv!==e.status||x.task!==e.task_id){x.srv=e.status;x.task=e.task_id||null;x.srvErro=e.erro||null;mud=true;}}
+  if(mud){gravaFila(fila);if(!$("#sheet").hidden)renderFila();}}
+async function enviaServidor(itens){if(!NA_GPI||!itens.length)return;try{aplicaEstados((await apiReg("",{itens})).estados);}catch(e){toast("Registro guardado neste navegador; o envio será tentado de novo em instantes.");}}
+let sincronizando=false;
+async function sincronizaServidor(){if(!NA_GPI||sincronizando)return;sincronizando=true;
+  try{const fila=lerFila(),novos=fila.filter(x=>!x.srv),acomp=fila.filter(x=>x.srv&&x.srv!=="enviado");
+    if(novos.length)await enviaServidor(novos);
+    if(acomp.length)aplicaEstados((await apiReg("?rids="+encodeURIComponent(acomp.map(x=>x.rid).join(",")))).estados);}
+  catch{}finally{sincronizando=false;}}
+function mostraQuem(){const q=$("#quem");if(NA_GPI&&q){q.hidden=false;q.innerHTML=`<b>${esc(GPI_EU||"")}</b><a href="/cdn-cgi/access/logout" style="color:var(--accent);font-weight:600;text-decoration:none">Sair</a>`;return;}const s=gpiSessao();if(!s||!q)return;q.hidden=false;q.innerHTML=`<b>${esc(s.nome)}</b><button type="button" id="sair">Sair</button>`;$("#sair").addEventListener("click",()=>{if(lerFila().some(x=>!x.baixado)&&!confirm("Há registros na fila que ainda não foram baixados. Eles continuam guardados neste navegador. Sair mesmo assim?"))return;gpiSai();location.reload();});}
 function telaLogin(){banner(null);document.querySelectorAll(".toolbar .tools > *").forEach(x=>{x.style.visibility="hidden";});
   $("#view").innerHTML=`<form class="card login" id="lgForm" autocomplete="on"><h2>Registro de Desvios</h2><p>Acesso exclusivo da equipe de Gestão de Projetos de Incorporação. Os registros já feitos podem ser consultados por todos na página Análise de Cronogramas.</p>
     <label>Usuário<select id="lgU" autocomplete="username">${GPI_USERS.map(u=>`<option>${esc(u.nome)}</option>`).join("")}</select></label>
@@ -590,7 +611,7 @@ async function carrega(k,novo){if(ARQ[k]&&!novo)return ARQ[k];const r=await fetc
 const FILA_K="rd-fila";
 function lerFila(){try{const j=JSON.parse(localStorage.getItem(FILA_K)||"[]");return Array.isArray(j)?j:[];}catch{return [];}}
 function gravaFila(f){try{localStorage.setItem(FILA_K,JSON.stringify(f));}catch{toast("Não foi possível guardar no navegador. Baixe o arquivo agora para não perder o registro.");}updFila();}
-function updFila(){const n=lerFila().length,b=$("#filaBtn");if(!b)return;$("#filaCnt").textContent=n;b.classList.toggle("tem",n>0);}
+function updFila(){const n=lerFila().filter(x=>x.srv!=="enviado").length,b=$("#filaBtn");if(!b)return;$("#filaCnt").textContent=n;b.classList.toggle("tem",n>0);}
 function limpaEnviados(f){const rids=new Set((f.registros||[]).map(r=>r.rid).filter(Boolean));if(!rids.size)return;const fila=lerFila(),resta=fila.filter(x=>!rids.has(x.rid));
   if(resta.length!==fila.length){gravaFila(resta);toast((fila.length-resta.length)+" registro(s) já chegaram ao ClickUp e saíram da fila.");}}
 function recDoArquivo(r){const rec={id:r.id,semana:r.semana,causa:r.causa,setor:r.setor,origem:r.origem,tipo:r.tipo,pre:r.pre,pos:r.pos,desc:r.desc||"",rel:JSON.stringify(r.t||[]),proj:r.proj||null,subs:r.subs||[],inf:!!r._inf,motivo:r.motivo||null};rec.delta=days(rec.pre,rec.pos);return rec;}
@@ -1011,12 +1032,12 @@ async function enviar(){if(busy)return;const e=currentEtapa,l=lists.find(x=>x.id
     const campos=Object.fromEntries(cf.map(x=>[x.id,x.value]));campos[R.tarefa]=[e.id];campos[R.reprog]=(data[currentList].records[e.id]||[]).length+1;if(!pred)campos[R.acao]=!!st.acao;if(st.subs?.length)campos[F_SUB]=[...st.subs];
     const resumo={semana:ref(),tipo:tipo.name,causa:pred?null:opts.causa.find(c=>c.id===st.causa)?.name,setor:pred?null:opts.setor.find(s=>s.id===st.setor)?.name,origem:pred?null:opts.origem.find(o=>o.id===st.origem)?.name,pre,pos:e.pos,desc:pred?"":st.desc.trim(),proj:projName||null,subs:(e.subs||[]).filter(x=>st.subs?.includes(x.id)).map(x=>({id:x.id,n:x.n,d:days(x.pre,x.pos)}))};
     const subsTxt=resumo.subs.length?"\n\nSubtarefas que causaram o atraso: "+resumo.subs.map(x=>x.n+(x.d>0?" (+"+x.d+" d)":"")).join("; "):"";
-    const autor=gpiSessao()?.nome||"";const item={v:1,rid,co,reg:REG(),autor,lista:l.id,emp:l.short,etapa:e.id,nome:e.short,criado:new Date().toISOString(),descricao:descTask+subsTxt+(autor?"\n\nRegistrado por "+autor+" no dashboard.":"")+"\n\n[rd:"+rid+"]",tags:[l.short.toLowerCase()],campos,resumo};
-    const fila=lerFila();fila.push(item);gravaFila(fila);
+    const autor=GPI_EU||gpiSessao()?.nome||"";const item={v:1,rid,co,reg:REG(),autor,lista:l.id,emp:l.short,etapa:e.id,nome:e.short,criado:new Date().toISOString(),descricao:descTask+subsTxt+(autor?"\n\nRegistrado por "+autor+" no dashboard.":"")+"\n\n[rd:"+rid+"]",tags:[l.short.toLowerCase()],campos,resumo};
+    const fila=lerFila();fila.push(item);gravaFila(fila);enviaServidor([item]);
     const rec={...resumo,id:"fila-"+rid,delta:days(pre,e.pos),fila:true};
     if(needProj&&!projMatch(projName))PROJ=[...PROJ,projName].sort((a,b)=>a.localeCompare(b,"pt"));
     (data[currentList].records[e.id]||=[]).unshift(rec);setDisc(e.id,true);F_state={pre:e.pre||st.pre,tipo:null,origem:null,causa:null,setor:null,desc:"",acao:false,proj:"",subs:[]};
-    renderStrip();renderMain();toast(e.short+": registrado. Falta enviar ao ClickUp no fim da reunião.");formMsg("Registro guardado neste navegador.","ok");
+    renderStrip();renderMain();toast(e.short+(NA_GPI?": registrado. Enviando ao ClickUp…":": registrado. Falta enviar ao ClickUp no fim da reunião."));formMsg(NA_GPI?"Registro guardado e enviado à fila do ClickUp.":"Registro guardado neste navegador.","ok");
   }catch(err){formMsg("Não foi possível guardar o registro: "+(err?.message||err),"err");const b=$("#enviar");if(b)b.disabled=false;}
   finally{busy=false;}}
 
@@ -1057,28 +1078,33 @@ document.addEventListener("keydown",ev=>{if(!(ev.altKey&&!ev.ctrlKey&&!ev.metaKe
 applyZoom();try{new ResizeObserver(setH).observe(tbEl);}catch{}addEventListener("resize",setH);
 /* fila de envio: exportar no fim da reunião e subir no GitHub; a rotina cria as tarefas no ClickUp */
 const UPLOAD="https://github.com/ewmr/dashboard_incorporacao/upload/main/registros/pendentes";
-function abreFila(){$("#shTitle").textContent="Registros a enviar ao ClickUp";$("#shWeek").textContent="guardados neste navegador";$("#mScrim").hidden=false;$("#sheet").hidden=false;renderFila();setTimeout(()=>$("#shClose").focus(),30);}
+function abreFila(){sincronizaServidor();$("#shTitle").textContent="Registros a enviar ao ClickUp";$("#shWeek").textContent="guardados neste navegador";$("#mScrim").hidden=false;$("#sheet").hidden=false;renderFila();setTimeout(()=>$("#shClose").focus(),30);}
 function nomeArq(){const d=new Date(),p=n=>String(n).padStart(2,"0");return `registros-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`;}
 function baixaFila(){const fila=lerFila();if(!fila.length){toast("Nenhum registro na fila.");return;}
   const blob=new Blob([JSON.stringify({v:1,gerado:new Date().toISOString(),itens:fila},null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nomeArq();document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
   const agora=new Date().toISOString();gravaFila(fila.map(x=>({...x,baixado:x.baixado||agora})));renderFila();}
 function textoFila(){return lerFila().map(x=>`${x.emp} · ${x.nome}\n  ${br(x.resumo.pre)} → ${br(x.resumo.pos)} (${signed(days(x.resumo.pre,x.resumo.pos))}) · ${x.resumo.tipo||""}${x.resumo.causa?" · "+x.resumo.causa:""}${x.resumo.setor?" · "+x.resumo.setor:""}${x.resumo.proj?" · "+x.resumo.proj:""}\n  ${x.resumo.desc||""}`).join("\n\n");}
+const SRV={na_fila:["Na fila","var(--yellow-ink)"],enviando:["Enviando","var(--blue)"],enviado:["No ClickUp ✓","var(--green-ink)"],erro:["Erro","var(--red-ink)"],recusado:["Recusado","var(--red-ink)"]};
+function estadoSrv(x){if(!NA_GPI)return "";const k=x.srv||"na_fila",[t,c]=SRV[k]||[k,"var(--label-2)"];
+  return `<br><span class="cap" style="color:${c};font-weight:600" data-tip="${tip(x.srvErro||"")}">${t}</span>${x.task?` <a class="cap" href="https://app.clickup.com/t/${esc(x.task)}" target="_blank" rel="noopener">abrir ↗</a>`:""}${k==="erro"?` <button class="btn" type="button" data-reenvia="${esc(x.rid)}" style="padding:2px 8px;font-size:.74rem">Reenviar</button>`:""}`;}
 function renderFila(){const fila=lerFila(),body=$("#shBody");
-  const passos=`<div class="passos">
+  const passos=NA_GPI?`<div class="card" style="padding:12px 14px"><p style="margin:0"><b>Envio automático.</b> Cada registro vai para uma fila no servidor na hora em que é feito, e as tarefas são criadas no Registro de Alteração de Prazos em segundo plano, no ritmo permitido pelo ClickUp. Não é preciso baixar nem subir arquivo.</p><p class="note" style="margin:6px 0 0">${fila.filter(x=>x.srv!=="enviado").length} aguardando · ${fila.filter(x=>x.srv==="enviado").length} já no ClickUp. Os enviados saem desta lista na próxima atualização do painel.</p></div>`:`<div class="passos">
     <div class="passo"><span class="n">1</span><b>Baixe o arquivo</b><span class="cap">Tem todos os registros da fila, das duas empresas.</span><button class="btn primary" id="fBaixa" type="button" ${fila.length?"":"disabled"}>Baixar arquivo</button></div>
     <div class="passo"><span class="n">2</span><b>Suba o arquivo no GitHub</b><span class="cap">Arraste o arquivo na página que abre e clique em Commit changes.</span><a class="btn" href="${UPLOAD}" target="_blank" rel="noopener">Abrir a pasta de envio ↗</a></div>
     <div class="passo"><span class="n">3</span><b>Pronto</b><span class="cap">A rotina cria as tarefas no Registro de Alteração de Prazos em uns 2 minutos. Quando os registros aparecem no ClickUp, saem desta fila sozinhos.</span><button class="btn" id="fRecarrega" type="button">Conferir agora</button></div></div>`;
-  const lista=fila.length?`<div class="card" style="padding:12px 14px"><div class="fila-i fila-h"><span>Empreendimento</span><span>Etapa</span><span>Δ</span><span>Causa · setor</span><span>Descrição</span><span></span></div><div class="fila-l">${fila.map((x,i)=>`<div class="fila-i"><span><b>${esc(x.emp)}</b><br><span class="cap">${x.co==="gadens"?"Gadens":"Make It"} · ${br(x.resumo.semana)}${x.baixado?" · baixado":""}</span></span><span>${esc(x.nome)}</span><span>${chipBadge(days(x.resumo.pre,x.resumo.pos))}</span><span>${x.resumo.causa?`<span class="sc" style="--c:${corCausa(x.resumo.causa)}">${esc(x.resumo.causa)}</span>`:esc(x.resumo.tipo||"")}${x.resumo.setor?`<br><span class="cap">${esc(setorShort(x.resumo.setor))}</span>`:""}</span><span class="cap" data-tip="${tip(x.resumo.desc)}">${esc((x.resumo.desc||"").slice(0,110))}${(x.resumo.desc||"").length>110?"…":""}</span><button class="x" type="button" data-i="${i}" data-tip="Tirar da fila (não será enviado)">✕</button></div>`).join("")}</div></div>`:'<div class="card"><p class="empty">Nenhum registro esperando envio. Os registros feitos na reunião aparecem aqui até chegarem ao ClickUp.</p></div>';
+  const alternativa=NA_GPI?`<details><summary class="cap" style="cursor:pointer">Alternativa: baixar o arquivo e subir no GitHub</summary><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="fBaixa" type="button" ${fila.length?"":"disabled"}>Baixar arquivo</button><a class="btn" href="${UPLOAD}" target="_blank" rel="noopener">Abrir a pasta de envio ↗</a></div></details>`:"";
+  const lista=fila.length?`<div class="card" style="padding:12px 14px"><div class="fila-i fila-h"><span>Empreendimento</span><span>Etapa</span><span>Δ</span><span>Causa · setor</span><span>Descrição</span><span></span></div><div class="fila-l">${fila.map((x,i)=>`<div class="fila-i"><span><b>${esc(x.emp)}</b><br><span class="cap">${x.co==="gadens"?"Gadens":"Make It"} · ${br(x.resumo.semana)}${x.baixado?" · baixado":""}</span>${estadoSrv(x)}</span><span>${esc(x.nome)}</span><span>${chipBadge(days(x.resumo.pre,x.resumo.pos))}</span><span>${x.resumo.causa?`<span class="sc" style="--c:${corCausa(x.resumo.causa)}">${esc(x.resumo.causa)}</span>`:esc(x.resumo.tipo||"")}${x.resumo.setor?`<br><span class="cap">${esc(setorShort(x.resumo.setor))}</span>`:""}</span><span class="cap" data-tip="${tip(x.resumo.desc)}">${esc((x.resumo.desc||"").slice(0,110))}${(x.resumo.desc||"").length>110?"…":""}</span><button class="x" type="button" data-i="${i}" data-tip="Tirar da fila (não será enviado)">✕</button></div>`).join("")}</div></div>`:'<div class="card"><p class="empty">Nenhum registro esperando envio. Os registros feitos na reunião aparecem aqui até chegarem ao ClickUp.</p></div>';
   body.innerHTML=`${passos}${lista}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="fCopia" type="button" ${fila.length?"":"disabled"}>Copiar como texto (cópia de segurança)</button><label class="btn" style="cursor:pointer">Importar arquivo<input type="file" id="fImp" accept=".json,application/json" hidden></label></div>
-    <p class="note">A fila fica guardada só neste navegador. Se for usar outro computador, baixe o arquivo e importe lá.</p>`;
+    ${NA_GPI?alternativa:'<p class="note">A fila fica guardada só neste navegador. Se for usar outro computador, baixe o arquivo e importe lá.</p>'}`;
+  body.querySelectorAll("[data-reenvia]").forEach(b=>b.addEventListener("click",async()=>{b.disabled=true;try{await apiReg("/reenviar",{rid:b.dataset.reenvia});const fila=lerFila(),x=fila.find(y=>y.rid===b.dataset.reenvia);if(x){x.srv="na_fila";x.srvErro=null;gravaFila(fila);}renderFila();toast("Reenviando.");setTimeout(sincronizaServidor,4000);}catch(e){toast("Não foi possível reenviar: "+e.message);b.disabled=false;}}));
   $("#fBaixa")?.addEventListener("click",baixaFila);
-  $("#fRecarrega").addEventListener("click",async()=>{try{await carrega(co,true);const outro=co==="makeit"?"gadens":"makeit";try{limpaEnviados(await carrega(outro,true));}catch{}aplica(ARQ[co]);renderStrip();if(currentList)renderMain();renderFila();toast("Conferido com a leitura mais recente.");}catch{toast("Não foi possível conferir agora.");}});
+  $("#fRecarrega")?.addEventListener("click",async()=>{try{await carrega(co,true);const outro=co==="makeit"?"gadens":"makeit";try{limpaEnviados(await carrega(outro,true));}catch{}aplica(ARQ[co]);renderStrip();if(currentList)renderMain();renderFila();toast("Conferido com a leitura mais recente.");}catch{toast("Não foi possível conferir agora.");}});
   $("#fCopia")?.addEventListener("click",()=>{const txt=textoFila();try{navigator.clipboard.writeText(txt).then(()=>toast("Copiado."),()=>prompt("Copie:",txt));}catch{prompt("Copie:",txt);}});
   $("#fImp").addEventListener("change",async ev=>{const file=ev.target.files[0];if(!file)return;try{const j=JSON.parse(await file.text()),its=Array.isArray(j)?j:(j.itens||[]);const fila=lerFila(),tem=new Set(fila.map(x=>x.rid));let n=0;its.forEach(x=>{if(x&&x.rid&&x.campos&&!tem.has(x.rid)){fila.push(x);n++;}});gravaFila(fila);aplica(ARQ[co]);renderStrip();if(currentList)renderMain();renderFila();toast(n+" registro(s) importados.");}catch{toast("Arquivo inválido.");}});
   body.querySelectorAll("button.x").forEach(b=>b.addEventListener("click",()=>{const fila=lerFila(),x=fila[+b.dataset.i];if(!x||!confirm(`Tirar "${x.nome}" (${x.emp}) da fila? Ele não será enviado ao ClickUp.`))return;fila.splice(+b.dataset.i,1);gravaFila(fila);aplica(ARQ[co]);renderStrip();if(currentList)renderMain();renderFila();}));}
 $("#filaBtn").addEventListener("click",abreFila);
 addEventListener("storage",ev=>{if(ev.key===FILA_K)updFila();});
-addEventListener("beforeunload",ev=>{const f=lerFila();if(f.length&&f.some(x=>!x.baixado)){ev.preventDefault();ev.returnValue="";}});
+addEventListener("beforeunload",ev=>{const f=lerFila();if(f.some(x=>!x.baixado&&(!NA_GPI||!x.srv||x.srv==="erro"||x.srv==="recusado"))){ev.preventDefault();ev.returnValue="";}});
 boot();
 })();
 </script>

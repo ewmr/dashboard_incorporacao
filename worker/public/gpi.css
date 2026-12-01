@@ -1,0 +1,119 @@
+/* Área da GPI — complementos ao painel.css (cópia do app.css do Painel, mesmos tokens e componentes).
+   Nada de paleta, tipografia, sombras ou raios novos: tudo a partir das variáveis de :root. */
+
+body{padding-top:84px}
+.gpi-cab{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:0 0 14px}
+.gpi-cab h1{font-size:1.9rem;font-weight:700;letter-spacing:-.02em}
+.gpi-cab-d{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.gpi-lista{display:inline-flex;align-items:center;gap:8px;font-size:.76rem;font-weight:600;color:var(--label-2)}
+.gpi-lista select,.gpi-in{font:inherit;font-size:.84rem;font-weight:500;color:var(--label);border:0;border-radius:999px;padding:7px 12px;background:var(--fill)}
+.gpi-in{border-radius:10px}
+.gpi-quem{font-size:.76rem;color:var(--label-2)}
+.gpi-quem b{color:var(--label);font-weight:600}
+.gpi-aviso{margin:0 0 14px;padding:10px 14px;border-radius:14px;font-size:.84rem;background:color-mix(in srgb,var(--yellow) 18%,transparent);color:var(--label)}
+.gpi-aviso.err{background:color-mix(in srgb,var(--red-ink) 14%,transparent)}
+.gpi-toast{position:fixed;z-index:70;left:50%;bottom:24px;transform:translateX(-50%);padding:10px 16px;border-radius:999px;font-size:.84rem;font-weight:500}
+#rodarBtn.girando svg{animation:gira 1s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+
+/* cartões de resumo */
+.gpi-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1100px){.gpi-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi.lk{cursor:pointer;transition:transform .15s var(--spring)}
+.kpi.lk:hover{transform:translateY(-1px)}
+.kpi .k i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c,var(--label-3));margin-right:6px;vertical-align:1px}
+
+/* pílulas de situação */
+.pl{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap;background:color-mix(in srgb,var(--c,var(--label-3)) 15%,transparent);color:color-mix(in srgb,var(--c,var(--label-2)) 82%,var(--label))}
+.pl::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c,var(--label-3))}
+.dl{font-variant-numeric:tabular-nums;font-weight:600}
+.dl.late{color:var(--red-ink)}.dl.ok{color:var(--green-ink)}.dl.mute{color:var(--label-3);font-weight:500}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.78rem}
+.tbl{overflow-x:auto;margin:0 -4px;padding:0 4px}
+table.t td.w{min-width:220px}
+table.t tr.lk td:first-child{font-weight:500}
+.vazio{padding:18px 4px 8px;color:var(--label-2);font-size:.86rem}
+.sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sec-h .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.gpi-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media (max-width:1100px){.gpi-2{grid-template-columns:1fr}}
+
+/* detalhe dos vínculos (folha) */
+.vk{display:flex;flex-direction:column;gap:10px}
+.vk-campo{background:var(--fill);border-radius:12px;padding:10px 12px}
+.vk-r{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--sep);font-size:.84rem}
+.vk-r:last-child{border-bottom:0}
+.vk-r.manda{background:color-mix(in srgb,var(--accent) 9%,transparent);border-radius:10px;padding:8px 10px;margin:0 -10px;border-bottom-color:transparent}
+.vk-r .s{grid-column:1/-1;font-size:.74rem;color:var(--label-2)}
+
+/* lista de Etapas no estilo do Finder */
+.fl{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:900px}
+.fl th{font-size:11px;font-weight:500;color:var(--label-2);text-align:left;padding:6px 8px;border-bottom:1px solid var(--sep);white-space:nowrap}
+.fl td{padding:5px 8px;white-space:nowrap}
+.fl tr.g td{padding:7px 6px 5px;font-weight:600;font-size:13px}
+.fl tr.e td{border-top:1px solid var(--sep)}
+.fl tr.e:hover td,.fl tr.s:hover td{background:var(--fill)}
+.fl .tri{border:0;background:none;width:20px;height:20px;display:inline-grid;place-items:center;cursor:pointer;color:var(--label-2);border-radius:5px;vertical-align:middle}
+.fl .tri svg{width:12px;height:12px;transition:transform .15s}
+.fl .tri[aria-expanded="true"] svg{transform:rotate(90deg)}
+.fl .tri:disabled{opacity:.25;cursor:default}
+.fl .gi{display:inline-block;width:21px;height:17px;vertical-align:middle;margin:0 6px 0 2px}
+.fl .gc{color:var(--label-3);font-weight:500;font-size:12px;margin-left:4px}
+.fl .nm{display:inline-flex;align-items:center;gap:8px}
+.fl tr.e .nm{padding-left:26px;font-weight:500}
+.fl tr.s .nm{padding-left:52px;color:var(--label-2)}
+.fl tr.s.n2 .nm{padding-left:74px}
+.fl svg.bars{width:14px;height:14px;flex:none;fill:var(--c,var(--label-3))}
+
+/* barra de ferramentas do Gantt */
+.gt-bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.sw-l{display:inline-flex;align-items:center;gap:8px;font-size:.82rem;font-weight:500;white-space:nowrap}
+.gt-bar .lb{font-size:.72rem;font-weight:600;color:var(--label-3);text-transform:uppercase;letter-spacing:.04em;margin-right:6px}
+
+/* Gantt */
+.gantt{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);border-radius:14px;overflow:hidden;background:var(--card-solid);box-shadow:inset 0 0 0 1px var(--sep);margin-top:10px}
+.g-nomes{border-right:1px solid var(--sep);min-width:0}
+.g-nomes .hd,.g-tl .hd{height:44px;border-bottom:1px solid var(--sep)}
+.g-nomes .hd{display:flex;align-items:flex-end;padding:0 12px 6px;font-size:11px;color:var(--label-2);font-weight:500}
+.g-row{height:30px;display:flex;align-items:center;gap:6px;padding:0 10px 0 6px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid transparent}
+.g-row.e{font-weight:600}
+.g-row.s{padding-left:30px;color:var(--label-2)}
+.g-row.s.n2{padding-left:46px}
+.g-row .tri{border:0;background:none;width:18px;height:18px;display:inline-grid;place-items:center;cursor:pointer;color:var(--label-2);flex:none;border-radius:4px}
+.g-row .tri svg{width:11px;height:11px;transition:transform .15s}
+.g-row .tri[aria-expanded="true"] svg{transform:rotate(90deg)}
+.g-row .nmx{overflow:hidden;text-overflow:ellipsis}
+.g-row.hl,.g-row:hover{background:var(--fill)}
+.g-tl{overflow-x:auto;min-width:0;position:relative}
+.g-tl svg{display:block}
+.g-tl text{font-family:var(--font);font-size:10.5px;fill:var(--label-2)}
+.g-tl .mes{font-weight:600;fill:var(--label)}
+.g-tl .bar{cursor:grab}
+.g-tl .bar.arr{cursor:grabbing}
+.g-tl .bar.fixa{cursor:default}
+.g-sim{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--accent) 12%,transparent);font-size:.84rem}
+.g-sim b{font-weight:700}
+.g-sim .acts{margin-left:auto;display:flex;gap:8px}
+
+/* rede de vínculos */
+.rede{overflow:auto;border-radius:14px;background:var(--card-solid);box-shadow:inset 0 0 0 1px var(--sep);margin-top:10px}
+.rede text{font-family:var(--font);font-size:11px;fill:var(--label)}
+.rede .lbl{font-size:9.5px;fill:var(--label-2)}
+
+/* agenda */
+.ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:10px}
+.ag-c{background:var(--card-solid);border-radius:14px;padding:12px 14px;box-shadow:inset 0 0 0 1px var(--sep);display:flex;flex-direction:column;gap:6px;min-width:0}
+.ag-c.hoje{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.ag-c h4{font-size:.88rem;display:flex;flex-direction:column;gap:1px}
+.ag-c h4 span{font-weight:500;font-size:.74rem;color:var(--label-2)}
+.ag-i{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:.8rem}
+.ag-i .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ag-i .d{font-variant-numeric:tabular-nums;color:var(--label-2);font-size:.74rem}
+.ag-i i{width:8px;height:8px;border-radius:2px;background:var(--c)}
+.ag-i.fim i{border-radius:50%}
+
+/* dias não úteis */
+.cal-f{display:grid;grid-template-columns:150px 150px minmax(0,1fr) 160px auto;gap:8px;align-items:end}
+.cal-f label{display:flex;flex-direction:column;gap:4px;font-size:.72rem;font-weight:600;color:var(--label-2)}
+@media (max-width:900px){.cal-f{grid-template-columns:1fr 1fr}}
+.cal-anos{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
