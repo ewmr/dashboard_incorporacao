@@ -411,31 +411,58 @@ svg.evo{max-height:none}
 .hlist .hd{color:var(--label)}
 .hlist .inf{font-size:.68rem;color:var(--label-3);border:1px solid var(--sep);border-radius:999px;padding:0 6px}
 
+/* barra superior em dois níveis */
+.toolbar .wrap.tb{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding-block:8px 10px;flex-wrap:nowrap}
+.tb-1{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:20px}
+.tb-2{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
+.tb-2 h1{font-size:1.55rem;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.tb-dados{border:0;background:none;padding:2px 6px;margin-right:-6px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--label-2);font:inherit}
+.tb-dados:hover{background:var(--fill)}
+.tb-dados svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.tb-dados[aria-expanded="true"]{background:var(--fill)}
+.voltar[hidden]+.tb-dados{margin-left:auto}
+/* barra inferior (mesmo padrão do Painel) */
+body{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+.bot{position:fixed;z-index:20;left:0;right:0;bottom:0;height:calc(36px + env(safe-area-inset-bottom,0px));padding:0 max(14px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;justify-content:space-between;background:color-mix(in srgb,var(--glass-strong) 92%,transparent);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border-top:1px solid var(--card-edge);box-shadow:inset 0 1px 0 var(--glass-hi)}
+.bot-l{display:flex;align-items:center;gap:8px;font-size:.76rem;font-weight:500;color:var(--label-2)}
+.dgp{width:18px;height:17px;color:var(--label)}
+.bot-r{display:flex;align-items:center;gap:10px}
+.bot .zoom{background:none;padding:0;border-right:1px solid var(--sep);padding-right:8px;border-radius:0}
+.bot .zoom button{height:24px;min-width:24px}
+.bot .quem{gap:7px;font-size:.78rem}
+.bot .quem .av{width:20px;height:20px;flex:none}
+.bot .quem a,.bot .quem button{color:var(--accent);font-weight:600;text-decoration:none;font-size:.76rem}
+@media (max-width:640px){.bot-l span{display:none}}
+/* sem rolagem horizontal: a faixa do cabeçalho da tabela vai até as bordas só na pintura */
+html,body{overflow-x:clip}
+/* empreendimento congelado: compacto quando a página rola */
+.emp-head{position:sticky;top:var(--tb-h,52px);z-index:6;padding:4px 0;background:color-mix(in srgb,var(--bg-page,#F5F5F7) 94%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 0 0 100vmax color-mix(in srgb,var(--bg-page,#F5F5F7) 94%,transparent);clip-path:inset(0 -100vmax -1px -100vmax);transition:padding .2s}
+.emp-head .statbar.mini{display:none}
+.emp-head.mini .statbar.mini,.emp-head.fixo .statbar.mini{display:flex}
+.emp-head.fixo{padding:2px 0;border-bottom:1px solid var(--hdr-sep)}
+.emp-head.fixo h2{font-size:1.15rem}
+.emp-head.fixo .hd-tri{display:none}
+.emp-head.fixo .statbar.mini .stat{padding:1px 9px}
+.emp-head.fixo .statbar.mini b{font-size:.85rem}
+.emp-head.fixo .statbar.mini .k{font-size:.74rem}
+.emp-head.fixo .nav .btn{transform:scale(.85)}
+.tablecard th{top:calc(var(--tb-h,52px) + var(--eh-h,0px) + env(safe-area-inset-top,0px))}
+
 </style>
 
 <header class="toolbar">
-  <div class="wrap gut">
-    <div class="brand">
-      <svg class="mark" id="mark" viewBox="-14 -14 516 481" role="img" aria-label="Gestão de Projetos">
-        <defs>
-          <path id="pmL" d="M 256.59375 202.605469 L 188.5 202.605469 C 188.5 166.027344 219.039062 136.265625 256.578125 136.265625 L 371.667969 136.269531 L 335.035156 171.960938 L 377.617188 213.453125 L 487.039062 106.828125 L 377.617188 0.203125 L 335.035156 41.695312 L 371.875 77.589844 L 256.578125 77.589844 C 185.835938 77.589844 128.285156 133.671875 128.285156 202.605469 L 128.296875 202.605469 C 57.554688 202.605469 0 258.6875 0 327.621094 L 0 452.71875 L 60.214844 452.71875 L 60.214844 327.621094 C 60.214844 291.042969 90.757812 261.285156 128.296875 261.285156 L 256.59375 261.285156 C 294.132812 261.285156 324.671875 291.042969 324.671875 327.621094 C 324.671875 364.203125 294.132812 393.960938 256.59375 393.960938 C 219.050781 393.960938 188.511719 364.203125 188.511719 327.621094 L 188.511719 287.058594 L 128.296875 287.058594 L 128.296875 327.621094 C 128.296875 396.558594 185.847656 452.640625 256.59375 452.640625 C 327.335938 452.640625 384.886719 396.558594 384.886719 327.621094 C 384.886719 258.6875 327.335938 202.605469 256.59375 202.605469"/>
-          <linearGradient id="pmFill" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--accent) 52%,#fff)"/><stop offset=".48" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--accent) 72%,#000)"/></linearGradient>
-          <linearGradient id="pmGloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".42" stop-color="#fff" stop-opacity=".08"/><stop offset=".43" stop-color="#fff" stop-opacity="0"/></linearGradient>
-          <linearGradient id="pmRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".6" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient>
-          <clipPath id="pmClip"><use href="#pmL"/></clipPath>
-        </defs>
-        <use href="#pmL" fill="url(#pmFill)"/>
-        <use href="#pmL" fill="url(#pmGloss)"/>
-        <g clip-path="url(#pmClip)"><use href="#pmL" fill="none" stroke="url(#pmRim)" stroke-width="16"/></g>
-      </svg>
-      <a class="voltar" id="voltar" href="index.html#analise" hidden>‹ Dashboard</a><h1>Registro de Desvios</h1><span class="emp-atual" id="empAtual" hidden></span>
+  <div class="wrap gut tb">
+    <div class="tb-1">
+      <a class="voltar" id="voltar" href="index.html#analise" hidden>‹ Dashboard</a>
+      <button class="tb-dados" id="reload" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="refreshPanel" data-tip="Quando a rotina automática leu os cronogramas no ClickUp (em amarelo quando é de outro dia). Clique para ver ou atualizar."><span class="stamp" id="stamp"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg></button>
     </div>
-    <div class="tools">
-      <button class="co-switch" id="coSwitch" type="button" role="switch" aria-checked="false" aria-label="Incorporadora: Gadens"><span class="lbl mk">Make It</span><span class="co-track"><i class="co-knob"></i></span><span class="lbl gd">Gadens</span></button>
-      <label class="datepill" for="semana">Reunião <input type="date" id="semana"></label>
-      <span class="stamp" id="stamp" data-tip="Quando a rotina automática leu os cronogramas no ClickUp. Em amarelo quando é de outro dia."></span>
-      <button class="btn" id="reload" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="refreshPanel">Dados…</button><span class="quem" id="quem" hidden></span><button class="btn" id="filaBtn" type="button" data-tip="Registros guardados neste navegador que ainda não foram enviados ao ClickUp">A enviar <span class="fcnt" id="filaCnt">0</span></button>
-      <div class="zoom" role="group" aria-label="Zoom da página"><button type="button" id="zOut" aria-label="Diminuir zoom" data-tip="Diminuir zoom">−</button><button type="button" class="zv" id="zVal" data-tip="Voltar para 100%">100%</button><button type="button" id="zIn" aria-label="Aumentar zoom" data-tip="Aumentar zoom (para TV)">+</button></div>
+    <div class="tb-2">
+      <h1>Registro de Desvios</h1>
+      <div class="tools">
+        <button class="co-switch" id="coSwitch" type="button" role="switch" aria-checked="false" aria-label="Incorporadora: Gadens"><span class="lbl mk">Make It</span><span class="co-track"><i class="co-knob"></i></span><span class="lbl gd">Gadens</span></button>
+        <label class="datepill" for="semana">Reunião <input type="date" id="semana"></label>
+        <button class="btn" id="filaBtn" type="button" data-tip="Registros desta reunião e o estado do envio ao ClickUp">Envios <span class="fcnt" id="filaCnt">0</span></button>
+      </div>
     </div>
   </div>
 </header>
@@ -444,6 +471,13 @@ svg.evo{max-height:none}
   <div id="view" style="display:flex;flex-direction:column;gap:18px"></div>
 </main>
 
+<footer class="bot" id="bot">
+  <div class="bot-l"><svg class="dgp" viewBox="-14 -14 516 481" aria-hidden="true"><path fill="currentColor" d="M 256.59375 202.605469 L 188.5 202.605469 C 188.5 166.027344 219.039062 136.265625 256.578125 136.265625 L 371.667969 136.269531 L 335.035156 171.960938 L 377.617188 213.453125 L 487.039062 106.828125 L 377.617188 0.203125 L 335.035156 41.695312 L 371.875 77.589844 L 256.578125 77.589844 C 185.835938 77.589844 128.285156 133.671875 128.285156 202.605469 L 128.296875 202.605469 C 57.554688 202.605469 0 258.6875 0 327.621094 L 0 452.71875 L 60.214844 452.71875 L 60.214844 327.621094 C 60.214844 291.042969 90.757812 261.285156 128.296875 261.285156 L 256.59375 261.285156 C 294.132812 261.285156 324.671875 291.042969 324.671875 327.621094 C 324.671875 364.203125 294.132812 393.960938 256.59375 393.960938 C 219.050781 393.960938 188.511719 364.203125 188.511719 327.621094 L 188.511719 287.058594 L 128.296875 287.058594 L 128.296875 327.621094 C 128.296875 396.558594 185.847656 452.640625 256.59375 452.640625 C 327.335938 452.640625 384.886719 396.558594 384.886719 327.621094 C 384.886719 258.6875 327.335938 202.605469 256.59375 202.605469"/></svg><span>Gestão de Projetos de Incorporação</span></div>
+  <div class="bot-r">
+    <div class="zoom" role="group" aria-label="Zoom da página"><button type="button" id="zOut" aria-label="Diminuir zoom" data-tip="Diminuir zoom (Alt −)">−</button><button type="button" class="zv" id="zVal" data-tip="Voltar para 100%">100%</button><button type="button" id="zIn" aria-label="Aumentar zoom" data-tip="Aumentar zoom, para TV (Alt +)">+</button></div>
+    <span class="quem" id="quem" hidden></span>
+  </div>
+</footer>
 <div class="modal-scrim" id="mScrim" hidden></div>
 <section class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shTitle">
   <div class="sh-h"><div><span class="cap" id="shWeek"></span><h2 id="shTitle">Registros a enviar ao ClickUp</h2></div>
@@ -563,7 +597,7 @@ function readCache(k){try{const c=JSON.parse(localStorage.getItem("rd-cache-"+k)
 function saveState(){store[co]={lists,data,lanc,opts,currentList,ready:!!opts,at:metaAt};}
 function loadState(){const st=store[co]||{};metaAt=st.at||0;lists=st.lists||[];data=st.data||{};lanc=st.lanc||{};opts=st.opts||null;currentList=st.currentList||null;return !!st.ready;}
 function paintCompany(animate){const root=document.documentElement;root.dataset.co=co;const sw=$("#coSwitch");sw.setAttribute("aria-checked",co==="gadens");sw.setAttribute("aria-label","Incorporadora: "+CO[co].name);
-  if(animate){const m=$("#mark");m.classList.remove("swap");void m.getBoundingClientRect();m.classList.add("swap");}}
+  }
 /* Na área da GPI (gpi.grupogadens.workers.dev), o Cloudflare Access identifica a pessoa e os registros
    vão sozinhos ao ClickUp: ficam numa fila no servidor (D1) e o Worker cria as tarefas em segundo plano. */
 const NA_GPI=/\.workers\.dev$/.test(location.hostname)||(location.hostname==="localhost"&&location.port==="8787");
@@ -588,7 +622,9 @@ async function sincronizaServidor(){if(!NA_GPI||sincronizando)return;sincronizan
     if(novos.length)await enviaServidor(novos);
     if(acomp.length)aplicaEstados((await apiReg("?rids="+encodeURIComponent(acomp.map(x=>x.rid).join(",")))).estados);}
   catch{}finally{sincronizando=false;}}
-function mostraQuem(){const q=$("#quem");if(NA_GPI&&q){q.hidden=false;q.innerHTML=`<b>${esc(GPI_EU||"")}</b><a href="/cdn-cgi/access/logout" style="color:var(--accent);font-weight:600;text-decoration:none">Sair</a>`;return;}const s=gpiSessao();if(!s||!q)return;q.hidden=false;q.innerHTML=`<b>${esc(s.nome)}</b><button type="button" id="sair">Sair</button>`;$("#sair").addEventListener("click",()=>{if(lerFila().some(x=>!x.baixado)&&!confirm("Há registros na fila que ainda não foram baixados. Eles continuam guardados neste navegador. Sair mesmo assim?"))return;gpiSai();location.reload();});}
+const AVATAR='<svg class="av" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="var(--fill-2)"/><circle cx="12" cy="9.3" r="3.6" fill="var(--label-3)"/><path d="M5.2 19.2c1.4-3 4-4.4 6.8-4.4s5.4 1.4 6.8 4.4" fill="var(--label-3)"/></svg>';
+const nomeDoEmail=e=>(e||"").split("@")[0].split(/[._-]/).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1)).join(" ");
+function mostraQuem(){const q=$("#quem");if(NA_GPI&&q){q.hidden=false;q.innerHTML=`${AVATAR}<b data-tip="${esc(GPI_EU||"")}">${esc(nomeDoEmail(GPI_EU))}</b><a href="/cdn-cgi/access/logout">Sair</a>`;return;}const s=gpiSessao();if(!s||!q)return;q.hidden=false;q.innerHTML=`${AVATAR}<b>${esc(s.nome)}</b><button type="button" id="sair">Sair</button>`;$("#sair").addEventListener("click",()=>{if(lerFila().some(x=>!x.baixado)&&!confirm("Há registros na fila que ainda não foram baixados. Eles continuam guardados neste navegador. Sair mesmo assim?"))return;gpiSai();location.reload();});}
 function telaLogin(){banner(null);document.querySelectorAll(".toolbar .tools > *").forEach(x=>{x.style.visibility="hidden";});
   $("#view").innerHTML=`<form class="card login" id="lgForm" autocomplete="on"><h2>Registro de Desvios</h2><p>Acesso exclusivo da equipe de Gestão de Projetos de Incorporação. Os registros já feitos podem ser consultados por todos na página Análise de Cronogramas.</p>
     <label>Usuário<select id="lgU" autocomplete="username">${GPI_USERS.map(u=>`<option>${esc(u.nome)}</option>`).join("")}</select></label>
@@ -765,7 +801,7 @@ function renderMain(){const l=lists.find(x=>x.id===currentList),d=data[currentLi
   $("#main").innerHTML=`
     <div class="emp-head${headOpen?"":" mini"}"><button class="hd-tri" id="hdTri" type="button" aria-expanded="${headOpen}" aria-label="${headOpen?"Recolher":"Expandir"} o resumo" data-tip="${headOpen?"Recolher o resumo":"Mostrar os gráficos"}">${CHEV}</button>
       <h2 data-tip="${tip(l.name,l.tipo,lanc[l.id]?"Lançamento comercial: "+br(lanc[l.id]):"",es.length+" Etapas")}">${esc(l.short)}</h2>
-      ${headOpen?"":statbar(s,es,true)}
+      ${statbar(s,es,true)}
       <div class="nav"><button class="btn icon" type="button" id="prev" ${i<=0?"disabled":""} data-tip="${tip(lists[i-1]?.short||"")}" aria-label="Empreendimento anterior">‹</button><button class="btn icon" type="button" id="next" ${i>=lists.length-1?"disabled":""} data-tip="${tip(lists[i+1]?.short||"")}" aria-label="Próximo empreendimento">›</button></div></div>
     ${headOpen?`<div class="infos" id="infos"></div>${statbar(s,es,false)}`:""}
     <div class="tablecard"><div class="tbl-scroll">${table(es)}</div></div>`;
@@ -778,7 +814,15 @@ function renderMain(){const l=lists.find(x=>x.id===currentList),d=data[currentLi
   main.querySelectorAll(".disc-btn").forEach(b=>b.addEventListener("click",ev=>{ev.stopPropagation();toggleDisc(b.dataset.id);}));
   main.querySelectorAll("button.disc-tri").forEach(b=>b.addEventListener("click",ev=>{ev.stopPropagation();touched.add(b.dataset.g);openGroups[b.dataset.g]=b.getAttribute("aria-expanded")!=="true";renderMain();}));
   refreshDiscUI();
-  if(currentEtapa){currentEtapa=es.find(e=>e.id===currentEtapa.id)||null;placeForm(false);}}
+  if(currentEtapa){currentEtapa=es.find(e=>e.id===currentEtapa.id)||null;placeForm(false);}
+  vigiaCabecalho();}
+/* o nome do empreendimento fica congelado abaixo da barra superior, em versão compacta, e o cabeçalho da tabela logo abaixo dele */
+let ehObs=null;
+function vigiaCabecalho(){const eh=document.querySelector(".emp-head");if(!eh)return;
+  try{ehObs?.disconnect();ehObs=new ResizeObserver(()=>{document.documentElement.style.setProperty("--eh-h",(eh.getBoundingClientRect().height/ZL[zi])+"px");});ehObs.observe(eh);}catch{}
+  marcaFixo();}
+function marcaFixo(){const eh=document.querySelector(".emp-head");if(!eh)return;const tb=tbEl.getBoundingClientRect().bottom;eh.classList.toggle("fixo",eh.getBoundingClientRect().top<=tb+1&&scrollY>0);}
+addEventListener("scroll",marcaFixo,{passive:true});
 
 /* infográficos */
 function renderInfos(){const el=$("#infos");if(!el||!data[currentList]?.etapas)return;const d=data[currentList],es=enrich(d),l=lists.find(x=>x.id===currentList);
