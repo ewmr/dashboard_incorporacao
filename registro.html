@@ -179,7 +179,7 @@ svg.spark text{font-size:10px;fill:var(--label-2);font-family:var(--font)}
 .zoom .zv{font-size:.76rem;font-weight:500;color:var(--label-2);min-width:44px;font-variant-numeric:tabular-nums}
 @container (min-width:1060px){.tbl-scroll{overflow:visible}}
 @container (max-width:1059px){th{position:relative;top:auto}}
-table{border-collapse:separate;border-spacing:0;width:100%;min-width:1010px;font-size:13px}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:860px;font-size:13px}
 th{font-weight:500;font-size:11px;color:var(--label-2);text-align:left;padding:5px 8px;white-space:nowrap;border-bottom:1px solid var(--hdr-sep);background:var(--win);position:sticky;top:calc(var(--tb-h,52px) + env(safe-area-inset-top,0px));z-index:3}
 thead tr{box-shadow:0 0 0 0 transparent}
 th+th::before{content:"";position:absolute;left:0;top:5px;bottom:5px;width:1px;background:var(--hdr-sep)}
@@ -195,7 +195,6 @@ tbody tr.row:hover td{background:var(--fill)}
 tbody tr.row.sel td{background:var(--accent);color:#fff}
 tbody tr.row.sel.open td:first-child{border-bottom-left-radius:0}tbody tr.row.sel.open td:last-child{border-bottom-right-radius:0}
 tbody tr.row.sel .muted-t,tbody tr.row.sel .dt,tbody tr.row.sel .st,tbody tr.row.sel .tagtx,tbody tr.row.sel .dl{color:#fff!important}
-tr.row.sel .tl .track{background:rgba(255,255,255,.35)}
 tbody tr.row.disc td:not(.c-disc){opacity:.45}
 tr.grp td{padding:4px 8px 4px 6px}
 .gh{display:flex;gap:6px;align-items:center}
@@ -233,18 +232,6 @@ tr.row.alt .ftag i{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--win) 96%,#000)
 tr.row.sel .disc-btn{border-color:#fff}
 .disc-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
 .disc-btn[aria-pressed="true"] svg{opacity:1}
-.tl{position:relative;height:20px;min-width:190px;cursor:pointer}
-.tl .track{position:absolute;left:0;right:0;top:9px;height:2px;border-radius:2px;background:var(--fill)}
-.tl .wk{position:absolute;top:7px;height:6px;width:1px;background:var(--sep)}
-.tl .bar{position:absolute;top:5px;height:10px;border-radius:999px;transition:filter .12s}
-.tl .bar:hover{filter:brightness(1.1) saturate(1.1)}
-.tl .ghost{position:absolute;top:4px;height:12px;border:1.5px dashed var(--red);border-left:0;border-radius:0 999px 999px 0}
-.tl .ln{position:absolute;top:0;height:20px;width:10px;transform:translateX(-50%)}
-.tl .ln::after{content:"";position:absolute;left:50%;top:3px;bottom:3px;width:2px;border-radius:2px;transform:translateX(-50%);background:var(--c)}
-.tl .ln.end::after{top:5px;bottom:5px;filter:brightness(.7)}
-.tl .ln.today::after{top:0;bottom:0;width:1.5px}
-.tl .ln:hover::after{width:3px}
-.tl .clip{position:absolute;top:5px;font-size:10px;line-height:10px;color:var(--label-3)}
 .tip{position:fixed;z-index:60;pointer-events:none;background:var(--tip-bg);color:var(--tip-fg);font-size:.76rem;line-height:1.45;padding:7px 10px;border-radius:10px;max-width:300px;box-shadow:var(--shadow-lg);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--glass-edge)}
 .tip .k{color:var(--label-2)}
 .pop{position:fixed;z-index:45;border-radius:var(--r-lg);padding:14px 16px;width:min(340px,calc(100vw - 32px));display:flex;flex-direction:column;gap:10px;background:var(--glass-strong);box-shadow:inset 0 1px 0 var(--glass-hi),var(--shadow-lg);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%)}
@@ -357,12 +344,15 @@ body{background:transparent!important}
 .quem b{color:var(--label);font-weight:600}
 .quem button{border:0;background:none;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;padding:0 2px}
 
-.step.opt .sh .n{background:color-mix(in srgb,var(--label) 8%,transparent);color:var(--label-2)}
-details.subs{position:relative;width:min(640px,100%);display:block}
-details.subs summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:11px;border:1px solid var(--sep);background:var(--card-solid,#fff);cursor:pointer;font-size:.88rem}
+.step.opcional .sh{display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:8px;align-items:center}
+.step.opcional .sh .why{grid-column:2;padding-left:0;margin-top:0}
+.step.opcional .sh .n{background:color-mix(in srgb,var(--label) 8%,transparent);color:var(--label-2)}
+details.subs{position:relative;width:min(460px,100%);display:block}
+details.subs summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border:0;border-radius:var(--r-md);background:var(--win);cursor:pointer;font-size:.88rem;transition:background .15s}
+details.subs summary:hover{background:var(--fill-2)}
 details.subs summary::-webkit-details-marker{display:none}
 details.subs summary i{font-style:normal;color:var(--label-3)}
-details.subs[open] summary{border-color:var(--accent)}
+details.subs[open] summary{background:var(--fill-2)}
 .subs-pop{position:absolute;z-index:30;left:0;width:min(640px,calc(100vw - 40px));top:calc(100% + 6px);background:var(--card-solid,#fff);border:1px solid var(--sep);border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.16);padding:8px;max-height:340px;display:flex;flex-direction:column;gap:6px}
 .subs-pop input[type=search]{padding:7px 10px;border-radius:9px;border:1px solid var(--sep);font:inherit;font-size:.85rem;background:transparent;color:inherit}
 .subs-l{overflow:auto;display:flex;flex-direction:column}
@@ -407,7 +397,9 @@ tbody tr.row.sel svg.bars{fill:#fff}
 .xr-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .xf-r h4{font-size:.84rem;font-weight:600;margin:0}
 .xr-t{margin-top:6px!important}
-svg.evo{max-height:200px}
+svg.evo{max-height:none}
+.evo-f{display:flex;gap:14px;margin-top:2px}
+.xr-leg .br{width:16px;height:7px;border-radius:4px;background:var(--accent)}
 .xr-leg{display:flex;gap:14px;flex-wrap:wrap;font-size:.72rem;color:var(--label-2)}
 .xr-leg span{display:inline-flex;align-items:center;gap:6px}
 .xr-leg .ln{width:16px;height:0;border-top:2px solid var(--accent)}.xr-leg .ln.lb{border-top:1.5px dashed var(--label-2)}
@@ -559,7 +551,7 @@ document.addEventListener("focusout",()=>tipEl.hidden=true);
 document.addEventListener("scroll",()=>{tipEl.hidden=true;},true);
 const popEl=$("#pop");
 function openPop(html,x,y){popEl.innerHTML=html;popEl.hidden=false;tipEl.hidden=true;const w=popEl.offsetWidth,h=popEl.offsetHeight;let l=Math.min(Math.max(8,x-w/2),innerWidth-w-8),t=y+16;if(t+h>innerHeight-8)t=Math.max(8,y-h-16);popEl.style.left=l+"px";popEl.style.top=t+"px";}
-document.addEventListener("mousedown",ev=>{if(!popEl.hidden&&!popEl.contains(ev.target)&&!ev.target.closest(".tl"))popEl.hidden=true;});
+document.addEventListener("mousedown",ev=>{if(!popEl.hidden&&!popEl.contains(ev.target)&&!ev.target.closest(".disc-btn"))popEl.hidden=true;});
 document.addEventListener("keydown",ev=>{if(ev.key!=="Escape")return;if(!popEl.hidden){popEl.hidden=true;return;}if(!$("#sheet").hidden){closeSheet();return;}if(currentEtapa)closeForm();});
 
 /* boot */
@@ -633,7 +625,7 @@ function aplica(f){limpaEnviados(f);const fila=lerFila().filter(x=>x.co===co);
   (f.listas||[]).forEach(l=>{const by={},ids=new Set(l.etapas.map(e=>e.id));
     [...recs,...pend].forEach(({r,rec})=>{(r.t?.length?r.t:r._inf?[r._inf]:[]).forEach(id=>{if(ids.has(id))(by[id]||=[]).push(rec);});});
     Object.values(by).forEach(a=>a.sort((x,y)=>(y.semana||"").localeCompare(x.semana||"")));
-    data[l.id]={etapas:l.etapas.map(e=>({...e,short:(e.name||"").split("|").pop().trim(),dSem:days(e.pre,e.pos),dLb:days(e.lb,e.pos),dur:days(e.start,e.pos)})),records:by,at:metaAt};});
+    data[l.id]={etapas:l.etapas.map(e=>({...e,short:(e.name||"").split("|").pop().trim(),dSem:days(e.pre,e.pos),dLb:days(e.lb,e.pos),dur:days(e.start,e.pos)})),records:by,at:metaAt,lid:l.id};});
 
   PROJ=[...new Set([...(f.registros||[]).map(r=>r.proj),...fila.map(x=>x.resumo.proj)].filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt"));}
 function emptyState(){$("#view").innerHTML=`<div class="card" style="align-items:flex-start;gap:12px;padding:22px 24px"><h3>Nenhum dado guardado de ${esc(CO[co].name)}</h3>
@@ -698,7 +690,9 @@ let REF=null,refUnsub=null,refKey="";
 function subscribeRef(){}
 function dspFallback(id){const fromRef=REF?.t?.[id];if(fromRef)return {d:fromRef,src:REF.sobrepor?"planilha da semana anterior":"snapshot de "+br(REF.data).slice(0,5)};
   if(co!=="makeit")return null;const r=ref();if(r<DSP_PLANILHA.de||r>DSP_PLANILHA.ate)return null;const p=DSP_PLANILHA.map[id];return p?{d:p,src:DSP_PLANILHA.fonte}:null;}
-function enrich(d){return d.etapas.map(e0=>{let e=e0;if(!e.pre||(REF?.sobrepor&&REF.t?.[e.id])){const p=dspFallback(e.id);if(p&&p.d!==e.pre)e={...e,pre:p.d,dSem:days(p.d,e.pos),preSrc:p.src};}const reg=regWeek(d.records,e).length,g=classify(e),moved=e.dSem>0,active=(g==="run"||g==="done");return{...e,g,reg,moved,needs:moved&&active&&!reg,opt:moved&&!active&&!reg};});}
+function enrich(d){const dsc=discDe(d.lid);return d.etapas.map(e0=>{let e=e0;if(!e.pre||(REF?.sobrepor&&REF.t?.[e.id])){const p=dspFallback(e.id);if(p&&p.d!==e.pre)e={...e,pre:p.d,dSem:days(p.d,e.pos),preSrc:p.src};}const reg=regWeek(d.records,e).length,g=classify(e),moved=e.dSem>0,active=(g==="run"||g==="done"),dis=!!dsc[e.id];return{...e,g,reg,moved,dis,needs:moved&&active&&!reg&&!dis,opt:moved&&!active&&!reg&&!dis};});}
+/* Etapas marcadas como discutidas na reunião (por semana e cronograma): a pendência de registro é ignorada */
+function discDe(lid){if(!lid)return {};try{return JSON.parse(localStorage.getItem("rd-disc-"+refMonday()+"_"+lid)||"{}")||{};}catch{return {};}}
 function stats(d){if(!d||d.error||!d.etapas)return null;const es=enrich(d);return{es,run:es.filter(e=>e.g==="run").length,warn:es.filter(e=>e.g==="warn").length,next:es.filter(e=>e.g==="next").length,needs:es.filter(e=>e.needs).length,moved:es.filter(e=>e.moved).length};}
 
 /* pauta */
@@ -722,7 +716,8 @@ function selectList(id){if(!id)return;if(!$("#strip"))hubShell();currentList=id;
 function step(dir){const i=lists.findIndex(l=>l.id===currentList);if(lists[i+dir])selectList(lists[i+dir].id);}
 function subscribeDisc(){disc={};if(!currentList)return;try{disc=JSON.parse(localStorage.getItem("rd-disc-"+refMonday()+"_"+currentList)||"{}")||{};}catch{disc={};}if(data[currentList]?.etapas)refreshDiscUI();}
 function refreshDiscUI(){document.querySelectorAll("tr.row").forEach(tr=>{const on=!!disc[tr.dataset.id];tr.classList.toggle("disc",on);const b=tr.querySelector(".disc-btn");if(b)b.setAttribute("aria-pressed",on);});}
-function toggleDisc(id){disc={...disc,[id]:!disc[id]};refreshDiscUI();try{localStorage.setItem("rd-disc-"+refMonday()+"_"+currentList,JSON.stringify(disc));}catch{}}
+function setDisc(id,on){disc={...disc,[id]:on};if(!on)delete disc[id];try{localStorage.setItem("rd-disc-"+refMonday()+"_"+currentList,JSON.stringify(disc));}catch{}}
+function toggleDisc(id){setDisc(id,!disc[id]);renderStrip();renderMain();}
 /* projetistas/consultores: lista compartilhada no banco da página (não usa o ClickUp) */
 let PROJ=[],projUnsub=null;
 function subscribeProj(){}
@@ -757,9 +752,8 @@ function renderMain(){const l=lists.find(x=>x.id===currentList),d=data[currentLi
   $("#hdTri").addEventListener("click",toggleHead);
   $("#prev").addEventListener("click",()=>step(-1));$("#next").addEventListener("click",()=>step(1));
   const main=$("#main");
-  main.querySelectorAll("tr.row").forEach(tr=>{tr.addEventListener("click",ev=>{if(ev.target.closest(".tl,.disc-btn"))return;openEtapa(tr.dataset.id);});
+  main.querySelectorAll("tr.row").forEach(tr=>{tr.addEventListener("click",ev=>{if(ev.target.closest(".disc-btn"))return;openEtapa(tr.dataset.id);});
     tr.addEventListener("keydown",ev=>{if((ev.key==="Enter"||ev.key===" ")&&ev.target===tr){ev.preventDefault();openEtapa(tr.dataset.id);}});});
-  main.querySelectorAll(".tl").forEach(t=>t.addEventListener("click",ev=>{ev.stopPropagation();timelinePop(t.dataset.id,ev.clientX,ev.clientY);}));
   main.querySelectorAll(".disc-btn").forEach(b=>b.addEventListener("click",ev=>{ev.stopPropagation();toggleDisc(b.dataset.id);}));
   main.querySelectorAll("button.disc-tri").forEach(b=>b.addEventListener("click",ev=>{ev.stopPropagation();touched.add(b.dataset.g);openGroups[b.dataset.g]=b.getAttribute("aria-expanded")!=="true";renderMain();}));
   refreshDiscUI();
@@ -827,17 +821,6 @@ function setorChips(e){const ss=setoresDaEtapa(e);if(!ss.length)return e.tags.le
   const dots=ss.map((s,i)=>`<i style="--c:${corSetor(s.name)};${i?"margin-left:-4px":""}"></i>`).join("");
   return `<span class="ftag" data-tip="${tip(...ss.map(s=>s.name))}"><span style="display:inline-flex">${dots}</span><span class="tagtx">${esc(setorShort(ss[0].name))}${ss.length>1?` <span style="opacity:.6">+${ss.length-1}</span>`:""}</span></span>`;}
 function barColor(e){if(e.g==="done")return "var(--bar-done)";if(e.g==="run")return /atraso/.test(norm(e.status))?"var(--bar-late)":/fora/.test(norm(e.status))?"#FF9500":"var(--bar-run)";if(e.g==="next")return "var(--bar-next)";if(e.g==="warn")return "var(--bar-late)";return "var(--bar-open)";}
-function timeline(e){const r=ref(),w0=addDays(r,-42),w1=addDays(r,126),span=days(w0,w1);const pct=iso=>Math.min(100,Math.max(0,days(w0,iso)/span*100)),inW=iso=>iso&&iso>=w0&&iso<=w1;
-  let h=`<div class="tl" data-id="${e.id}" role="button" tabindex="-1" aria-label="Detalhes de ${esc(e.short)}"><i class="track"></i>`;
-  for(let k=-42;k<=126;k+=28)h+=`<i class="wk" style="left:${pct(addDays(r,k))}%"></i>`;
-  if(e.start&&e.pos&&e.pos>=w0&&e.start<=w1){const a=pct(e.start),b=pct(e.pos);h+=`<i class="bar" style="left:${a}%;width:${Math.max(b-a,.8)}%;background:${barColor(e)}" data-tip="${tip(e.short,"Início: "+br(e.start),"Término atual: "+br(e.pos),"Duração: "+(e.dur??"—")+" d")}"></i>`;
-    if(e.start<w0)h+='<span class="clip" style="left:-2px">‹</span>';if(e.pos>w1)h+='<span class="clip" style="right:-2px">›</span>';}
-  else if(e.pos&&e.pos<w0)h+=`<span class="clip" style="left:-2px" data-tip="${tip("Término atual: "+br(e.pos))}">‹</span>`;
-  else if(e.start&&e.start>w1)h+=`<span class="clip" style="right:-2px" data-tip="${tip("Início: "+br(e.start))}">›</span>`;
-  if(e.moved&&e.pre&&e.pos>=w0&&e.pre<=w1){const a=pct(e.pre),b=pct(e.pos);h+=`<i class="ghost" style="left:${a}%;width:${Math.max(b-a,.8)}%" data-tip="${tip("Deslocamento desde a semana passada","Semana passada: "+br(e.pre),"Término atual: "+br(e.pos),"Δ semana: "+signed(e.dSem))}"></i>`;}
-  if(inW(e.pos))h+=`<i class="ln end" style="left:${pct(e.pos)}%;--c:${barColor(e)}" data-tip="${tip("Término atual: "+br(e.pos),e.pos<ref()&&e.g!=="done"?"Vencido há "+days(e.pos,ref())+" d":"")}"></i>`;
-  if(inW(e.lb))h+=`<i class="ln" style="left:${pct(e.lb)}%;--c:var(--label)" data-tip="${tip("LB: "+br(e.lb),"Δ vs LB: "+signed(e.dLb))}"></i>`;
-  h+=`<i class="ln today" style="left:${pct(r)}%;--c:var(--accent)" data-tip="${tip("Reunião: "+br(r))}"></i></div>`;return h;}
 function deltaChip(n,mute){if(n==null)return '<span class="dl mute">—</span>';const c=n>0?"late":n<0?"ok":"mute";return `<span class="dl ${mute&&n<=0?"mute":c}">${signed(n)}</span>`;}
 function chipBadge(n){if(n==null)return '<span class="chip mute">—</span>';const c=n>0?"late":n<0?"ok":"mute";return `<span class="chip ${c}">${signed(n)}</span>`;}
 const dtCell=iso=>`<span class="dt${iso&&iso<ref()?" past":""}">${br(iso)}</span>`;
@@ -851,15 +834,15 @@ const PASTA={run:{c:"var(--blue)",g:'<path d="M8.6 6.9v5.2a.35.35 0 0 0 .53.3l4.
 function folder(k){const f=PASTA[k];return `<svg viewBox="0 0 20 16" class="pasta"><path d="M1.5 2.9c0-.8.6-1.4 1.4-1.4h4.3c.4 0 .8.2 1.1.5l1 1.1c.3.3.6.4 1 .4h6.8c.8 0 1.4.6 1.4 1.4v8.4c0 .8-.6 1.4-1.4 1.4H2.9c-.8 0-1.4-.6-1.4-1.4z" style="fill:color-mix(in srgb,${f.c} 78%,#000)"/><path d="M1.5 5.6c0-.8.6-1.4 1.4-1.4h14.2c.8 0 1.4.6 1.4 1.4v7.3c0 .8-.6 1.4-1.4 1.4H2.9c-.8 0-1.4-.6-1.4-1.4z" style="fill:${f.c}"/>${f.g}</svg>`;}
 /* ícone de três barras da Etapa (como no ClickUp): vermelho = a registrar, verde = já registrado, cinza = sem necessidade */
 function etapaIcon(e){const k=e.needs?"need":e.reg?"done":"none";
-  const t=e.needs?tip("A registrar","Término avançou "+signed(e.dSem)+" nesta semana"):e.reg?tip("Atraso já registrado nesta semana"):e.opt?tip("Sem necessidade de registro","Término avançou "+signed(e.dSem)+", Etapa ainda não iniciada (registro opcional)"):tip("Sem necessidade de registro");
+  const t=e.dis&&e.moved&&!e.reg?tip("Marcada como discutida","Pendência de registro ignorada nesta semana"):e.needs?tip("A registrar","Término avançou "+signed(e.dSem)+" nesta semana"):e.reg?tip("Atraso já registrado nesta semana"):e.opt?tip("Sem necessidade de registro","Término avançou "+signed(e.dSem)+", Etapa ainda não iniciada (registro opcional)"):tip("Sem necessidade de registro");
   return `<svg viewBox="0 0 14 14" class="bars ${k}" role="img" aria-label="${t}" data-tip="${t}"><rect x="4" y="2" width="9" height="2.5" rx="1.25"/><rect x="1" y="5.75" width="12" height="2.5" rx="1.25"/><rect x="1" y="9.5" width="7.5" height="2.5" rx="1.25"/></svg>`;}
 function table(es){
-  const head=`<tr><th class="sorted">Etapa</th><th>Setor</th><th>Status</th><th>Início</th><th>Término</th><th class="r">Duração</th><th class="r">Δ semana</th><th class="r">Δ LB</th><th>Linha do tempo</th><th class="c-disc" data-tip="Discutida na reunião">✓</th></tr>`;
+  const head=`<tr><th class="sorted">Etapa</th><th>Setor</th><th>Status</th><th>Início</th><th>Término</th><th class="r">Duração</th><th class="r">Δ semana</th><th class="r">Δ LB</th><th class="c-disc" data-tip="Discutida na reunião">✓</th></tr>`;
   let body="",k=0;
   for(const g of GROUPS){const rows=es.filter(e=>e.g===g.k);
     rows.sort(g.k==="done"?(a,b)=>(b.pos||"").localeCompare(a.pos||"")||a.short.localeCompare(b.short,"pt"):(a,b)=>(a.pos||"9").localeCompare(b.pos||"9")||a.short.localeCompare(b.short,"pt"));
     const needs=rows.filter(e=>e.needs).length,isOpen=(touched.has(g.k)?openGroups[g.k]:(openGroups[g.k]||needs>0))&&rows.length>0;
-    body+=`<tr class="grp${k++%2?" alt":""}"><td colspan="10"><div class="gh"><button class="disc-tri" type="button" data-g="${g.k}" aria-expanded="${isOpen}" ${!rows.length?"disabled":""} aria-label="${isOpen?"Recolher":"Expandir"} ${g.t}">${TRI}</button><span class="gi" aria-hidden="true">${folder(g.k)}</span><span class="gt" data-tip="${tip(g.d)}">${g.t}</span><span class="gc">${rows.length}</span>${needs?`<span class="flag need" style="margin-left:2px" data-tip="${tip(needs+" a registrar")}"></span>`:""}</div></td></tr>`;
+    body+=`<tr class="grp${k++%2?" alt":""}"><td colspan="9"><div class="gh"><button class="disc-tri" type="button" data-g="${g.k}" aria-expanded="${isOpen}" ${!rows.length?"disabled":""} aria-label="${isOpen?"Recolher":"Expandir"} ${g.t}">${TRI}</button><span class="gi" aria-hidden="true">${folder(g.k)}</span><span class="gt" data-tip="${tip(g.d)}">${g.t}</span><span class="gc">${rows.length}</span>${needs?`<span class="flag need" style="margin-left:2px" data-tip="${tip(needs+" a registrar")}"></span>`:""}</div></td></tr>`;
     if(!isOpen)continue;
     rows.forEach(e=>{const j=k++;const nameTip=tip(e.name,e.assignees.length?"Responsáveis: "+e.assignees.join(", "):"Sem responsável");const sc=corStatus(e);
       body+=`<tr class="row${j%2?" alt":""}${currentEtapa?.id===e.id?" sel":""}" data-id="${e.id}" tabindex="0">
@@ -870,22 +853,11 @@ function table(es){
         <td>${dtCell(e.pos)}</td><td class="r dt">${e.dur!=null?e.dur+" d":"—"}</td>
         <td class="r"><span data-tip="${tip("Semana passada: "+br(e.pre),"Término atual: "+br(e.pos),e.pre?(e.preSrc?"Fonte: "+e.preSrc:""):"Campo Data Semana Passada vazio")}">${e.pre?deltaChip(e.dSem,e.g==="done"):'<span class="dl warn">s/ ref.</span>'}</span></td>
         <td class="r"><span data-tip="${tip("LB: "+br(e.lb),"Término atual: "+br(e.pos))}">${deltaChip(e.dLb,e.g==="done")}</span></td>
-        <td>${timeline(e)}</td>
-        <td class="c-disc"><button type="button" class="disc-btn" data-id="${e.id}" aria-pressed="${!!disc[e.id]}" aria-label="Marcar ${esc(e.short)} como discutida" data-tip="Marcar como discutida">${CHECK}</button></td></tr>`;});}
+        <td class="c-disc"><button type="button" class="disc-btn" data-id="${e.id}" aria-pressed="${!!disc[e.id]}" aria-label="Marcar ${esc(e.short)} como discutida" data-tip="${tip(disc[e.id]?"Discutida: clique para desmarcar":"Marcar como discutida",e.needs?"A pendência de registro deixa de contar":"")}">${CHECK}</button></td></tr>`;});}
   return `<table><thead>${head}</thead><tbody>${body}</tbody></table>`;}
-function timelinePop(id,x,y){const e=enrich(data[currentList]).find(t=>t.id===id);if(!e)return;const n=(data[currentList].records[e.id]||[]).length;
-  const rest=e.g==="done"?"Concluída":e.pos?(e.pos<ref()?"Vencida há "+days(e.pos,ref())+" d":"Faltam "+days(ref(),e.pos)+" d"):"—";
-  openPop(`<h4>${esc(e.short)}</h4><div class="kv">
-    <span>Status</span><span style="color:${corStatus(e)};font-weight:600">${esc(cap1(e.status))}</span>
-    <span>Início</span><span>${br(e.start)}</span><span>Término atual</span><span>${br(e.pos)}</span><span>Duração</span><span>${e.dur??"—"} d</span><span>Prazo</span><span>${rest}</span>
-    <span>Término na semana passada</span><span>${br(e.pre)}</span><span>Δ semana</span><span style="color:${e.dSem>0?"var(--red-ink)":"inherit"}">${signed(e.dSem)}</span>
-    <span>LB</span><span>${br(e.lb)}</span><span>Δ vs LB</span><span style="color:${e.dLb>0?"var(--red-ink)":"inherit"}">${signed(e.dLb)}</span><span>Registros de desvio</span><span>${n}</span></div>
-    <div style="display:flex;justify-content:flex-end"><button class="btn primary" type="button" id="popOpen">Abrir registro</button></div>`,x,y);
-  $("#popOpen").addEventListener("click",()=>{popEl.hidden=true;openEtapa(id);});}
-
 /* registro expandido abaixo da linha */
 let F_state=null;
-function openEtapa(id){if(currentEtapa?.id===id){closeForm();return;}const e=enrich(data[currentList]).find(x=>x.id===id);if(!e)return;currentEtapa=e;popEl.hidden=true;
+function openEtapa(id){if(currentEtapa?.id===id){closeForm();return;}evoN=4;const e=enrich(data[currentList]).find(x=>x.id===id);if(!e)return;currentEtapa=e;popEl.hidden=true;
   F_state={pre:e.pre||"",tipo:null,origem:null,causa:null,setor:null,desc:"",acao:false,proj:"",subs:[]};
   if(!document.querySelector(`tr.row[data-id="${id}"]`)){touched.add(e.g);openGroups[e.g]=true;renderMain();}
   placeForm(true);const tr=document.querySelector(`tr.row[data-id="${id}"]`);
@@ -893,7 +865,7 @@ function openEtapa(id){if(currentEtapa?.id===id){closeForm();return;}const e=enr
 function placeForm(animate){document.querySelectorAll("tr.xrow").forEach(x=>x.remove());
   document.querySelectorAll("tr.row").forEach(tr=>{const on=tr.dataset.id===currentEtapa?.id;tr.classList.toggle("sel",on);tr.classList.toggle("open",on);tr.setAttribute("aria-expanded",on);});
   if(!currentEtapa)return;const tr=document.querySelector(`tr.row[data-id="${currentEtapa.id}"]`);if(!tr){currentEtapa=null;return;}
-  const x=document.createElement("tr");x.className="xrow";x.innerHTML=`<td colspan="10"><div class="xform${animate?" in":""}" id="xform" role="region" aria-label="Registro de ${esc(currentEtapa.short)}"></div></td>`;tr.after(x);renderForm();}
+  const x=document.createElement("tr");x.className="xrow";x.innerHTML=`<td colspan="9"><div class="xform${animate?" in":""}" id="xform" role="region" aria-label="Registro de ${esc(currentEtapa.short)}"></div></td>`;tr.after(x);renderForm();}
 function closeForm(){const id=currentEtapa?.id;currentEtapa=null;placeForm(false);if(id)document.querySelector(`tr.row[data-id="${id}"]`)?.focus({preventScroll:true});}
 const isPred=o=>o&&o.n==="atraso de predecessora";
 const isProjCausa=()=>{const c=opts?.causa?.find(x=>x.id===F_state?.causa);return !!c&&c.n==="aguardando projetista/consultor";};
@@ -948,42 +920,55 @@ function renderForm(){const e=currentEtapa,d=data[currentList],hist=d.records[e.
   box.querySelector("select#fCausa")?.addEventListener("change",ev=>{st.causa=ev.target.value||null;st.setor=null;renderForm();$("#fCausa")?.focus();});
   box.querySelector("select#fSetor")?.addEventListener("change",ev=>{st.setor=ev.target.value||null;renderForm();$("#fSetor")?.focus();});
   const ta=$("#fDesc");if(ta)ta.addEventListener("input",()=>{const was=st.desc.trim().length>0;st.desc=ta.value;const now=st.desc.trim().length>0;if(was!==now){const p=ta.selectionStart;renderForm();const t2=$("#fDesc");t2.focus();t2.setSelectionRange(p,p);}});
-  $("#fAcao")?.addEventListener("change",ev=>{st.acao=ev.target.checked;});bindSubs(e,st);carregaFotos(e);}
+  $("#fAcao")?.addEventListener("change",ev=>{st.acao=ev.target.checked;});bindSubs(e,st);ligaEvo();carregaFotos(e);}
 
 /* coluna direita da ficha: evolução do término semana a semana e histórico das reuniões anteriores */
 const FOTO_INI="2026-11-16",FOTOS={};let fotosPend=null;
 function segundas(){const out=[],hoje=todayIso();for(let d=FOTO_INI;d<=hoje;d=addDays(d,7))out.push(d);return out;}
 function carregaFotos(e){const faltam=segundas().filter(d=>!(d in FOTOS));if(!faltam.length||fotosPend)return;
   fotosPend=Promise.all(faltam.map(d=>fetch("historico/etapas-"+d+".json",{cache:"force-cache"}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{FOTOS[d]=j?.t||null;})))
-    .then(()=>{fotosPend=null;const c=$("#xfEvo");if(c&&currentEtapa)c.innerHTML=graficoEvolucao(currentEtapa,data[currentList].records[currentEtapa.id]||[]);});}
+    .then(()=>{fotosPend=null;redesenhaEvo();});}
 function ordinal(n){return n+"º";}
-function serieTermino(e,hist){const ev=[];
-  [...hist].filter(r=>!r.fila).sort((a,b)=>(a.semana||"").localeCompare(b.semana||"")).forEach(r=>{if(!r.semana)return;
-    if(r.pre)ev.push({d:addDays(r.semana,-1),v:r.pre,k:"pre"});if(r.pos)ev.push({d:r.semana,v:r.pos,k:"reg",r});});
-  Object.entries(FOTOS).forEach(([d,t])=>{const v=t?.[e.id];if(v)ev.push({d,v,k:"foto"});});
-  if(e.pre)ev.push({d:addDays(refMonday(),-7),v:e.pre,k:"sem"});
-  if(e.pos)ev.push({d:todayIso(),v:e.pos,k:"hoje"});
-  ev.sort((a,b)=>a.d.localeCompare(b.d)||(a.k==="reg")-(b.k==="reg"));if(!ev.length)return [];
-  const ini=mondayOf(ev[0].d),fim=mondayOf(todayIso()),min=addDays(fim,-7*11),max=addDays(fim,-7*39);
-  let w=ini<min?ini:min;if(w<max)w=max;const pts=[];
-  for(;w<=fim;w=addDays(w,7)){const ate=addDays(w,6),ant=ev.filter(x=>x.d<=ate);if(!ant.length)continue;
-    const regs=hist.filter(r=>r.semana&&mondayOf(r.semana)===w&&!r.fila);pts.push({w,v:ant[ant.length-1].v,regs,hoje:w===fim});}
-  return pts;}
-function graficoEvolucao(e,hist){const pts=serieTermino(e,hist);
-  if(pts.length<2)return '<p class="empty">Ainda não há leituras suficientes do término desta Etapa.</p>';
-  const W=440,H=176,L=48,Rr=12,T=12,B=22,vals=[...pts.map(p=>p.v),e.lb].filter(Boolean);
-  let y0=vals.reduce((a,b)=>a<b?a:b),y1=vals.reduce((a,b)=>a>b?a:b);if(y0===y1){y0=addDays(y0,-7);y1=addDays(y1,7);}
-  const sp=days(y0,y1),pad=Math.max(Math.round(sp*.08),2);y0=addDays(y0,-pad);y1=addDays(y1,pad);const S=days(y0,y1);
-  const X=i=>L+i/(pts.length-1)*(W-L-Rr),Y=v=>T+(1-days(y0,v)/S)*(H-T-B);
-  let s=`<svg class="spark evo" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolução do término de ${esc(e.short)} semana a semana">`;
-  [0,.5,1].forEach(f=>{const v=addDays(y0,Math.round(S*f)),y=Y(v);s+=`<line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="var(--sep)" stroke-width=".6"/><text x="${L-6}" y="${y+3}" text-anchor="end">${br(v)}</text>`;});
-  if(e.lb)s+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(e.lb)}" y2="${Y(e.lb)}" stroke="var(--label-2)" stroke-width="1.2" stroke-dasharray="4 4" data-tip="${tip("Linha de base: "+br(e.lb))}"/><text x="${W-Rr}" y="${Y(e.lb)-4}" text-anchor="end">LB</text>`;
-  s+=`<polyline fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" points="${pts.map((p,i)=>X(i)+","+Y(p.v)).join(" ")}"/>`;
-  pts.forEach((p,i)=>{const r=p.regs[0],c=r?(r.causa?corCausa(r.causa):COR_TIPO[norm(r.tipo)]||"var(--red)"):"var(--accent)";
-    const t=tip((p.hoje?"Semana atual · ":"Semana de ")+br(p.w),"Término: "+br(p.v),e.lb?"Δ vs LB: "+signed(days(e.lb,p.v)):"",...p.regs.map(r=>"Registro: "+signed(r.delta)+" · "+(r.causa||r.tipo||"sem causa")));
-    s+=r?`<circle cx="${X(i)}" cy="${Y(p.v)}" r="5.5" fill="${c}" stroke="var(--card-solid,#fff)" stroke-width="2" data-tip="${t}"/>`:`<circle cx="${X(i)}" cy="${Y(p.v)}" r="${p.hoje?4:2.6}" fill="var(--accent)" stroke="var(--card-solid,#fff)" stroke-width="1.2" data-tip="${t}"/>`;});
-  const step=Math.ceil(pts.length/6);pts.forEach((p,i)=>{if(i%step&&i!==pts.length-1)return;if(i!==pts.length-1&&pts.length-1-i<step)return;s+=`<text x="${X(i)}" y="${H-4}" text-anchor="${i===0?"start":i===pts.length-1?"end":"middle"}">${p.hoje?"hoje":br(p.w).slice(0,5)}</text>`;});
-  return s+"</svg>";}
+/* término da Etapa em cada reunião (segundas-feiras): fotografias diárias, registros (antes → depois) e Data Semana Passada */
+function eventosTermino(e,hist){const ev=[];
+  [...hist].filter(r=>!r.fila).forEach(r=>{if(!r.semana)return;if(r.pre)ev.push({d:addDays(r.semana,-1),v:r.pre});if(r.pos)ev.push({d:r.semana,v:r.pos});});
+  Object.entries(FOTOS).forEach(([d,t])=>{const v=t?.[e.id];if(v)ev.push({d,v});});
+  if(e.pre)ev.push({d:addDays(refMonday(),-7),v:e.pre});
+  return ev.sort((a,b)=>a.d.localeCompare(b.d));}
+let evoN=4;
+function linhasReuniao(e,hist,n){const ev=eventosTermino(e,hist),hojeD=todayIso(),out=[{lab:"Hoje",d:hojeD,fim:e.pos,hoje:true,regs:hist.filter(r=>r.semana&&r.semana>=refMonday()&&!r.fila)}];
+  let m=refMonday();if(m>=hojeD)m=addDays(m,-7);
+  for(let k=0,g=0;k<n&&g<60;g++,m=addDays(m,-7)){const ant=ev.filter(x=>x.d<=m);if(!ant.length)break;
+    out.push({lab:br(m).slice(0,5),d:m,fim:ant[ant.length-1].v,regs:hist.filter(r=>r.semana&&r.semana>=m&&r.semana<=addDays(m,6)&&!r.fila)});k++;}
+  return out;}
+function graficoEvolucao(e,hist){const L0=linhasReuniao(e,hist,evoN),tem=linhasReuniao(e,hist,evoN+1).length>L0.length;
+  const ls=L0.filter(l=>l.fim);if(!ls.length)return '<p class="empty">Esta Etapa ainda não tem término.</p>';
+  const hojeD=todayIso(),fims=ls.map(l=>l.fim);
+  let x0=addDays([...fims,hojeD].sort()[0],-30),x1=addDays([...fims,hojeD,e.lb].filter(Boolean).sort().pop(),10);
+  if(e.start&&e.start>x0)x0=addDays(e.start,-4);
+  const W=440,LW=44,RW=46,T=30,RH=24,H=T+ls.length*RH+6,S=Math.max(days(x0,x1),1),X=d=>LW+days(x0,d)/S*(W-LW-RW);
+  let s=`<svg class="spark evo" viewBox="0 0 ${W} ${H}" role="img" aria-label="Término de ${esc(e.short)} nas últimas reuniões"><defs><linearGradient id="evoFade" x1="0" x2="1"><stop offset="0" stop-color="var(--card)" stop-opacity="1"/><stop offset="1" stop-color="var(--card)" stop-opacity="0"/></linearGradient></defs>`;
+  const xh=X(hojeD)+((W-LW-RW)/S)/2;
+  const curta=S<=70,pxSem=7*(W-LW-RW)/S,MESES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+  const passo=pxSem>=34?1:pxSem>=17?2:0;let nSeg=0;
+  for(let d=x0;d<=x1;d=addDays(d,1)){const x=X(d),seg=new Date(d+"T12:00:00").getDay()===1;
+    if(seg){s+=`<line x1="${x}" x2="${x}" y1="${T-4}" y2="${H}" stroke="var(--sep)" stroke-width=".8"/>`;
+      if(passo&&nSeg++%passo===0&&x>LW+10&&x<W-RW-10&&Math.abs(x-xh)>24)s+=`<text x="${x}" y="${T-9}" text-anchor="middle" font-size="9">${br(d).slice(0,5)}</text>`;}
+    else if(curta)s+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H}" stroke="var(--sep)" stroke-width=".4" opacity=".6"/>`;
+    if(!passo&&d.endsWith("-01")&&x>LW+6&&x<W-RW-6)s+=`<text x="${x+3}" y="${T-9}" font-size="9" font-weight="600">${MESES[+d.slice(5,7)-1]}/${d.slice(2,4)}</text>`;}
+  if(e.lb&&e.lb>=x0&&e.lb<=x1){const x=X(e.lb)+((W-LW-RW)/S);s+=`<line x1="${x}" x2="${x}" y1="${T-4}" y2="${H}" stroke="var(--label-2)" stroke-width="1.2" stroke-dasharray="2 3" data-tip="${tip("Linha de base: "+br(e.lb))}"/><text x="${x}" y="${H-1}" text-anchor="middle" font-size="8.5" fill="var(--label-2)">LB</text>`;}
+  ls.forEach((l,i)=>{const y=T+i*RH+RH/2,a=e.start&&e.start>x0?e.start:x0,cortada=!(e.start&&e.start>x0),xa=X(a),xb=X(l.fim)+((W-LW-RW)/S),h=11;
+    const ant=ls[i+1],dv=ant?days(ant.fim,l.fim):null,r=l.regs[0],cor=l.hoje?"var(--accent)":"color-mix(in srgb,var(--label) 26%,transparent)";
+    const t=tip((l.hoje?"Hoje":"Reunião de "+br(l.d)),"Início: "+br(e.start),"Término: "+br(l.fim),dv!=null?"Variação desde a reunião anterior: "+signed(dv):"",e.lb?"Δ vs LB: "+signed(days(e.lb,l.fim)):"",...l.regs.map(x=>"Registro: "+signed(x.delta)+" · "+(x.causa||x.tipo||x.motivo||"sem causa")));
+    s+=`<text x="${LW-6}" y="${y+3.5}" text-anchor="end" font-size="10" font-weight="${l.hoje?700:500}" fill="${l.hoje?"var(--label)":"var(--label-2)"}">${l.lab}</text>`;
+    s+=`<rect x="${xa}" y="${y-h/2}" width="${Math.max(xb-xa,3)}" height="${h}" rx="${h/2}" fill="${cor}" data-tip="${t}"/>`;
+    if(cortada)s+=`<rect x="${xa}" y="${y-h/2-1}" width="18" height="${h+2}" fill="url(#evoFade)" pointer-events="none"/>`;
+    if(r)s+=`<circle cx="${xb}" cy="${y}" r="4.5" fill="${r.causa?corCausa(r.causa):COR_TIPO[norm(r.tipo)]||"var(--red)"}" stroke="var(--card-solid,#fff)" stroke-width="1.5" data-tip="${t}"/>`;
+    if(dv)s+=`<text x="${Math.min(xb+8,W-2)}" y="${y+3.5}" font-size="9.5" font-weight="600" fill="${dv>0?"var(--red-ink)":"var(--green-ink)"}">${signed(dv)}</text>`;});
+  s+=`<line x1="${xh}" x2="${xh}" y1="${T-4}" y2="${H}" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="3 3"/><rect x="${xh-15}" y="1" width="30" height="11" rx="5.5" fill="var(--accent)"/><text x="${xh}" y="9.5" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">HOJE</text></svg>`;
+  return s+`<div class="evo-f">${tem?`<button class="trend-btn" type="button" id="evoMais">Mostrar mais ${evoN<8?"4 reuniões":"reuniões"}</button>`:""}${evoN>4?`<button class="trend-btn" type="button" id="evoMenos">Mostrar só as últimas 4</button>`:""}</div>`;}
+function ligaEvo(){$("#evoMais")?.addEventListener("click",()=>{evoN+=4;redesenhaEvo();});$("#evoMenos")?.addEventListener("click",()=>{evoN=4;redesenhaEvo();});}
+function redesenhaEvo(){const c=$("#xfEvo");if(c&&currentEtapa){c.innerHTML=graficoEvolucao(currentEtapa,data[currentList].records[currentEtapa.id]||[]);ligaEvo();}}
 function painelEtapa(e,hist){const reais=hist.filter(r=>!r.fila),n=reais.length+(e.reg?0:1);
   const selo=reais.length?`<span class="pill ${reais.length>=2?"bad":"warn"}" data-tip="${tip(reais.length+" registro(s) anterior(es) desta Etapa",e.reg?"Já registrada nesta semana":"O próximo registro será o "+ordinal(n))}">${ordinal(n)} registro desta Etapa</span>`:`<span class="pill mute">1º registro desta Etapa</span>`;
   const subNome=id=>(e.subs||[]).find(x=>x.id===id)?.n||null;
@@ -991,7 +976,7 @@ function painelEtapa(e,hist){const reais=hist.filter(r=>!r.fila),n=reais.length+
     return `<li style="--c:${r.causa?corCausa(r.causa):r.tipo?COR_TIPO[norm(r.tipo)]||"var(--sep)":"var(--sep)"}"><div class="hl1"><span class="num">${br(r.semana)}</span>${chipBadge(r.delta)}<span class="hc"${!r.causa&&r.motivo?` data-tip="${tip("Motivo no campo antigo Motivos de atraso")}"`:""}>${esc(r.tipo&&norm(r.tipo)!=="atraso"?r.tipo:(r.causa||r.motivo||"Sem causa"))}</span>${r.fila?'<span class="pill mute">a enviar</span>':""}${r.inf?`<span class="inf" data-tip="${tip("Registro anterior a 16/11, sem vínculo com a tarefa no ClickUp","Associado a esta Etapa pelo nome")}">pelo nome</span>`:""}</div>
       ${subs.length?`<div class="cap">Subtarefa${subs.length>1?"s":""}: ${esc(subs.join("; "))}</div>`:""}${r.setor?`<div class="cap">${esc(setorShort(r.setor))}${r.proj?" · "+esc(r.proj):""}</div>`:""}${r.desc?`<div class="cap hd">${esc(r.desc)}</div>`:""}</li>`;}).join("")}</ul>`:'<p class="empty">Nenhum registro anterior desta Etapa.</p>';
   return `<div class="xr-h"><h4>Evolução do término</h4>${selo}</div><div id="xfEvo">${graficoEvolucao(e,hist)}</div>
-    <div class="xr-leg"><span><i class="ln"></i>Término</span>${e.lb?'<span><i class="ln lb"></i>LB</span>':""}<span><i class="pt"></i>Semana com registro</span></div>
+    <div class="xr-leg"><span><i class="br"></i>Início → término em cada reunião</span>${e.lb?'<span><i class="ln lb"></i>LB</span>':""}<span><i class="pt"></i>Registro na semana</span></div>
     <h4 class="xr-t">Reuniões anteriores${hist.length?` <span class="gc">${hist.length}</span>`:""}</h4>${lista}`;}
 /* subtarefas que causaram o atraso (opcional, várias) */
 const F_SUB="f19b4c69-97ae-404c-8204-53f5e87868a1";
@@ -999,7 +984,7 @@ function subsOrd(e){const L=(e.subs||[]).map(x=>({...x,d:days(x.pre,x.pos)}));co
   return L.sort((a,b)=>((b.d>0)-(a.d>0))||((b.d||0)-(a.d||0))||(fech(a)-fech(b))||String(a.pos||"9").localeCompare(String(b.pos||"9"))||a.n.localeCompare(b.n,"pt"));}
 function subsResumo(e,st){const n=(st.subs||[]).length;if(!n)return "Nenhuma selecionada";const L=(e.subs||[]).filter(x=>st.subs.includes(x.id)).map(x=>x.n);return n===1?L[0]:n+" subtarefas: "+L.slice(0,2).join("; ")+(n>2?"…":"");}
 function subsBloco(e,st){const L=subsOrd(e);if(!L.length)return "";const mov=L.filter(x=>x.d>0).length;
-  return `<div class="step opt"><div class="sh"><span class="n">+</span>Subtarefas que causaram o atraso<span class="why">opcional · ${L.length} subtarefas${mov?` · ${mov} deslocada${mov>1?"s":""} na semana`:""}</span></div><div class="ctl">
+  return `<div class="step opcional"><div class="sh"><span class="n">+</span>Subtarefas que causaram o atraso<span class="why">opcional · ${L.length} subtarefas${mov?` · ${mov} deslocada${mov>1?"s":""} na semana`:""}</span></div><div class="ctl">
     <details class="subs" id="fSubs"><summary><span id="fSubsTxt">${esc(subsResumo(e,st))}</span><i>▾</i></summary><div class="subs-pop">
       ${L.length>10?`<input type="search" id="fSubsQ" placeholder="Buscar subtarefa" autocomplete="off">`:""}
       <div class="subs-l">${L.map(x=>`<label class="subs-i${x.st==="done"||x.st==="closed"?" fech":""}" data-n="${esc(norm(x.n))}"><input type="checkbox" value="${x.id}" ${st.subs.includes(x.id)?"checked":""}><span class="nm">${x.nv>1?'<span class="cap">↳ </span>':""}${esc(x.n)}</span><span class="dt">${x.pos?br(x.pos):"sem data"}</span><span class="chip ${x.d>0?"late":x.d<0?"ok":"mute"}" data-tip="${esc(x.pre?"Semana passada: "+br(x.pre):"Sem a data da semana passada")}">${x.d==null?"—":signed(x.d)}</span></label>`).join("")}</div>
@@ -1030,7 +1015,7 @@ async function enviar(){if(busy)return;const e=currentEtapa,l=lists.find(x=>x.id
     const fila=lerFila();fila.push(item);gravaFila(fila);
     const rec={...resumo,id:"fila-"+rid,delta:days(pre,e.pos),fila:true};
     if(needProj&&!projMatch(projName))PROJ=[...PROJ,projName].sort((a,b)=>a.localeCompare(b,"pt"));
-    (data[currentList].records[e.id]||=[]).unshift(rec);F_state={pre:e.pre||st.pre,tipo:null,origem:null,causa:null,setor:null,desc:"",acao:false,proj:"",subs:[]};
+    (data[currentList].records[e.id]||=[]).unshift(rec);setDisc(e.id,true);F_state={pre:e.pre||st.pre,tipo:null,origem:null,causa:null,setor:null,desc:"",acao:false,proj:"",subs:[]};
     renderStrip();renderMain();toast(e.short+": registrado. Falta enviar ao ClickUp no fim da reunião.");formMsg("Registro guardado neste navegador.","ok");
   }catch(err){formMsg("Não foi possível guardar o registro: "+(err?.message||err),"err");const b=$("#enviar");if(b)b.disabled=false;}
   finally{busy=false;}}
