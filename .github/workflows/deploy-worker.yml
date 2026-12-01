@@ -11,7 +11,9 @@ on:
   workflow_dispatch: {}
 permissions:
   contents: read
-concurrency: { group: deploy-worker-${{ github.ref }}, cancel-in-progress: false }
+concurrency:
+  group: deploy-worker-${{ github.ref }}
+  cancel-in-progress: false
 defaults:
   run:
     working-directory: worker
@@ -54,7 +56,11 @@ jobs:
       - name: Publicar o Worker
         # domínio da equipe e AUD do Cloudflare Access vêm das variáveis do repositório (Settings → Variables)
         env: { ACCESS_TEAM_DOMAIN: "${{ vars.ACCESS_TEAM_DOMAIN }}", ACCESS_AUD: "${{ vars.ACCESS_AUD }}" }
-        run: npm run deploy -- --var "ACCESS_TEAM_DOMAIN:$ACCESS_TEAM_DOMAIN" --var "ACCESS_AUD:$ACCESS_AUD"
+        run: |
+          ARGS=()
+          if [ -n "$ACCESS_TEAM_DOMAIN" ]; then ARGS+=(--var "ACCESS_TEAM_DOMAIN:$ACCESS_TEAM_DOMAIN"); fi
+          if [ -n "$ACCESS_AUD" ]; then ARGS+=(--var "ACCESS_AUD:$ACCESS_AUD"); fi
+          npm run deploy -- "${ARGS[@]}"
       - name: Repassar o token do ClickUp ao Worker
         env: { CLICKUP_TOKEN: "${{ secrets.CLICKUP_TOKEN }}" }
         run: |
