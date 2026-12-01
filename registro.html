@@ -945,22 +945,31 @@ function renderForm(){const e=currentEtapa,d=data[currentList],hist=d.records[e.
 
 /* coluna direita da ficha: evolução do término semana a semana e histórico das reuniões anteriores */
 const FOTO_INI="2026-11-16",FOTOS={};let fotosPend=null;
-function segundas(){const out=[],hoje=todayIso();for(let d=FOTO_INI;d<=hoje;d=addDays(d,7))out.push(d);return out;}
-function carregaFotos(e){const faltam=segundas().filter(d=>!(d in FOTOS));if(!faltam.length||fotosPend)return;
+/* Datas das reuniões: até 01/12/2026 foram sempre às terças-feiras. Daí em diante, o dia em que houver registros
+   é o dia da reunião (se numa semana não houver registro algum, vale a terça daquela semana). */
+const CORTE_REUNIAO="2026-12-01";
+const tercaDe=iso=>addDays(mondayOf(iso),1);
+function datasReuniao(){const hoje=todayIso(),regs=new Set();
+  Object.values(data||{}).forEach(d=>Object.values(d?.records||{}).forEach(rs=>rs.forEach(r=>{if(r.semana&&r.semana>=CORTE_REUNIAO&&r.semana<=hoje)regs.add(r.semana);})));
+  lerFila().forEach(x=>{const d=x.resumo?.semana;if(d&&d>=CORTE_REUNIAO&&d<=hoje)regs.add(d);});
+  const porSemana={};[...regs].forEach(d=>{const w=mondayOf(d);if(!porSemana[w]||d<porSemana[w])porSemana[w]=d;});
+  const out=[];for(let w=mondayOf(hoje),g=0;g<80;g++,w=addDays(w,-7)){const d=w>=mondayOf(CORTE_REUNIAO)&&porSemana[w]?porSemana[w]:addDays(w,1);if(d<=hoje)out.push(d);}
+  return out;} /* mais recente primeiro */
+function carregaFotos(e){const faltam=datasReuniao().filter(d=>d>=FOTO_INI&&!(d in FOTOS));if(!faltam.length||fotosPend)return;
   fotosPend=Promise.all(faltam.map(d=>fetch("historico/etapas-"+d+".json",{cache:"force-cache"}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{FOTOS[d]=j?.t||null;})))
     .then(()=>{fotosPend=null;redesenhaEvo();});}
 function ordinal(n){return n+"º";}
-/* término da Etapa em cada reunião (segundas-feiras): fotografias diárias, registros (antes → depois) e Data Semana Passada */
+/* término da Etapa em cada reunião: fotografia daquele dia (feita de manhã, antes da reunião) e, para as reuniões
+   anteriores às fotografias, o término registrado na própria reunião (antes → depois) */
 function eventosTermino(e,hist){const ev=[];
-  [...hist].filter(r=>!r.fila).forEach(r=>{if(!r.semana)return;if(r.pre)ev.push({d:addDays(r.semana,-1),v:r.pre});if(r.pos)ev.push({d:r.semana,v:r.pos});});
-  Object.entries(FOTOS).forEach(([d,t])=>{const v=t?.[e.id];if(v)ev.push({d,v});});
-  if(e.pre)ev.push({d:addDays(refMonday(),-7),v:e.pre});
-  return ev.sort((a,b)=>a.d.localeCompare(b.d));}
+  [...hist].filter(r=>!r.fila).forEach(r=>{if(!r.semana)return;if(r.pre)ev.push({d:addDays(r.semana,-1),v:r.pre,p:0});if(r.pos)ev.push({d:r.semana,v:r.pos,p:1});});
+  Object.entries(FOTOS).forEach(([d,t])=>{const v=t?.[e.id];if(v)ev.push({d,v,p:2});});
+  return ev.sort((a,b)=>a.d.localeCompare(b.d)||a.p-b.p);}
 let evoN=4;
-function linhasReuniao(e,hist,n){const ev=eventosTermino(e,hist),hojeD=todayIso(),out=[{lab:"Hoje",d:hojeD,fim:e.pos,hoje:true,regs:hist.filter(r=>r.semana&&r.semana>=refMonday()&&!r.fila)}];
-  let m=refMonday();if(m>=hojeD)m=addDays(m,-7);
-  for(let k=0,g=0;k<n&&g<60;g++,m=addDays(m,-7)){const ant=ev.filter(x=>x.d<=m);if(!ant.length)break;
-    out.push({lab:br(m).slice(0,5),d:m,fim:ant[ant.length-1].v,regs:hist.filter(r=>r.semana&&r.semana>=m&&r.semana<=addDays(m,6)&&!r.fila)});k++;}
+function linhasReuniao(e,hist,n){const ev=eventosTermino(e,hist),hojeD=todayIso(),reun=datasReuniao().filter(d=>d<hojeD);
+  const out=[{lab:"Hoje",d:hojeD,fim:e.pos,hoje:true,regs:hist.filter(r=>r.semana&&r.semana>(reun[0]||"0")&&!r.fila)}];
+  for(let k=0;k<reun.length&&out.length<=n;k++){const m=reun[k],ate=k?reun[k-1]:hojeD,ant=ev.filter(x=>x.d<=m);if(!ant.length)break;
+    out.push({lab:br(m).slice(0,5),d:m,fim:ant[ant.length-1].v,regs:hist.filter(r=>r.semana&&r.semana>=m&&r.semana<ate&&!r.fila)});}
   return out;}
 function graficoEvolucao(e,hist){const L0=linhasReuniao(e,hist,evoN),tem=linhasReuniao(e,hist,evoN+1).length>L0.length;
   const ls=L0.filter(l=>l.fim);if(!ls.length)return '<p class="empty">Esta Etapa ainda não tem término.</p>';
@@ -972,7 +981,7 @@ function graficoEvolucao(e,hist){const L0=linhasReuniao(e,hist,evoN),tem=linhasR
   const xh=X(hojeD)+((W-LW-RW)/S)/2;
   const curta=S<=70,pxSem=7*(W-LW-RW)/S,MESES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
   const passo=pxSem>=34?1:pxSem>=17?2:0;let nSeg=0;
-  for(let d=x0;d<=x1;d=addDays(d,1)){const x=X(d),seg=new Date(d+"T12:00:00").getDay()===1;
+  for(let d=x0;d<=x1;d=addDays(d,1)){const x=X(d),seg=new Date(d+"T12:00:00").getDay()===2; /* grade nas terças, dia das reuniões */
     if(seg){s+=`<line x1="${x}" x2="${x}" y1="${T-4}" y2="${H}" stroke="var(--sep)" stroke-width=".8"/>`;
       if(passo&&nSeg++%passo===0&&x>LW+10&&x<W-RW-10&&Math.abs(x-xh)>24)s+=`<text x="${x}" y="${T-9}" text-anchor="middle" font-size="9">${br(d).slice(0,5)}</text>`;}
     else if(curta)s+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H}" stroke="var(--sep)" stroke-width=".4" opacity=".6"/>`;
