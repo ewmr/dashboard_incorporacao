@@ -196,3 +196,13 @@ test("registros: validação, conversão igual ao envia_registros.py e escrita s
   await assert.rejects(cu.post("/list/901321778134/task", {}), /escrita não permitida/);
   await assert.rejects(cu.post("/task/abc", {}), /escrita não permitida/);
 });
+
+test("ClickUp: fetch é chamado sem 'this' (no runtime da Cloudflare isso dá Illegal invocation)", async () => {
+  function fetchEstrito(url) {
+    if (this !== undefined && this !== globalThis) throw new TypeError("Illegal invocation: function called with incorrect `this` reference");
+    return Promise.resolve(new Response(JSON.stringify({ fields: [] })));
+  }
+  const cu = new ClickUp("pk", { fetchFn: fetchEstrito, dormir: async () => {} });
+  assert.deepEqual(await cu.get("/list/901312786569/field"), { fields: [] });
+  assert.ok(await cu.post("/list/901312786569/task", { name: "x" }));
+});
