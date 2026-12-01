@@ -6,3 +6,5 @@ dev/semente*.json
 .dev.vars
 public/painel.css
 public/vendor/
+public/registro.html
+public/auth.js

@@ -178,3 +178,21 @@ test("tipo de Etapa configurável; subtarefa nunca é Etapa", async () => {
   assert.deepEqual(normalizar(cr).map(t => t.etapa), [false, false]);
   assert.deepEqual(normalizar(cr, { tiposEtapa: tiposEtapa({ ETAPA_TIPOS: "1004,1002" }) }).map(t => t.etapa), [true, false]);
 });
+
+/* ---------- registros de desvio ---------- */
+import { validarItem, converte, corpoTarefa } from "../src/registros.js";
+
+test("registros: validação, conversão igual ao envia_registros.py e escrita só nas listas de registro", async () => {
+  assert.match(validarItem({ rid: "r1abcdef", reg: "999", campos: {} }).erro, /lista de registro/);
+  assert.equal(validarItem({ rid: "r1abcdef", reg: "901312786569", campos: { a: 1 } }).co, "makeit");
+  assert.deepEqual(converte("date", "2026-12-01"), { value: Date.parse("2026-12-01T15:00:00Z"), value_options: { time: false } });
+  assert.deepEqual(converte("tasks", "86a"), { value: { add: ["86a"] } });
+  assert.deepEqual(converte("checkbox", "false"), { value: false });
+  assert.deepEqual(converte("number", "3"), { value: 3 });
+  assert.equal(converte("short_text", ""), null);
+  const c = corpoTarefa({ rid: "rx", nome: "Projeto Legal", descricao: "texto\n\n[rd:rx]", tags: ["al nasser 2"], campos: { f1: "2026-12-01", f2: "x", fora: "y" } }, { f1: "date", f2: "short_text" });
+  assert.equal(c.name, "Projeto Legal"); assert.equal(c.custom_fields.length, 2); assert.match(c.markdown_description, /\[rd:rx\]/);
+  const cu = new ClickUp("pk", { fetchFn: async () => new Response("{}"), dormir: async () => {} });
+  await assert.rejects(cu.post("/list/901321778134/task", {}), /escrita não permitida/);
+  await assert.rejects(cu.post("/task/abc", {}), /escrita não permitida/);
+});

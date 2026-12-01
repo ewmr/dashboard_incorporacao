@@ -50,3 +50,36 @@ test("feriados com log", async () => {
   assert.equal(await store.excluirFeriado(f.id, "eduardo@exemplo.com"), true);
   assert.deepEqual((await store.logFeriados()).map(l => l.acao), ["excluir", "alterar", "criar"]);
 });
+
+import { enfileirar, processarFila, estados, reenviar } from "../src/registros.js";
+test("fila de registros: envia uma vez, respeita o log do GitHub, erro e reenvio", async () => {
+  await proxy.env.DB.prepare("DELETE FROM registros_envio").run();
+  const it = (rid, extra = {}) => ({ v: 1, rid, co: "makeit", reg: "901312786569", nome: "Projeto Legal", descricao: `x\n\n[rd:${rid}]`, campos: { f1: "2026-12-01" }, ...extra });
+  const r = await enfileirar(proxy.env.DB, [it("rnovo001"), it("rgit0001"), it("rfalha01"), { rid: "rruim001", reg: "1" }], "eduardo@x.com");
+  assert.deepEqual(r.map(x => x.status), ["na_fila", "na_fila", "na_fila", "recusado"]);
+  await enfileirar(proxy.env.DB, [it("rnovo001")], "eduardo@x.com"); // repetido: ignorado
+  const criados = [];
+  const cliente = { chamadas: 0,
+    async get() { return { fields: [{ id: "f1", type: "date" }] }; },
+    async post(caminho, corpo) { if (corpo.markdown_description.includes("rfalha01")) throw new Error("ClickUp 500"); criados.push(corpo.name); return { id: "t" + criados.length }; } };
+  const fetchFn = async () => new Response(JSON.stringify({ rgit0001: "tGIT" }));
+  const res = await processarFila({ DB: proxy.env.DB }, { cliente, fetchFn });
+  assert.deepEqual(res, { enviados: 2, erros: 1, chamadas: 0 });
+  assert.deepEqual(criados, ["Projeto Legal"]); // o que já foi pelo GitHub não é criado de novo
+  const es = Object.fromEntries((await estados(proxy.env.DB, ["rnovo001", "rgit0001", "rfalha01"])).map(e => [e.rid, e]));
+  assert.equal(es.rnovo001.status, "enviado"); assert.equal(es.rgit0001.task_id, "tGIT"); assert.equal(es.rfalha01.status, "erro");
+  assert.equal((await processarFila({ DB: proxy.env.DB }, { cliente, fetchFn })).enviados, 0); // nada duplicado
+  assert.equal(await reenviar(proxy.env.DB, "rfalha01"), true);
+  assert.equal((await estados(proxy.env.DB, ["rfalha01"]))[0].status, "na_fila");
+});
+
+test("fila de registros: sem token vira erro (não trava em 'enviando'); envio interrompido é retomado", async () => {
+  await proxy.env.DB.prepare("DELETE FROM registros_envio").run();
+  await enfileirar(proxy.env.DB, [{ rid: "rsemtok1", co: "makeit", reg: "901312786569", campos: { a: 1 } }], "x");
+  const r = await processarFila({ DB: proxy.env.DB });
+  assert.equal(r.erros, 1);
+  assert.match((await estados(proxy.env.DB, ["rsemtok1"]))[0].erro, /CLICKUP_TOKEN/);
+  await proxy.env.DB.prepare("UPDATE registros_envio SET status = 'enviando', atualizado_em = '2020-01-01T00:00:00Z' WHERE rid = 'rsemtok1'").run();
+  const cliente = { chamadas: 0, async get() { return { fields: [] }; }, async post() { return { id: "tok" }; } };
+  assert.equal((await processarFila({ DB: proxy.env.DB }, { cliente, fetchFn: async () => new Response("{}") })).enviados, 1);
+});

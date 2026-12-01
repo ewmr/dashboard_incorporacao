@@ -1,5 +1,6 @@
 /* Leitura do ClickUp pela API REST (v2), em lote e respeitando a cota.
-   Fase 1: SOMENTE leitura. Não há nenhuma função de escrita neste módulo. */
+   A única escrita é a criação de tarefas nas listas "Registro de Alteração de Prazos" (fila de registros de desvio);
+   qualquer outro destino é recusado no próprio cliente. */
 
 import { CHAMADAS_POR_MINUTO, CAMPOS, TIPO_ETAPA } from "./config.js";
 import { diaDeMs } from "./motor.js";
@@ -27,11 +28,18 @@ export class ClickUp {
   }
   async get(caminho, params = {}) {
     const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null).map(([k, v]) => [k, String(v)]));
-    const url = `${BASE}${caminho}${q.toString() ? "?" + q : ""}`;
+    return this.req("GET", `${BASE}${caminho}${q.toString() ? "?" + q : ""}`, caminho);
+  }
+  /** Criação de tarefa. Só usada pela fila de registros de desvio (listas "Registro de Alteração de Prazos"). */
+  async post(caminho, corpo) {
+    if (!/^\/list\/(901312786569|1400450000011724)\/task$/.test(caminho)) throw new Error("escrita não permitida: " + caminho);
+    return this.req("POST", `${BASE}${caminho}`, caminho, corpo);
+  }
+  async req(metodo, url, caminho, corpo) {
     for (let tentativa = 0; ; tentativa++) {
       await this.ritmo();
       this.chamadas++;
-      const r = await this.fetch(url, { headers: { Authorization: this.token } });
+      const r = await this.fetch(url, { method: metodo, headers: { Authorization: this.token, ...(corpo ? { "Content-Type": "application/json" } : {}) }, ...(corpo ? { body: JSON.stringify(corpo) } : {}) });
       if (r.status === 429 && tentativa < 5) {
         const reset = Number(r.headers.get("X-RateLimit-Reset")) * 1000;
         const ms = reset && reset > this.agora() ? reset - this.agora() + 500 : 15000 * (tentativa + 1);

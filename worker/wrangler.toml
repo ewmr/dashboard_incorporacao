@@ -8,11 +8,11 @@ workers_dev = true
 [assets]
 directory = "./public"
 binding = "ASSETS"
-run_worker_first = ["/api/*"]
+run_worker_first = ["/api/*", "/registro/*", "/historico/*"]
 
-# rotina de hora em hora (minuto 23, longe das rotinas do GitHub Actions)
+# rotina de hora em hora (minuto 23, longe das rotinas do GitHub Actions) e fila de registros a cada 5 minutos
 [triggers]
-crons = ["23 * * * *"]
+crons = ["23 * * * *", "*/5 * * * *"]
 
 # o database_id é preenchido pelo workflow de deploy (o D1 é criado na primeira vez)
 [[d1_databases]]

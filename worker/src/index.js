@@ -6,6 +6,9 @@ import { Store } from "./store.js";
 import { rodarRotina } from "./rotina.js";
 import { listasPermitidas } from "./config.js";
 import { buscarFeriados, compararComCadastro } from "./feriadosapi.js";
+import { enfileirar, estados, reenviar, processarFila } from "./registros.js";
+
+const PAGES = "https://ewmr.github.io/dashboard_incorporacao";
 import { ehDia, diaDeMs, somaDias, diaDaSemana } from "./motor.js";
 
 const resp = (dados, status = 200) => new Response(JSON.stringify(dados), {
@@ -16,6 +19,11 @@ const erro = (status, msg) => resp({ erro: msg }, status);
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    /* o Registro de Desvios servido aqui lê os dados diários publicados no GitHub Pages */
+    if (request.method === "GET" && /^\/(registro|historico)\/[\w.-]+\.json$/.test(url.pathname)) {
+      const r = await fetch(PAGES + url.pathname, { cf: { cacheTtl: 60 } });
+      return new Response(r.body, { status: r.status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+    }
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     const auth = acessoLocal(url, env) || await validarAccess(request, env);
     if (auth.erro) return erro(401, auth.erro);
@@ -29,7 +37,9 @@ export default {
     }
   },
   async scheduled(evento, env, ctx) {
-    ctx.waitUntil(rodarRotina(env, new Store(env.DB), { origem: "cron" }));
+    // a cada 5 minutos: só a fila de registros de desvio; de hora em hora: a rotina de leitura
+    if (evento.cron === "*/5 * * * *") ctx.waitUntil(processarFila(env));
+    else ctx.waitUntil(rodarRotina(env, new Store(env.DB), { origem: "cron" }));
   },
 };
 
@@ -79,6 +89,25 @@ async function rotear(request, url, env, ctx, email) {
   }
 
   if (m === "GET" && p === "/api/execucoes") return resp(await store.execucoes());
+
+  /* registros de desvio: fila no D1 e envio ao ClickUp em segundo plano */
+  if (m === "POST" && p === "/api/registros") {
+    const b = await request.json().catch(() => null), itens = Array.isArray(b?.itens) ? b.itens.slice(0, 100) : null;
+    if (!itens) return erro(400, "corpo inválido");
+    const r = await enfileirar(env.DB, itens, email);
+    ctx.waitUntil(processarFila(env).catch(e => console.error("fila", e)));
+    return resp({ estados: r }, 202);
+  }
+  if (m === "GET" && p === "/api/registros") {
+    const rids = (url.searchParams.get("rids") || "").split(",").map(x => x.trim()).filter(Boolean);
+    return resp({ estados: await estados(env.DB, rids) });
+  }
+  if (m === "POST" && p === "/api/registros/reenviar") {
+    const b = await request.json().catch(() => null);
+    const ok = b?.rid && await reenviar(env.DB, String(b.rid));
+    if (ok) ctx.waitUntil(processarFila(env).catch(e => console.error("fila", e)));
+    return ok ? resp({ ok: true }) : erro(404, "registro não está com erro");
+  }
 
   if (m === "POST" && p === "/api/rodar") {
     const ult = (await store.execucoes(1))[0];
