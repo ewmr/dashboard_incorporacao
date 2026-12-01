@@ -15,7 +15,8 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
 export class ClickUp {
   constructor(token, { fetchFn = fetch, porMinuto = CHAMADAS_POR_MINUTO, agora = () => Date.now(), dormir = espera } = {}) {
     if (!token) throw new Error("CLICKUP_TOKEN ausente");
-    this.token = token; this.fetch = fetchFn; this.porMinuto = porMinuto; this.agora = agora; this.dormir = dormir;
+    // fetch não pode ser chamado como método de outro objeto no runtime da Cloudflare ("Illegal invocation")
+    this.token = token; this.fetch = (...a) => fetchFn(...a); this.porMinuto = porMinuto; this.agora = agora; this.dormir = dormir;
     this.janela = []; this.chamadas = 0;
   }
   async ritmo() {
