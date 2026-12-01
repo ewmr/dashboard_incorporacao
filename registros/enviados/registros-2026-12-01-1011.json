@@ -1,6 +1,109 @@
 {
- "v": 1,
- "gerado": "2026-12-01T13:11:14.271Z",
+ "enviado_em": "2026-12-01T10:12-03:00",
+ "resultado": [
+  {
+   "rid": "rmwurscdp0opj",
+   "task": "17tpepd67kw",
+   "emp": "Container",
+   "etapa": "Estudo de Viabilidade V1"
+  },
+  {
+   "rid": "rmwus24dc562h",
+   "task": "17tpepd67kx",
+   "emp": "Vert",
+   "etapa": "Anteprojeto"
+  },
+  {
+   "rid": "rmwuse5ns59sp",
+   "task": "17tpepd67ky",
+   "emp": "Rafitec",
+   "etapa": "Retificação do Terreno/Doação de Rua"
+  },
+  {
+   "rid": "rmwusn7o12e2o",
+   "task": "17tpepd67kz",
+   "emp": "Zago",
+   "etapa": "Estudo Preliminar"
+  },
+  {
+   "rid": "rmwusoa6k2uu4",
+   "task": "17tpepd67m0",
+   "emp": "Zago",
+   "etapa": "EIV"
+  },
+  {
+   "rid": "rmwut0mnr30e9",
+   "task": "17tpepd67m2",
+   "emp": "Arena",
+   "etapa": "Estudo Preliminar"
+  },
+  {
+   "rid": "rmwut4k8yw014",
+   "task": "17tpepd67m3",
+   "emp": "Alba",
+   "etapa": "Emissão de Alvará"
+  },
+  {
+   "rid": "rmwut746nu8pj",
+   "task": "17tpepd67m6",
+   "emp": "Alba",
+   "etapa": "Projetos Específicos"
+  },
+  {
+   "rid": "rmwutgacyzbya",
+   "task": "17tpepd67m7",
+   "emp": "Aura",
+   "etapa": "Imagens de Venda"
+  },
+  {
+   "rid": "rmwutlbr9ystq",
+   "task": "17tpepd67m9",
+   "emp": "Quadratto",
+   "etapa": "Projeto Legal Complementares"
+  },
+  {
+   "rid": "rmwutmw9yzs1t",
+   "task": "17tpepd67ma",
+   "emp": "Quadratto",
+   "etapa": "Emissão de Alvará"
+  },
+  {
+   "rid": "rmwutnmn175qw",
+   "task": "17tpepd67mb",
+   "emp": "Quadratto",
+   "etapa": "Subdivisão"
+  },
+  {
+   "rid": "rmwutvqc7lsim",
+   "task": "17tpepd67mc",
+   "emp": "Edge",
+   "etapa": "Projeto Executivo"
+  },
+  {
+   "rid": "rmwutwodet3b6",
+   "task": "17tpepd67md",
+   "emp": "Edge",
+   "etapa": "COHAPAR"
+  },
+  {
+   "rid": "rmwuu1y6oxldj",
+   "task": "17tpepd67me",
+   "emp": "Horizon",
+   "etapa": "Transplante de Árvores"
+  },
+  {
+   "rid": "rmwuu4k4mjxjo",
+   "task": "17tpepd67mf",
+   "emp": "Horizon",
+   "etapa": "Comitê de Pré-executivo"
+  },
+  {
+   "rid": "rmwuu6zvfzgud",
+   "task": "17tpepd67mj",
+   "emp": "Essence",
+   "etapa": "Revisão Executivo"
+  }
+ ],
  "itens": [
   {
    "v": 1,
