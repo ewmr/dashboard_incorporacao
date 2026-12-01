@@ -1,0 +1,807 @@
+{
+ "v": 1,
+ "gerado": "2026-12-01T13:11:14.271Z",
+ "itens": [
+  {
+   "v": 1,
+   "rid": "rmwurscdp0opj",
+   "co": "makeit",
+   "reg": "901312786569",
+   "autor": "Eduardo Rosa",
+   "lista": "901328210975",
+   "emp": "Container",
+   "etapa": "86ak1v210",
+   "nome": "Estudo de Viabilidade V1",
+   "criado": "2026-11-24T14:08:22.191Z",
+   "descricao": "Projetista teve problemas pessoais e não passou nenhuma nova data de entrega nas últimas semanas. Agora que o projeto foi entregue, percebemos a necessidade de uma nova revisão.\n\nProjetista/consultor: Karsten\n\nRegistrado por Eduardo Rosa no dashboard.\n\n[rd:rmwurscdp0opj]",
+   "tags": [
+    "container"
+   ],
+   "campos": {
+    "ba153e8c-da16-4f58-91ff-2b249582ecd2": [
+     "86ak1v210"
+    ],
+    "ae46a9ce-2356-4e88-a573-3b8525d1886d": "2026-11-24",
+    "0b65f8ad-16d4-4e53-b576-54c55e2cd501": "2026-11-16",
+    "1bc8dcb0-c235-4430-b827-e23fe59c406b": "2026-12-03",
+    "76e39619-ef60-4155-b030-0418e5877768": 3,
+    "2b9c98c5-7b05-461f-bd6c-f7ebcb9e505d": "03e015d4-527e-4b4d-94eb-b418bf506afa",
+    "cfc9bb8f-e2aa-45ba-a749-1df226743131": "391b3ef3-eba9-4f76-9a21-1ae85d43e092",
+    "572a8894-0827-4dcd-8c99-169e4bac1654": "68b85fc7-0dec-4f66-b403-f51abcb143e5",
+    "8c7a4aa8-78f3-48bd-9cf3-af55f2b86af5": "eb711304-0962-4530-8449-44aa2149b6bf",
+    "0921287f-03f0-41dd-8304-cdca66174a53": false,
+    "7549e404-2e2e-40c7-9fdf-0c2784eb4194": "Projetista teve problemas pessoais e não passou nenhuma nova data de entrega nas últimas semanas. Agora que o projeto foi entregue, percebemos a necessidade de uma nova revisão.\n\nProjetista/consultor: Karsten",
+    "b0bb6827-f602-44ce-89fa-1a4e489249a9": "2026-10-05",
+    "887c28de-dff3-4d37-a940-c7b61c68dd8c": "97861f8b-c454-4c27-bd35-7c92c2c66e70",
+    "5ae8ebdf-6584-4fb0-b2ed-77766f69caba": "3642bb87-9197-425e-a914-1aeeff866af8"
+   },
+   "resumo": {
+    "semana": "2026-11-24",
+    "tipo": "Atraso",
+    "causa": "Aguardando projetista/consultor",
+    "setor": "Externo",
+    "origem": "Externa - terceiro contratado",
+    "pre": "2026-11-16",
+    "pos": "2026-12-03",
+    "desc": "Projetista teve problemas pessoais e não passou nenhuma nova data de entrega nas últimas semanas. Agora que o projeto foi entregue, percebemos a necessidade de uma nova revisão.",
+    "proj": "Karsten",
+    "subs": []
+   },
+   "baixado": "2026-11-24T16:03:26.082Z"
+  },
+  {
+   "v": 1,
+   "rid": "rmwus24dc562h",
+   "co": "makeit",
+   "reg": "901312786569",
+   "autor": "Eduardo Rosa",
+   "lista": "901322097447",
+   "emp": "Vert",
+   "etapa": "86ad26zbf",
+   "nome": "Anteprojeto",
+   "criado": "2026-11-24T14:15:58.370Z",
+   "descricao": "Prefeitura está solicitando alteração da implantação para implementação da rotatória de contrapartida, o que impacta muito no projeto.\n\nRegistrado por Eduardo Rosa no dashboard.\n\n[rd:rmwus24dc562h]",
+   "tags": [
+    "vert"
+   ],
+   "campos": {
+    "ba153e8c-da16-4f58-91ff-2b249582ecd2": [
+     "86ad26zbf"
+    ],
+    "ae46a9ce-2356-4e88-a573-3b8525d1886d": "2026-11-24",
+    "0b65f8ad-16d4-4e53-b576-54c55e2cd501": "2026-12-22",
+    "1bc8dcb0-c235-4430-b827-e23fe59c406b": "2026-12-23",
+    "76e39619-ef60-4155-b030-0418e5877768": 3,
+    "2b9c98c5-7b05-461f-bd6c-f7ebcb9e505d": "03e015d4-527e-4b4d-94eb-b418bf506afa",
+    "cfc9bb8f-e2aa-45ba-a749-1df226743131": "d541a7c6-4400-4eea-9d5b-1737967f9b0d",
+    "572a8894-0827-4dcd-8c99-169e4bac1654": "751d5b00-b449-4c5c-bd14-0a159c871d45",
+    "8c7a4aa8-78f3-48bd-9cf3-af55f2b86af5": "eb711304-0962-4530-8449-44aa2149b6bf",
+    "0921287f-03f0-41dd-8304-cdca66174a53": false,
+    "7549e404-2e2e-40c7-9fdf-0c2784eb4194": "Prefeitura está solicitando alteração da implantação para implementação da rotatória de contrapartida, o que impacta muito no projeto.",
+    "b0bb6827-f602-44ce-89fa-1a4e489249a9": "2026-11-18",
+    "887c28de-dff3-4d37-a940-c7b61c68dd8c": "603e634d-01e6-4fe3-8c3a-0420dc48fd7a",
+    "5ae8ebdf-6584-4fb0-b2ed-77766f69caba": "38d32b2e-2ec4-44bc-ab55-1905d6831f13"
+   },
+   "resumo": {
+    "semana": "2026-11-24",
+    "tipo": "Atraso",
+    "causa": "Aguardando órgão público/concessionária",
+    "setor": "Externo",
+    "origem": "Externa - órgão/agente público",
+    "pre": "2026-12-22",
+    "pos": "2026-12-23",
+    "desc": "Prefeitura está solicitando alteração da implantação para implementação da rotatória de contrapartida, o que impacta muito no projeto.",
+    "proj": null,
+    "subs": []
+   },
+   "baixado": "2026-11-24T16:03:26.082Z"
+  },
+  {
+   "v": 1,
+   "rid": "rmwuse5ns59sp",
+   "co": "makeit",
+   "reg": "901312786569",
+   "autor": "Eduardo Rosa",
+   "lista": "1400450000002217",
+   "emp": "Rafitec",
+   "etapa": "17tpepcewy3",
+   "nome": "Retificação do Terreno/Doação de Rua",
+   "criado": "2026-11-24T14:25:19.912Z",
+   "descricao": "Pendência de decisão se vamos considerar o muro feito pelo vizinho para o corte de árvores, o que impacta na retificação do terreno.\n\nRegistrado por Eduardo Rosa no dashboard.\n\n[rd:rmwuse5ns59sp]",
+   "tags": [
+    "rafitec"
+   ],
+   "campos": {
+    "ba153e8c-da16-4f58-91ff-2b249582ecd2": [
+     "17tpepcewy3"
+    ],
+    "ae46a9ce-2356-4e88-a573-3b8525d1886d": "2026-11-24",
+    "0b65f8ad-16d4-4e53-b576-54c55e2cd501": "2027-04-27",
+    "1bc8dcb0-c235-4430-b827-e23fe59c406b": "2027-05-06",
+    "76e39619-ef60-4155-b030-0418e5877768": 2,
+    "2b9c98c5-7b05-461f-bd6c-f7ebcb9e505d": "03e015d4-527e-4b4d-94eb-b418bf506afa",
+    "cfc9bb8f-e2aa-45ba-a749-1df226743131": "b45d0ad8-3a1b-41f5-ad33-de6c8ea36c0d",
+    "572a8894-0827-4dcd-8c99-169e4bac1654": "1e45f206-65c9-4d13-97ab-5c95f277ccac",
+    "8c7a4aa8-78f3-48bd-9cf3-af55f2b86af5": "7da40375-1626-4451-a39f-a843f6a9312c",
+    "0921287f-03f0-41dd-8304-cdca66174a53": false,
+    "7549e404-2e2e-40c7-9fdf-0c2784eb4194": "Pendência de decisão se vamos considerar o muro feito pelo vizinho para o corte de árvores, o que impacta na retificação do terreno.",
+    "b0bb6827-f602-44ce-89fa-1a4e489249a9": "2027-03-19",
+    "887c28de-dff3-4d37-a940-c7b61c68dd8c": "8a35d0c1-995b-46cd-838d-20ae7a1d3497",
+    "5ae8ebdf-6584-4fb0-b2ed-77766f69caba": "38d32b2e-2ec4-44bc-ab55-1905d6831f13"
+   },
+   "resumo": {
+    "semana": "2026-11-24",
+    "tipo": "Atraso",
+    "causa": "Pendência de decisão interna",
+    "setor": "INC - Legalização",
+    "origem": "Interna controlável",
+    "pre": "2027-04-27",
+    "pos": "2027-05-06",
+    "desc": "Pendência de decisão se vamos considerar o muro feito pelo vizinho para o corte de árvores, o que impacta na retificação do terreno.",
+    "proj": null,
+    "subs": []
+   },
+   "baixado": "2026-11-24T16:03:26.082Z"
+  },
+  {
+   "v": 1,
+   "rid": "rmwusn7o12e2o",
+   "co": "makeit",
+   "reg": "901312786569",
+   "autor": "Eduardo Rosa",
+   "lista": "901328072536",
+   "emp": "Zago",
+   "etapa": "86ajvad3b",
+   "nome": "Estudo Preliminar",
+   "criado": "2026-11-24T14:32:22.418Z",
+   "descricao": "Ausência de atualização de cronograma.\n\nRegistrado por Eduardo Rosa no dashboard.\n\n[rd:rmwusn7o12e2o]",
+   "tags": [
+    "zago"
+   ],
+   "campos": {
+    "ba153e8c-da16-4f58-91ff-2b249582ecd2": [
+     "86ajvad3b"
+    ],
+    "ae46a9ce-2356-4e88-a573-3b8525d1886d": "2026-11-24",
+    "0b65f8ad-16d4-4e53-b576-54c55e2cd501": "2026-12-02",
+    "1bc8dcb0-c235-4430-b827-e23fe59c406b": "2026-12-04",
+    "76e39619-ef60-4155-b030-0418e5877768": 2,
+    "2b9c98c5-7b05-461f-bd6c-f7ebcb9e505d": "03e015d4-527e-4b4d-94eb-b418bf506afa",
+    "cfc9bb8f-e2aa-45ba-a749-1df226743131": "b45d0ad8-3a1b-41f5-ad33-de6c8ea36c0d",
+    "572a8894-0827-4dcd-8c99-169e4bac1654": "a26efdf9-d802-4760-90c5-b78e5dbe0a38",
+    "8c7a4aa8-78f3-48bd-9cf3-af55f2b86af5": "b040cdc5-1fbc-4520-b03f-901cfec0b14c",
+    "0921287f-03f0-41dd-8304-cdca66174a53": false,
+    "7549e404-2e2e-40c7-9fdf-0c2784eb4194": "Ausência de atualização de cronograma.",
+    "b0bb6827-f602-44ce-89fa-1a4e489249a9": "2026-09-30",
+    "887c28de-dff3-4d37-a940-c7b61c68dd8c": "d5d2eba7-13f5-4fa0-9d52-a0550f98185f",
+    "5ae8ebdf-6584-4fb0-b2ed-77766f69caba": "38d32b2e-2ec4-44bc-ab55-1905d6831f13"
+   },
+   "resumo": {
+    "semana": "2026-11-24",
+    "tipo": "Atraso",
+    "causa": "Ausência de reporte",
+    "setor": "INC - Produto",
+    "origem": "Interna controlável",
+    "pre": "2026-12-02",
+    "pos": "2026-12-04",
+    "desc": "Ausência de atualização de cronograma.",
+    "proj": null,
+    "subs": []
+   },
+   "baixado": "2026-11-24T16:03:26.082Z"
+  },
+  {
+   "v": 1,
+   "rid": "rmwusoa6k2uu4",
+   "co": "makeit",
+   "reg": "901312786569",
+   "autor": "Eduardo Rosa",
+   "lista": "901328072536",
+   "emp": "Zago",
+   "etapa": "86ajw1zde",
+   "nome": "EIV",
+   "criado": "2026-11-24T14:33:12.334Z",
+   "descricao": "Responsável pela análise do EIV na secretaria do meio ambiente estava de férias, o que atrasou o retorno da prefeitura.\n\nRegistrado por Eduardo Rosa no dashboard.\n\n[rd:rmwusoa6k2uu4]",
+   "tags": [
+    "zago"
+   ],
+   "campos": {
+    "ba153e8c-da16-4f58-91ff-2b249582ecd2": [
+     "86ajw1zde"
+    ],
+    "ae46a9ce-2356-4e88-a573-3b8525d1886d": "2026-11-24",
+    "0b65f8ad-16d4-4e53-b576-54c55e2cd501": "2027-05-05",
+    "1bc8dcb0-c235-4430-b827-e23fe59c406b": "2027-05-12",
+    "76e39619-ef60-4155-b030-0418e5877768": 3,
+    "2b9c98c5-7b05-461f-bd6c-f7ebcb9e505d": "03e015d4-527e-4b4d-94eb-b418bf506afa",
+    "cfc9bb8f-e2aa-45ba-a749-1df226743131": "d541a7c6-4400-4eea-9d5b-1737967f9b0d",
+    "572a8894-0827-4dcd-8c99-169e4bac1654": "751d5b00-b449-4c5c-bd14-0a159c871d45",
+    "8c7a4aa8-78f3-48bd-9cf3-af55f2b86af5": "eb711304-0962-4530-8449-44aa2149b6bf",
+    "0921287f-03f0-41dd-8304-cdca66174a53": false,
+    "7549e404-2e2e-40c7-9fdf-0c2784eb4194": "Responsável pela análise do EIV na secretaria do meio ambiente estava de férias, o que atrasou o retorno da prefeitura.",
+    "b0bb6827-f602-44ce-89fa-1a4e489249a9": "2027-03-23",
+    "887c28de-dff3-4d37-a940-c7b61c68dd8c": "d5d2eba7-13f5-4fa0-9d52-a0550f98185f",
+    "5ae8ebdf-6584-4fb0-b2ed-77766f69caba": "38d32b2e-2ec4-44bc-ab55-1905d6831f13"
+   },
+   "resumo": {
+    "semana": "2026-11-24",
+    "tipo": "Atraso",
+    "causa": "Aguardando órgão público/concessionária",
+    "setor": "Externo",
+    "origem": "Externa - órgão/agente público",
+    "pre": "2027-05-05",
+    "pos": "2027-05-12",
+    "desc": "Responsável pela análise do EIV na secretaria do meio ambiente estava de férias, o que atrasou o retorno da prefeitura.",
+    "proj": null,
+    "subs": []
+   },
+   "baixado": "2026-11-24T16:03:26.082Z"
+  },
+  {
+   "v": 1,
+   "rid": "rmwut0mnr30e9",
+   "co": "makeit",
+   "reg": "901312786569",
+   "autor": "Eduardo Rosa",
+   "lista": "901327999906",
+   "emp": "Arena",
+   "etapa": "86ajqkf7a",
+   "nome": "Estudo Preliminar",
+   "criado": "2026-11-24T14:42:48.376Z",
+   "descricao": "Priorização das atividades do Leilão e falta de organização para solicitar nova revisão do arquitetônico ao projetista.\n\nSubtarefas que causaram o atraso: ARE-ARQ-EP-R03-Entrega projetista (+3 d)\n\nRegistrado por Eduardo Rosa no dashboard.\n\n[rd:rmwut0mnr30e9]",
+   "tags": [
+    "arena"
+   ],
+   "campos": {
+    "ba153e8c-da16-4f58-91ff-2b249582ecd2": [
+     "86ajqkf7a"
+    ],
+    "ae46a9ce-2356-4e88-a573-3b8525d1886d": "2026-11-24",
+    "0b65f8ad-16d4-4e53-b576-54c55e2cd501": "2026-11-30",
+    "1bc8dcb0-c235-4430-b827-e23fe59c406b": "2026-12-02",
+    "76e39619-ef60-4155-b030-0418e5877768": 4,
+    "2b9c98c5-7b05-461f-bd6c-f7ebcb9e505d": "03e015d4-527e-4b4d-94eb-b418bf506afa",
+    "cfc9bb8f-e2aa-45ba-a749-1df226743131": "b45d0ad8-3a1b-41f5-ad33-de6c8ea36c0d",
+    "572a8894-0827-4dcd-8c99-169e4bac1654": "80666f2a-7612-49ca-bebb-129b3eeaa04a",
+    "8c7a4aa8-78f3-48bd-9cf3-af55f2b86af5": "b040cdc5-1fbc-4520-b03f-901cfec0b14c",
+    "0921287f-03f0-41dd-8304-cdca66174a53": false,
+    "7549e404-2e2e-40c7-9fdf-0c2784eb4194": "Priorização das atividades do Leilão e falta de organização para solicitar nova revisão do arquitetônico ao projetista.",
+    "b0bb6827-f602-44ce-89fa-1a4e489249a9": "2026-09-22",
+    "887c28de-dff3-4d37-a940-c7b61c68dd8c": "499baf1d-eaef-4d48-890a-59254164d9a6",
+    "5ae8ebdf-6584-4fb0-b2ed-77766f69caba": "38d32b2e-2ec4-44bc-ab55-1905d6831f13",
+    "f19b4c69-97ae-404c-8204-53f5e87868a1": [
+     "86ajqkfcq"
+    ]
+   },
+   "resumo": {
+    "semana": "2026-11-24",
+    "tipo": "Atraso",
+    "causa": "Priorização de outras atividades",
+    "setor": "INC - Produto",
+    "origem": "Interna controlável",
+    "pre": "2026-11-30",
+    "pos": "2026-12-02",
+    "desc": "Priorização das atividades do Leilão e falta de organização para solicitar nova revisão do arquitetônico ao projetista.",
+    "proj": null,
+    "subs": [
+     {
+      "id": "86ajqkfcq",
+      "n": "ARE-ARQ-EP-R03-Entrega projetista",
+      "d": 3
+     }
+    ]
+   },
+   "baixado": "2026-11-24T16:03:26.082Z"
+  },
+  {
+   "v": 1,
+   "rid": "rmwut4k8yw014",
+   "co": "makeit",
+   "reg": "901312786569",
+   "autor": "Eduardo Rosa",
+   "lista": "901305538823",
+   "emp": "Alba",
+   "etapa": "86a52bkqg",
+   "nome": "Emissão de Alvará",
+   "criado": "2026-11-24T14:45:51.874Z",
+   "descricao": "Projeto foi entregue errado pelo projetista, com uma vaga a menos. Precisamos solicitar revisão antes de protocolar.\n\nProjetista/consultor: Luiz Correia\n\nRegistrado por Eduardo Rosa no dashboard.\n\n[rd:rmwut4k8yw014]",
+   "tags": [
+    "alba"
+   ],
+   "campos": {
+    "ba153e8c-da16-4f58-91ff-2b249582ecd2": [
+     "86a52bkqg"
+    ],
+    "ae46a9ce-2356-4e88-a573-3b8525d1886d": "2026-11-24",
+    "0b65f8ad-16d4-4e53-b576-54c55e2cd501": "2027-01-20",
+    "1bc8dcb0-c235-4430-b827-e23fe59c406b": "2027-01-21",
+    "76e39619-ef60-4155-b030-0418e5877768": 2,
+    "2b9c98c5-7b05-461f-bd6c-f7ebcb9e505d": "03e015d4-527e-4b4d-94eb-b418bf506afa",
+    "cfc9bb8f-e2aa-45ba-a749-1df226743131": "391b3ef3-eba9-4f76-9a21-1ae85d43e092",
+    "572a8894-0827-4dcd-8c99-169e4bac1654": "68b85fc7-0dec-4f66-b403-f51abcb143e5",
+    "8c7a4aa8-78f3-48bd-9cf3-af55f2b86af5": "eb711304-0962-4530-8449-44aa2149b6bf",
+    "0921287f-03f0-41dd-8304-cdca66174a53": false,
+    "7549e404-2e2e-40c7-9fdf-0c2784eb4194": "Projeto foi entregue errado pelo projetista, com uma vaga a menos. Precisamos solicitar revisão antes de protocolar.\n\nProjetista/consultor: Luiz Correia",
+    "b0bb6827-f602-44ce-89fa-1a4e489249a9": "2026-04-03",
+    "887c28de-dff3-4d37-a940-c7b61c68dd8c": "00ff136a-de55-49af-aad6-7544a63b4ed6",
+    "5ae8ebdf-6584-4fb0-b2ed-77766f69caba": "38d32b2e-2ec4-44bc-ab55-1905d6831f13"
+   },
+   "resumo": {
+    "semana": "2026-11-24",
+    "tipo": "Atraso",
+    "causa": "Aguardando projetista/consultor",
+    "setor": "Externo",
+    "origem": "Externa - terceiro contratado",
+    "pre": "2027-01-20",
+    "pos": "2027-01-21",
+    "desc": "Projeto foi entregue errado pelo projetista, com uma vaga a menos. Precisamos solicitar revisão antes de protocolar.",
+    "proj": "Luiz Correia",
+    "subs": []
+   },
+   "baixado": "2026-11-24T16:03:26.082Z"
+  },
+  {
+   "v": 1,
+   "rid": "rmwut746nu8pj",
+   "co": "makeit",
+   "reg": "901312786569",
+   "autor": "Eduardo Rosa",
+   "lista": "901305538823",
+   "emp": "Alba",
+   "etapa": "86akhkyyd",
+   "nome": "Projetos Específicos",
+   "criado": "2026-11-24T14:47:51.023Z",
+   "descricao": "Replanejamento por entendimento de que a atividade precisa de uma predecessora diferente.\n\nRegistrado por Eduardo Rosa no dashboard.\n\n[rd:rmwut746nu8pj]",
+   "tags": [
+    "alba"
+   ],
+   "campos": {
+    "ba153e8c-da16-4f58-91ff-2b249582ecd2": [
+     "86akhkyyd"
+    ],
+    "ae46a9ce-2356-4e88-a573-3b8525d1886d": "2026-11-24",
+    "0b65f8ad-16d4-4e53-b576-54c55e2cd501": "2026-11-17",
+    "1bc8dcb0-c235-4430-b827-e23fe59c406b": "2027-02-10",
+    "76e39619-ef60-4155-b030-0418e5877768": 1,
+    "2b9c98c5-7b05-461f-bd6c-f7ebcb9e505d": "7dad0385-0784-4d24-8838-e615283bd1e8",
+    "cfc9bb8f-e2aa-45ba-a749-1df226743131": "b45d0ad8-3a1b-41f5-ad33-de6c8ea36c0d",
+    "572a8894-0827-4dcd-8c99-169e4bac1654": "9d0ba2a3-3ff4-4173-92fd-c5c2102e1b0d",
+    "8c7a4aa8-78f3-48bd-9cf3-af55f2b86af5": "c2e04593-4107-4063-a89e-8cbaeb0ae1b9",
+    "0921287f-03f0-41dd-8304-cdca66174a53": false,
+    "7549e404-2e2e-40c7-9fdf-0c2784eb4194": "Replanejamento por entendimento de que a atividade precisa de uma predecessora diferente.",
+    "b0bb6827-f602-44ce-89fa-1a4e489249a9": "2026-11-17",
+    "887c28de-dff3-4d37-a940-c7b61c68dd8c": "00ff136a-de55-49af-aad6-7544a63b4ed6",
+    "5ae8ebdf-6584-4fb0-b2ed-77766f69caba": "38d32b2e-2ec4-44bc-ab55-1905d6831f13"
+   },
+   "resumo": {
+    "semana": "2026-11-24",
+    "tipo": "Replanejamento por Decisão",
+    "causa": "Prazo subestimado no planejamento",
+    "setor": "ENG - Projetos Complementares",
+    "origem": "Interna controlável",
+    "pre": "2026-11-17",
+    "pos": "2027-02-10",
+    "desc": "Replanejamento por entendimento de que a atividade precisa de uma predecessora diferente.",
+    "proj": null,
+    "subs": []
+   },
+   "baixado": "2026-11-24T16:03:26.082Z"
+  },
+  {
+   "v": 1,
+   "rid": "rmwutgacyzbya",
+   "co": "makeit",
+   "reg": "901312786569",
+   "autor": "Eduardo Rosa",
+   "lista": "901325334354",
+   "emp": "Aura",
+   "etapa": "86af97phz",
+   "nome": "Imagens de Venda",
+   "criado": "2026-11-24T14:54:58.930Z",
+   "descricao": "Motivo do atraso será investigado pelos responsáveis.\n\nRegistrado por Eduardo Rosa no dashboard.\n\n[rd:rmwutgacyzbya]",
+   "tags": [
+    "aura"
+   ],
+   "campos": {
+    "ba153e8c-da16-4f58-91ff-2b249582ecd2": [
+     "86af97phz"
+    ],
+    "ae46a9ce-2356-4e88-a573-3b8525d1886d": "2026-11-24",
+    "0b65f8ad-16d4-4e53-b576-54c55e2cd501": "2026-12-04",
+    "1bc8dcb0-c235-4430-b827-e23fe59c406b": "2026-12-16",
+    "76e39619-ef60-4155-b030-0418e5877768": 1,
+    "2b9c98c5-7b05-461f-bd6c-f7ebcb9e505d": "03e015d4-527e-4b4d-94eb-b418bf506afa",
+    "cfc9bb8f-e2aa-45ba-a749-1df226743131": "b45d0ad8-3a1b-41f5-ad33-de6c8ea36c0d",
+    "572a8894-0827-4dcd-8c99-169e4bac1654": "a26efdf9-d802-4760-90c5-b78e5dbe0a38",
+    "8c7a4aa8-78f3-48bd-9cf3-af55f2b86af5": "b040cdc5-1fbc-4520-b03f-901cfec0b14c",
+    "0921287f-03f0-41dd-8304-cdca66174a53": false,
+    "7549e404-2e2e-40c7-9fdf-0c2784eb4194": "Motivo do atraso será investigado pelos responsáveis.",
+    "b0bb6827-f602-44ce-89fa-1a4e489249a9": "2027-01-28",
+    "887c28de-dff3-4d37-a940-c7b61c68dd8c": "6a325769-679f-446d-a8d2-7a0433379541",
+    "5ae8ebdf-6584-4fb0-b2ed-77766f69caba": "38d32b2e-2ec4-44bc-ab55-1905d6831f13"
+   },
+   "resumo": {
+    "semana": "2026-11-24",
+    "tipo": "Atraso",
+    "causa": "Ausência de reporte",
+    "setor": "INC - Produto",
+    "origem": "Interna controlável",
+    "pre": "2026-12-04",
+    "pos": "2026-12-16",
+    "desc": "Motivo do atraso será investigado pelos responsáveis.",
+    "proj": null,
+    "subs": []
+   },
+   "baixado": "2026-11-24T16:03:26.082Z"
+  },
+  {
+   "v": 1,
+   "rid": "rmwutlbr9ystq",
+   "co": "makeit",
+   "reg": "901312786569",
+   "autor": "Eduardo Rosa",
+   "lista": "901327828147",
+   "emp": "Quadratto",
+   "etapa": "86ajgmv30",
+   "nome": "Projeto Legal Complementares",
+   "criado": "2026-11-24T14:58:54.021Z",
+   "descricao": "Atraso de predecessora/relacionada. Registro para histórico.\n\nRegistrado por Eduardo Rosa no dashboard.\n\n[rd:rmwutlbr9ystq]",
+   "tags": [
+    "quadratto"
+   ],
+   "campos": {
+    "ba153e8c-da16-4f58-91ff-2b249582ecd2": [
+     "86ajgmv30"
+    ],
+    "ae46a9ce-2356-4e88-a573-3b8525d1886d": "2026-11-24",
+    "0b65f8ad-16d4-4e53-b576-54c55e2cd501": "2027-03-30",
+    "1bc8dcb0-c235-4430-b827-e23fe59c406b": "2027-04-07",
+    "76e39619-ef60-4155-b030-0418e5877768": 2,
+    "2b9c98c5-7b05-461f-bd6c-f7ebcb9e505d": "745b36fb-75be-447e-a19b-98ab2dab4cf0",
+    "b0bb6827-f602-44ce-89fa-1a4e489249a9": "2027-02-08",
+    "887c28de-dff3-4d37-a940-c7b61c68dd8c": "73a5a78f-3f6a-4c47-9504-ac3ef214a769",
+    "5ae8ebdf-6584-4fb0-b2ed-77766f69caba": "38d32b2e-2ec4-44bc-ab55-1905d6831f13"
+   },
+   "resumo": {
+    "semana": "2026-11-24",
+    "tipo": "Atraso de predecessora",
+    "causa": null,
+    "setor": null,
+    "origem": null,
+    "pre": "2027-03-30",
+    "pos": "2027-04-07",
+    "desc": "",
+    "proj": null,
+    "subs": []
+   },
+   "baixado": "2026-11-24T16:03:26.082Z"
+  },
+  {
+   "v": 1,
+   "rid": "rmwutmw9yzs1t",
+   "co": "makeit",
+   "reg": "901312786569",
+   "autor": "Eduardo Rosa",
+   "lista": "901327828147",
+   "emp": "Quadratto",
+   "etapa": "86ajgky7y",
+   "nome": "Emissão de Alvará",
+   "criado": "2026-11-24T15:00:07.270Z",
+   "descricao": "Estávamos aguardando alteração da legislação para retornar protocolo. Agora que obtivemos o ok da prefeitura, vamos protocolar.\n\nRegistrado por Eduardo Rosa no dashboard.\n\n[rd:rmwutmw9yzs1t]",
+   "tags": [
+    "quadratto"
+   ],
+   "campos": {
+    "ba153e8c-da16-4f58-91ff-2b249582ecd2": [
+     "86ajgky7y"
+    ],
+    "ae46a9ce-2356-4e88-a573-3b8525d1886d": "2026-11-24",
+    "0b65f8ad-16d4-4e53-b576-54c55e2cd501": "2026-12-23",
+    "1bc8dcb0-c235-4430-b827-e23fe59c406b": "2026-12-25",
+    "76e39619-ef60-4155-b030-0418e5877768": 3,
+    "2b9c98c5-7b05-461f-bd6c-f7ebcb9e505d": "03e015d4-527e-4b4d-94eb-b418bf506afa",
+    "cfc9bb8f-e2aa-45ba-a749-1df226743131": "d541a7c6-4400-4eea-9d5b-1737967f9b0d",
+    "572a8894-0827-4dcd-8c99-169e4bac1654": "751d5b00-b449-4c5c-bd14-0a159c871d45",
+    "8c7a4aa8-78f3-48bd-9cf3-af55f2b86af5": "eb711304-0962-4530-8449-44aa2149b6bf",
+    "0921287f-03f0-41dd-8304-cdca66174a53": false,
+    "7549e404-2e2e-40c7-9fdf-0c2784eb4194": "Estávamos aguardando alteração da legislação para retornar protocolo. Agora que obtivemos o ok da prefeitura, vamos protocolar.",
+    "b0bb6827-f602-44ce-89fa-1a4e489249a9": "2026-11-05",
+    "887c28de-dff3-4d37-a940-c7b61c68dd8c": "73a5a78f-3f6a-4c47-9504-ac3ef214a769",
+    "5ae8ebdf-6584-4fb0-b2ed-77766f69caba": "38d32b2e-2ec4-44bc-ab55-1905d6831f13"
+   },
+   "resumo": {
+    "semana": "2026-11-24",
+    "tipo": "Atraso",
+    "causa": "Aguardando órgão público/concessionária",
+    "setor": "Externo",
+    "origem": "Externa - órgão/agente público",
+    "pre": "2026-12-23",
+    "pos": "2026-12-25",
+    "desc": "Estávamos aguardando alteração da legislação para retornar protocolo. Agora que obtivemos o ok da prefeitura, vamos protocolar.",
+    "proj": null,
+    "subs": []
+   },
+   "baixado": "2026-11-24T16:03:26.082Z"
+  },
+  {
+   "v": 1,
+   "rid": "rmwutnmn175qw",
+   "co": "makeit",
+   "reg": "901312786569",
+   "autor": "Eduardo Rosa",
+   "lista": "901327828147",
+   "emp": "Quadratto",
+   "etapa": "17tpepcr444",
+   "nome": "Subdivisão",
+   "criado": "2026-11-24T15:00:41.437Z",
+   "descricao": "Prefeitura solicitou demolição, processo do qual nunca foi solicitado antes nesta etapa.\n\nRegistrado por Eduardo Rosa no dashboard.\n\n[rd:rmwutnmn175qw]",
+   "tags": [
+    "quadratto"
+   ],
+   "campos": {
+    "ba153e8c-da16-4f58-91ff-2b249582ecd2": [
+     "17tpepcr444"
+    ],
+    "ae46a9ce-2356-4e88-a573-3b8525d1886d": "2026-11-24",
+    "0b65f8ad-16d4-4e53-b576-54c55e2cd501": "2026-12-03",
+    "1bc8dcb0-c235-4430-b827-e23fe59c406b": "2026-12-07",
+    "76e39619-ef60-4155-b030-0418e5877768": 4,
+    "2b9c98c5-7b05-461f-bd6c-f7ebcb9e505d": "03e015d4-527e-4b4d-94eb-b418bf506afa",
+    "cfc9bb8f-e2aa-45ba-a749-1df226743131": "d541a7c6-4400-4eea-9d5b-1737967f9b0d",
+    "572a8894-0827-4dcd-8c99-169e4bac1654": "751d5b00-b449-4c5c-bd14-0a159c871d45",
+    "8c7a4aa8-78f3-48bd-9cf3-af55f2b86af5": "eb711304-0962-4530-8449-44aa2149b6bf",
+    "0921287f-03f0-41dd-8304-cdca66174a53": false,
+    "7549e404-2e2e-40c7-9fdf-0c2784eb4194": "Prefeitura solicitou demolição, processo do qual nunca foi solicitado antes nesta etapa.",
+    "b0bb6827-f602-44ce-89fa-1a4e489249a9": "2026-11-10",
+    "887c28de-dff3-4d37-a940-c7b61c68dd8c": "73a5a78f-3f6a-4c47-9504-ac3ef214a769",
+    "5ae8ebdf-6584-4fb0-b2ed-77766f69caba": "38d32b2e-2ec4-44bc-ab55-1905d6831f13"
+   },
+   "resumo": {
+    "semana": "2026-11-24",
+    "tipo": "Atraso",
+    "causa": "Aguardando órgão público/concessionária",
+    "setor": "Externo",
+    "origem": "Externa - órgão/agente público",
+    "pre": "2026-12-03",
+    "pos": "2026-12-07",
+    "desc": "Prefeitura solicitou demolição, processo do qual nunca foi solicitado antes nesta etapa.",
+    "proj": null,
+    "subs": []
+   },
+   "baixado": "2026-11-24T16:03:26.082Z"
+  },
+  {
+   "v": 1,
+   "rid": "rmwutvqc7lsim",
+   "co": "makeit",
+   "reg": "901312786569",
+   "autor": "Eduardo Rosa",
+   "lista": "901305589843",
+   "emp": "Edge",
+   "etapa": "86a54y7ep",
+   "nome": "Projeto Executivo",
+   "criado": "2026-11-24T15:06:59.483Z",
+   "descricao": "Não havia data da atividade na semana anterior.\n\nRegistrado por Eduardo Rosa no dashboard.\n\n[rd:rmwutvqc7lsim]",
+   "tags": [
+    "edge"
+   ],
+   "campos": {
+    "ba153e8c-da16-4f58-91ff-2b249582ecd2": [
+     "86a54y7ep"
+    ],
+    "ae46a9ce-2356-4e88-a573-3b8525d1886d": "2026-11-24",
+    "0b65f8ad-16d4-4e53-b576-54c55e2cd501": "2026-11-19",
+    "1bc8dcb0-c235-4430-b827-e23fe59c406b": "2026-11-25",
+    "76e39619-ef60-4155-b030-0418e5877768": 2,
+    "2b9c98c5-7b05-461f-bd6c-f7ebcb9e505d": "03e015d4-527e-4b4d-94eb-b418bf506afa",
+    "cfc9bb8f-e2aa-45ba-a749-1df226743131": "b45d0ad8-3a1b-41f5-ad33-de6c8ea36c0d",
+    "572a8894-0827-4dcd-8c99-169e4bac1654": "9d0ba2a3-3ff4-4173-92fd-c5c2102e1b0d",
+    "8c7a4aa8-78f3-48bd-9cf3-af55f2b86af5": "b040cdc5-1fbc-4520-b03f-901cfec0b14c",
+    "0921287f-03f0-41dd-8304-cdca66174a53": false,
+    "7549e404-2e2e-40c7-9fdf-0c2784eb4194": "Não havia data da atividade na semana anterior.",
+    "b0bb6827-f602-44ce-89fa-1a4e489249a9": "2026-08-28",
+    "887c28de-dff3-4d37-a940-c7b61c68dd8c": "ced5e087-4ca7-453f-8a35-7718cb7df14d",
+    "5ae8ebdf-6584-4fb0-b2ed-77766f69caba": "38d32b2e-2ec4-44bc-ab55-1905d6831f13"
+   },
+   "resumo": {
+    "semana": "2026-11-24",
+    "tipo": "Atraso",
+    "causa": "Prazo subestimado no planejamento",
+    "setor": "INC - Produto",
+    "origem": "Interna controlável",
+    "pre": "2026-11-19",
+    "pos": "2026-11-25",
+    "desc": "Não havia data da atividade na semana anterior.",
+    "proj": null,
+    "subs": []
+   },
+   "baixado": "2026-11-24T16:03:26.082Z"
+  },
+  {
+   "v": 1,
+   "rid": "rmwutwodet3b6",
+   "co": "makeit",
+   "reg": "901312786569",
+   "autor": "Eduardo Rosa",
+   "lista": "901305589843",
+   "emp": "Edge",
+   "etapa": "86a54y79z",
+   "nome": "COHAPAR",
+   "criado": "2026-11-24T15:07:43.588Z",
+   "descricao": "Aguardando atualização da COHAPAR que alega estar com alta demanda pelo problema do sistema.\n\nRegistrado por Eduardo Rosa no dashboard.\n\n[rd:rmwutwodet3b6]",
+   "tags": [
+    "edge"
+   ],
+   "campos": {
+    "ba153e8c-da16-4f58-91ff-2b249582ecd2": [
+     "86a54y79z"
+    ],
+    "ae46a9ce-2356-4e88-a573-3b8525d1886d": "2026-11-24",
+    "0b65f8ad-16d4-4e53-b576-54c55e2cd501": "2026-12-21",
+    "1bc8dcb0-c235-4430-b827-e23fe59c406b": "2026-12-28",
+    "76e39619-ef60-4155-b030-0418e5877768": 5,
+    "2b9c98c5-7b05-461f-bd6c-f7ebcb9e505d": "03e015d4-527e-4b4d-94eb-b418bf506afa",
+    "cfc9bb8f-e2aa-45ba-a749-1df226743131": "d541a7c6-4400-4eea-9d5b-1737967f9b0d",
+    "572a8894-0827-4dcd-8c99-169e4bac1654": "751d5b00-b449-4c5c-bd14-0a159c871d45",
+    "8c7a4aa8-78f3-48bd-9cf3-af55f2b86af5": "eb711304-0962-4530-8449-44aa2149b6bf",
+    "0921287f-03f0-41dd-8304-cdca66174a53": false,
+    "7549e404-2e2e-40c7-9fdf-0c2784eb4194": "Aguardando atualização da COHAPAR que alega estar com alta demanda pelo problema do sistema.",
+    "b0bb6827-f602-44ce-89fa-1a4e489249a9": "2026-10-29",
+    "887c28de-dff3-4d37-a940-c7b61c68dd8c": "ced5e087-4ca7-453f-8a35-7718cb7df14d",
+    "5ae8ebdf-6584-4fb0-b2ed-77766f69caba": "38d32b2e-2ec4-44bc-ab55-1905d6831f13"
+   },
+   "resumo": {
+    "semana": "2026-11-24",
+    "tipo": "Atraso",
+    "causa": "Aguardando órgão público/concessionária",
+    "setor": "Externo",
+    "origem": "Externa - órgão/agente público",
+    "pre": "2026-12-21",
+    "pos": "2026-12-28",
+    "desc": "Aguardando atualização da COHAPAR que alega estar com alta demanda pelo problema do sistema.",
+    "proj": null,
+    "subs": []
+   },
+   "baixado": "2026-11-24T16:03:26.082Z"
+  },
+  {
+   "v": 1,
+   "rid": "rmwuu1y6oxldj",
+   "co": "makeit",
+   "reg": "901312786569",
+   "autor": "Eduardo Rosa",
+   "lista": "901308225891",
+   "emp": "Horizon",
+   "etapa": "17tpepcxcf0",
+   "nome": "Transplante de Árvores",
+   "criado": "2026-11-24T15:11:49.585Z",
+   "descricao": "Subestimado prazo para orçar a atividade de transplante de árvores.\n\nRegistrado por Eduardo Rosa no dashboard.\n\n[rd:rmwuu1y6oxldj]",
+   "tags": [
+    "horizon"
+   ],
+   "campos": {
+    "ba153e8c-da16-4f58-91ff-2b249582ecd2": [
+     "17tpepcxcf0"
+    ],
+    "ae46a9ce-2356-4e88-a573-3b8525d1886d": "2026-11-24",
+    "0b65f8ad-16d4-4e53-b576-54c55e2cd501": "2026-12-22",
+    "1bc8dcb0-c235-4430-b827-e23fe59c406b": "2026-12-30",
+    "76e39619-ef60-4155-b030-0418e5877768": 2,
+    "2b9c98c5-7b05-461f-bd6c-f7ebcb9e505d": "03e015d4-527e-4b4d-94eb-b418bf506afa",
+    "cfc9bb8f-e2aa-45ba-a749-1df226743131": "b45d0ad8-3a1b-41f5-ad33-de6c8ea36c0d",
+    "572a8894-0827-4dcd-8c99-169e4bac1654": "9d0ba2a3-3ff4-4173-92fd-c5c2102e1b0d",
+    "8c7a4aa8-78f3-48bd-9cf3-af55f2b86af5": "7da40375-1626-4451-a39f-a843f6a9312c",
+    "0921287f-03f0-41dd-8304-cdca66174a53": false,
+    "7549e404-2e2e-40c7-9fdf-0c2784eb4194": "Subestimado prazo para orçar a atividade de transplante de árvores.",
+    "b0bb6827-f602-44ce-89fa-1a4e489249a9": "2026-12-10",
+    "887c28de-dff3-4d37-a940-c7b61c68dd8c": "0e21cafd-e1c2-482a-b21a-047df4567d13",
+    "5ae8ebdf-6584-4fb0-b2ed-77766f69caba": "38d32b2e-2ec4-44bc-ab55-1905d6831f13"
+   },
+   "resumo": {
+    "semana": "2026-11-24",
+    "tipo": "Atraso",
+    "causa": "Prazo subestimado no planejamento",
+    "setor": "INC - Legalização",
+    "origem": "Interna controlável",
+    "pre": "2026-12-22",
+    "pos": "2026-12-30",
+    "desc": "Subestimado prazo para orçar a atividade de transplante de árvores.",
+    "proj": null,
+    "subs": []
+   },
+   "baixado": "2026-11-24T16:03:26.082Z"
+  },
+  {
+   "v": 1,
+   "rid": "rmwuu4k4mjxjo",
+   "co": "makeit",
+   "reg": "901312786569",
+   "autor": "Eduardo Rosa",
+   "lista": "901308225891",
+   "emp": "Horizon",
+   "etapa": "86ahkgyn3",
+   "nome": "Comitê de Pré-executivo",
+   "criado": "2026-11-24T15:13:51.335Z",
+   "descricao": "Não houve atualização da atividade na data.\n\nRegistrado por Eduardo Rosa no dashboard.\n\n[rd:rmwuu4k4mjxjo]",
+   "tags": [
+    "horizon"
+   ],
+   "campos": {
+    "ba153e8c-da16-4f58-91ff-2b249582ecd2": [
+     "86ahkgyn3"
+    ],
+    "ae46a9ce-2356-4e88-a573-3b8525d1886d": "2026-11-24",
+    "0b65f8ad-16d4-4e53-b576-54c55e2cd501": "2026-11-09",
+    "1bc8dcb0-c235-4430-b827-e23fe59c406b": "2026-11-16",
+    "76e39619-ef60-4155-b030-0418e5877768": 1,
+    "2b9c98c5-7b05-461f-bd6c-f7ebcb9e505d": "03e015d4-527e-4b4d-94eb-b418bf506afa",
+    "cfc9bb8f-e2aa-45ba-a749-1df226743131": "b45d0ad8-3a1b-41f5-ad33-de6c8ea36c0d",
+    "572a8894-0827-4dcd-8c99-169e4bac1654": "a26efdf9-d802-4760-90c5-b78e5dbe0a38",
+    "8c7a4aa8-78f3-48bd-9cf3-af55f2b86af5": "c2e04593-4107-4063-a89e-8cbaeb0ae1b9",
+    "0921287f-03f0-41dd-8304-cdca66174a53": false,
+    "7549e404-2e2e-40c7-9fdf-0c2784eb4194": "Não houve atualização da atividade na data.",
+    "887c28de-dff3-4d37-a940-c7b61c68dd8c": "0e21cafd-e1c2-482a-b21a-047df4567d13",
+    "5ae8ebdf-6584-4fb0-b2ed-77766f69caba": "38d32b2e-2ec4-44bc-ab55-1905d6831f13"
+   },
+   "resumo": {
+    "semana": "2026-11-24",
+    "tipo": "Atraso",
+    "causa": "Ausência de reporte",
+    "setor": "ENG - Projetos Complementares",
+    "origem": "Interna controlável",
+    "pre": "2026-11-09",
+    "pos": "2026-11-16",
+    "desc": "Não houve atualização da atividade na data.",
+    "proj": null,
+    "subs": []
+   },
+   "baixado": "2026-11-24T16:03:26.082Z"
+  },
+  {
+   "v": 1,
+   "rid": "rmwuu6zvfzgud",
+   "co": "makeit",
+   "reg": "901312786569",
+   "autor": "Eduardo Rosa",
+   "lista": "901305651702",
+   "emp": "Essence",
+   "etapa": "17tpepcuncq",
+   "nome": "Revisão Executivo",
+   "criado": "2026-11-24T15:15:45.051Z",
+   "descricao": "Projetista de pavimentação e terraplanagem atrasou a entrega da revisão.\n\nProjetista/consultor: Qubo\n\nRegistrado por Eduardo Rosa no dashboard.\n\n[rd:rmwuu6zvfzgud]",
+   "tags": [
+    "essence"
+   ],
+   "campos": {
+    "ba153e8c-da16-4f58-91ff-2b249582ecd2": [
+     "17tpepcuncq"
+    ],
+    "ae46a9ce-2356-4e88-a573-3b8525d1886d": "2026-11-24",
+    "0b65f8ad-16d4-4e53-b576-54c55e2cd501": "2026-11-23",
+    "1bc8dcb0-c235-4430-b827-e23fe59c406b": "2026-11-27",
+    "76e39619-ef60-4155-b030-0418e5877768": 1,
+    "2b9c98c5-7b05-461f-bd6c-f7ebcb9e505d": "03e015d4-527e-4b4d-94eb-b418bf506afa",
+    "cfc9bb8f-e2aa-45ba-a749-1df226743131": "391b3ef3-eba9-4f76-9a21-1ae85d43e092",
+    "572a8894-0827-4dcd-8c99-169e4bac1654": "68b85fc7-0dec-4f66-b403-f51abcb143e5",
+    "8c7a4aa8-78f3-48bd-9cf3-af55f2b86af5": "eb711304-0962-4530-8449-44aa2149b6bf",
+    "0921287f-03f0-41dd-8304-cdca66174a53": false,
+    "7549e404-2e2e-40c7-9fdf-0c2784eb4194": "Projetista de pavimentação e terraplanagem atrasou a entrega da revisão.\n\nProjetista/consultor: Qubo",
+    "887c28de-dff3-4d37-a940-c7b61c68dd8c": "227244b3-1cf1-4332-9536-e43e638ae5bd",
+    "5ae8ebdf-6584-4fb0-b2ed-77766f69caba": "38d32b2e-2ec4-44bc-ab55-1905d6831f13"
+   },
+   "resumo": {
+    "semana": "2026-11-24",
+    "tipo": "Atraso",
+    "causa": "Aguardando projetista/consultor",
+    "setor": "Externo",
+    "origem": "Externa - terceiro contratado",
+    "pre": "2026-11-23",
+    "pos": "2026-11-27",
+    "desc": "Projetista de pavimentação e terraplanagem atrasou a entrega da revisão.",
+    "proj": "Qubo",
+    "subs": []
+   },
+   "baixado": "2026-11-24T16:03:26.082Z"
+  }
+ ]
+}
