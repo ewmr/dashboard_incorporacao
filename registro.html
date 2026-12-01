@@ -781,7 +781,7 @@ function subscribeProj(){}
 const projSlug=n=>norm(n).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,80)||"sem-nome";
 const projMatch=n=>{const k=norm(n);return PROJ.find(x=>norm(x)===k)||null;};
 function projSuggest(){const box=$("#projList"),inp=$("#fProj");if(!box||!inp)return;const q=norm(inp.value.trim());
-  const hits=PROJ.filter(n=>!q||norm(n).includes(q)).slice(0,10),exact=q&&projMatch(inp.value);
+  const hits=PROJ.filter(n=>!q||norm(n).includes(q)),exact=q&&projMatch(inp.value);
   box.innerHTML=hits.map(n=>`<button type="button" class="opt${exact&&n===exact?" on":""}" style="--c:var(--accent)" data-n="${esc(n)}">${esc(n)}</button>`).join("")+
     (q&&!exact?`<span class="note">Novo nome: “${esc(inp.value.trim())}” entra na lista ao registrar.</span>`:"")+(!PROJ.length&&!q?'<span class="note">Ainda não há nomes cadastrados. Digite o primeiro.</span>':"");
   box.querySelectorAll("button[data-n]").forEach(b=>b.addEventListener("click",()=>{inp.value=b.dataset.n;const was=!!F_state.proj.trim();F_state.proj=b.dataset.n;if(!was)renderForm();else projSuggest();}));}
@@ -946,7 +946,7 @@ function setorRule(){const o=opts.origem.find(x=>x.id===F_state.origem),c=opts.c
   return{mode:"pick",list:internos,why:""};}
 function optPills(name,list,sel,colorOf,fixed){return `<div class="opts" role="radiogroup">${list.map(o=>`<label class="opt${fixed?" fixed":""}" style="--c:${colorOf(o.name)}"><input type="radio" name="${name}" value="${o.id}" ${sel===o.id?"checked":""}>${esc(o.name)}</label>`).join("")}</div>`;}
 function popupSelect(id,list,sel,colorOf,label){const s=list.find(o=>o.id===sel);return `<div class="popup" style="--c:${s?colorOf(s.name):"var(--label-3)"}"><select id="${id}" aria-label="${esc(label)}"><option value="">Escolha…</option>${list.map(o=>`<option value="${o.id}" ${sel===o.id?"selected":""}>${esc(o.name)}</option>`).join("")}</select></div>`;}
-function renderForm(){const e=currentEtapa,d=data[currentList],hist=d.records[e.id]||[],st=F_state,box=$("#xform");if(!box)return;
+function renderForm(){const e=currentEtapa,d=data[currentList],hist=d.records[e.id]||[],st=F_state,box=$("#xform");if(!box)return;const yAntes=scrollY;
   const tipo=opts.tipoAlt.find(o=>o.id===st.tipo),origem=opts.origem.find(o=>o.id===st.origem);
   const cOpts=causaOptions(origem);if(cOpts.length===1)st.causa=cOpts[0].id;if(st.causa&&!cOpts.some(c=>c.id===st.causa))st.causa=null;
   const sr=setorRule();if(sr.mode==="auto")st.setor=sr.list[0]?.id||null;else if(sr.mode==="wait"||(st.setor&&!sr.list.some(s=>s.id===st.setor)))st.setor=null;
@@ -977,14 +977,15 @@ function renderForm(){const e=currentEtapa,d=data[currentList],hist=d.records[e.
     <div class="xf-f"><button class="btn primary" id="enviar" type="button" ${complete?"":"disabled"}>Registrar</button><button class="btn" id="proxima" type="button">Próxima pendente ›</button></div>
     </div><aside class="xf-r" aria-label="Evolução e histórico da Etapa">${painelEtapa(e,hist)}</aside></div>`;
   box.querySelectorAll(".step.locked input,.step.locked textarea,.step.locked select").forEach(i=>i.disabled=true);
+  if(Math.abs(scrollY-yAntes)>1)scrollTo({top:yAntes,behavior:"instant"});requestAnimationFrame(()=>{if(Math.abs(scrollY-yAntes)>1)scrollTo({top:yAntes,behavior:"instant"});});
   $("#xfClose").addEventListener("click",closeForm);$("#proxima").addEventListener("click",nextPending);$("#enviar").addEventListener("click",enviar);
-  $("#fPre")?.addEventListener("change",ev=>{st.pre=ev.target.value;renderForm();$("#fPre")?.focus();});
-  const bindRadio=(name,key,reset)=>box.querySelectorAll(`input[name="${name}"]`).forEach(r=>r.addEventListener("change",()=>{st[key]=r.value;reset.forEach(k=>st[k]=null);renderForm();$(`#xform input[name="${name}"]:checked`)?.focus();}));
+  $("#fPre")?.addEventListener("change",ev=>{st.pre=ev.target.value;renderForm();$("#fPre")?.focus({preventScroll:true});});
+  const bindRadio=(name,key,reset)=>box.querySelectorAll(`input[name="${name}"]`).forEach(r=>r.addEventListener("change",()=>{st[key]=r.value;reset.forEach(k=>st[k]=null);renderForm();$(`#xform input[name="${name}"]:checked`)?.focus({preventScroll:true});}));
   bindRadio("fTipo","tipo",["origem","causa","setor"]);bindRadio("fOrigem","origem",["causa","setor"]);
-  const pi=$("#fProj");if(pi){projSuggest();pi.addEventListener("input",()=>{const was=!!st.proj.trim();st.proj=pi.value;const now=!!st.proj.trim();if(was!==now){const c=pi.selectionStart;renderForm();const p2=$("#fProj");p2.focus();p2.setSelectionRange(c,c);}else projSuggest();});}
-  box.querySelector("select#fCausa")?.addEventListener("change",ev=>{st.causa=ev.target.value||null;st.setor=null;renderForm();$("#fCausa")?.focus();});
-  box.querySelector("select#fSetor")?.addEventListener("change",ev=>{st.setor=ev.target.value||null;renderForm();$("#fSetor")?.focus();});
-  const ta=$("#fDesc");if(ta)ta.addEventListener("input",()=>{const was=st.desc.trim().length>0;st.desc=ta.value;const now=st.desc.trim().length>0;if(was!==now){const p=ta.selectionStart;renderForm();const t2=$("#fDesc");t2.focus();t2.setSelectionRange(p,p);}});
+  const pi=$("#fProj");if(pi){projSuggest();pi.addEventListener("input",()=>{const was=!!st.proj.trim();st.proj=pi.value;const now=!!st.proj.trim();if(was!==now){const c=pi.selectionStart;renderForm();const p2=$("#fProj");p2.focus({preventScroll:true});p2.setSelectionRange(c,c);}else projSuggest();});}
+  box.querySelector("select#fCausa")?.addEventListener("change",ev=>{st.causa=ev.target.value||null;st.setor=null;renderForm();$("#fCausa")?.focus({preventScroll:true});});
+  box.querySelector("select#fSetor")?.addEventListener("change",ev=>{st.setor=ev.target.value||null;renderForm();$("#fSetor")?.focus({preventScroll:true});});
+  const ta=$("#fDesc");if(ta)ta.addEventListener("input",()=>{const was=st.desc.trim().length>0;st.desc=ta.value;const now=st.desc.trim().length>0;if(was!==now){const p=ta.selectionStart;renderForm();const t2=$("#fDesc");t2.focus({preventScroll:true});t2.setSelectionRange(p,p);}});
   $("#fAcao")?.addEventListener("change",ev=>{st.acao=ev.target.checked;});bindSubs(e,st);ligaEvo();carregaFotos(e);}
 
 /* coluna direita da ficha: evolução do término semana a semana e histórico das reuniões anteriores */
