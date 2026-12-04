@@ -600,7 +600,7 @@ function paintCompany(animate){const root=document.documentElement;root.dataset.
   }
 /* Na área da GPI (gpi.grupogadens.workers.dev), o Cloudflare Access identifica a pessoa e os registros
    vão sozinhos ao ClickUp: ficam numa fila no servidor (D1) e o Worker cria as tarefas em segundo plano. */
-const NA_GPI=/\.workers\.dev$/.test(location.hostname)||(location.hostname==="localhost"&&location.port==="8787");
+const NA_GPI=/\.workers\.dev$/.test(location.hostname)||(location.hostname==="localhost"&&/^878\d$/.test(location.port));
 let GPI_EU=null;
 async function boot(){mcp=null;db=null;updFila();
   if(NA_GPI){
@@ -640,7 +640,10 @@ const lastEmp=k=>{try{return localStorage.getItem("rd-emp-"+k)||(k==="makeit"?lo
 async function loadCompany(){const k=co;$("#view").innerHTML="";currentEtapa=null;stamp(null);banner("Carregando os cronogramas de "+CO[k].name+"…");
   let f;try{f=await carrega(k);}catch(e){if(co!==k)return;banner("Não foi possível carregar os dados de "+CO[k].name+". Confira a conexão e recarregue a página.","err");return;}
   if(co!==k)return;aplica(f);banner(lists.length?null:"Nenhum cronograma encontrado para "+CO[k].name+".",lists.length?"info":"err");if(!lists.length)return;
-  hubShell();const last=currentList||lastEmp(k);selectList(lists.some(l=>l.id===last)?last:lists[0]?.id);}
+  hubShell();const lk=LINK;LINK=null;const last=(lk&&lists.some(l=>l.id===lk.lista)&&lk.lista)||currentList||lastEmp(k);selectList(lists.some(l=>l.id===last)?last:lists[0]?.id);
+  // vindo do aplicativo da GPI (?co=&lista=&etapa=): abre a ficha da Etapa e limpa o endereço
+  if(lk){try{history.replaceState(null,"",location.pathname);}catch{}if(lk.etapa&&currentList===lk.lista&&data[currentList]?.etapas?.some(e=>e.id===lk.etapa))openEtapa(lk.etapa);else if(lk.etapa)toast("Esta Etapa não está na pauta do Registro de Desvios.");}}
+let LINK=(()=>{try{const q=new URLSearchParams(location.search);return q.get("lista")?{lista:q.get("lista"),etapa:q.get("etapa")}:null;}catch{return null;}})();
 const ARQ={};
 async function carrega(k,novo){if(ARQ[k]&&!novo)return ARQ[k];const r=await fetch("registro/dados-"+k+".json?t="+Math.floor(Date.now()/60000),{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);ARQ[k]=await r.json();return ARQ[k];}
 /* fila local: registros feitos na reunião e ainda não enviados ao ClickUp */

@@ -13,10 +13,10 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
  * `fetchFn` e `agora`/`dormir` podem ser trocados nos testes.
  */
 export class ClickUp {
-  constructor(token, { fetchFn = fetch, porMinuto = CHAMADAS_POR_MINUTO, agora = () => Date.now(), dormir = espera } = {}) {
+  constructor(token, { fetchFn = fetch, porMinuto = CHAMADAS_POR_MINUTO, agora = () => Date.now(), dormir = espera, base = BASE } = {}) {
     if (!token) throw new Error("CLICKUP_TOKEN ausente");
     // fetch não pode ser chamado como método de outro objeto no runtime da Cloudflare ("Illegal invocation")
-    this.token = token; this.fetch = (...a) => fetchFn(...a); this.porMinuto = porMinuto; this.agora = agora; this.dormir = dormir;
+    this.base = base; this.token = token; this.fetch = (...a) => fetchFn(...a); this.porMinuto = porMinuto; this.agora = agora; this.dormir = dormir;
     this.janela = []; this.chamadas = 0;
   }
   async ritmo() {
@@ -29,12 +29,12 @@ export class ClickUp {
   }
   async get(caminho, params = {}) {
     const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null).map(([k, v]) => [k, String(v)]));
-    return this.req("GET", `${BASE}${caminho}${q.toString() ? "?" + q : ""}`, caminho);
+    return this.req("GET", `${this.base}${caminho}${q.toString() ? "?" + q : ""}`, caminho);
   }
   /** Criação de tarefa. Só usada pela fila de registros de desvio (listas "Registro de Alteração de Prazos"). */
   async post(caminho, corpo) {
     if (!/^\/list\/(901312786569|1400450000011724)\/task$/.test(caminho)) throw new Error("escrita não permitida: " + caminho);
-    return this.req("POST", `${BASE}${caminho}`, caminho, corpo);
+    return this.req("POST", `${this.base}${caminho}`, caminho, corpo);
   }
   async req(metodo, url, caminho, corpo) {
     for (let tentativa = 0; ; tentativa++) {
