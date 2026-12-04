@@ -68,7 +68,7 @@ async function rotear(request, url, env, ctx, email) {
       const est = await App.estrutura(env, { cliente: cu() });
       const info = App.listaNaEstrutura(est, ml[1]);
       if (!info) return erro(404, "cronograma fora da estrutura do aplicativo");
-      return resp({ ...(await App.lista(env, ml[1], { cliente: cu(), fresco })), info });
+      return resp({ ...(await App.lista(env, ml[1], { cliente: cu(), fresco })), info: { ...info, gravavel: listaOk(ml[1]) } });
     }
     if (m === "GET" && p === "/api/app/perfil") return resp({ email, perfil: await App.perfil(env.DB, email) });
     if (m === "PUT" && p === "/api/app/perfil") {
@@ -94,6 +94,20 @@ async function rotear(request, url, env, ctx, email) {
       return r ? resp(r) : erro(404, "visualização não encontrada");
     }
     if (mv && m === "DELETE") return (await App.excluirVisualizacao(env.DB, +mv[1])) ? resp({ ok: true }) : erro(404, "visualização não encontrada");
+    /* Gantt: gravação de datas e vínculos, só nas listas liberadas (LISTAS_PERMITIDAS) */
+    if (m === "POST" && p === "/api/app/alteracoes") {
+      const v = App.validarAlteracoes(await request.json().catch(() => null));
+      if (v.erro) return erro(400, v.erro);
+      if (!listaOk(v.lista)) return erro(403, "este cronograma ainda não está liberado para gravação; use a simulação");
+      const r = await App.aplicarAlteracoes(env, v, email, { cliente: cu() });
+      const { status, ...corpo } = r;
+      return resp(corpo, status);
+    }
+    if (m === "GET" && p === "/api/app/alteracoes") {
+      const tarefa = url.searchParams.get("tarefa"), lista = url.searchParams.get("lista");
+      if (!tarefa && !lista) return erro(400, "informe a tarefa ou a lista");
+      return resp(await App.historicoAlteracoes(env.DB, { tarefa, lista }));
+    }
     return erro(404, "rota não encontrada");
   }
 

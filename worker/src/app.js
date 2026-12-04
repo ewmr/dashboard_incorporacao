@@ -1,8 +1,10 @@
 /* API do aplicativo da área da GPI: estrutura dos cronogramas, tarefas ao vivo do ClickUp (com os campos
-   personalizados), perfis de usuário e visualizações salvas. Somente LEITURA do ClickUp. */
+   personalizados), perfis de usuário, visualizações salvas e a gravação de datas e vínculos feita pelo Gantt
+   (só nas listas liberadas em LISTAS_PERMITIDAS; hoje, só a lista de teste). */
 
 import { ClickUp } from "./clickup.js";
-import { diaDeMs } from "./motor.js";
+import { diaDeMs, msDeDia, ehDia, lerPredecessoras } from "./motor.js";
+import { CAMPOS } from "./config.js";
 
 /* cliente do ClickUp; no desenvolvimento local (DEV_EMAIL, só em localhost) pode apontar para uma API simulada */
 export const clienteApp = (env, local) => new ClickUp(env.CLICKUP_TOKEN || (local ? "dev" : ""), local && env.CLICKUP_BASE ? { base: env.CLICKUP_BASE } : {});
@@ -157,4 +159,101 @@ export async function alterarVisualizacao(db, id, v, email) {
 export async function excluirVisualizacao(db, id) {
   const r = await db.prepare("DELETE FROM visualizacoes WHERE id = ?").bind(id).run();
   return r.meta?.changes > 0;
+}
+
+/* ---------- alterações feitas pelo Gantt (datas e vínculos) ---------- */
+
+export const MAX_ALTERACOES = 60;
+/** corpo: {lista, base: {id: date_updated lido}, alteracoes: [{id, ini?, fim?, predecessoras?, motivo?}]} */
+export function validarAlteracoes(b) {
+  if (!b || typeof b !== "object" || !Array.isArray(b.alteracoes)) return { erro: "corpo inválido" };
+  const lista = String(b.lista || "");
+  if (!/^\d+$/.test(lista)) return { erro: "lista inválida" };
+  if (!b.alteracoes.length) return { erro: "nenhuma alteração" };
+  if (b.alteracoes.length > MAX_ALTERACOES) return { erro: `no máximo ${MAX_ALTERACOES} tarefas por vez` };
+  const base = b.base && typeof b.base === "object" ? b.base : {};
+  const vistas = new Set(), alteracoes = [];
+  for (const a of b.alteracoes) {
+    const id = String(a?.id || "");
+    if (!/^[a-z0-9]+$/.test(id)) return { erro: "ID de tarefa inválido" };
+    if (vistas.has(id)) return { erro: "tarefa repetida: " + id };
+    vistas.add(id);
+    const x = { id, motivo: ["direta", "vinculo", "bloco"].includes(a.motivo) ? a.motivo : "direta" };
+    for (const c of ["ini", "fim"]) if (a[c] !== undefined) { if (!ehDia(a[c])) return { erro: `data inválida em ${id}` }; x[c] = a[c]; }
+    if (x.ini && x.fim && x.fim < x.ini) return { erro: `término antes do início em ${id}` };
+    if (a.predecessoras !== undefined) {
+      const txt = String(a.predecessoras);
+      if (txt.length > 600) return { erro: "campo de predecessoras longo demais" };
+      const lido = lerPredecessoras(txt);
+      if (lido.erros.length) return { erro: `predecessoras inválidas em ${id}: ${lido.erros[0].erro}` };
+      if (lido.vinculos.some(v => v.id === id)) return { erro: `a tarefa ${id} não pode depender de si mesma` };
+      x.predecessoras = txt.trim();
+    }
+    if (x.ini === undefined && x.fim === undefined && x.predecessoras === undefined) return { erro: `nada a alterar em ${id}` };
+    if (base[id] === undefined) return { erro: `falta a versão lida da tarefa ${id}` };
+    alteracoes.push(x);
+  }
+  return { lista, base, alteracoes };
+}
+
+const valorCampo = (t, id) => { const v = (t.custom_fields || []).find(c => c.id === id)?.value; return v == null ? "" : String(v); };
+
+/**
+ * Aplica as alterações no ClickUp com segurança:
+ * 1. relê a lista e recusa tudo se alguma tarefa mudou depois da leitura do usuário (ninguém sobrescreve ninguém);
+ * 2. grava só o que é diferente do ClickUp (datas mantêm o horário original);
+ * 3. relê a lista e confere tarefa por tarefa; cada alteração vai para o D1 com o resultado da conferência.
+ */
+export async function aplicarAlteracoes(env, v, email, { cliente, db = env.DB } = {}) {
+  const cu = cliente;
+  const cruas = new Map((await cu.tarefasDaLista(v.lista)).map(t => [t.id, t]));
+  const fora = v.alteracoes.filter(a => !cruas.has(a.id)).map(a => a.id);
+  if (fora.length) return { status: 400, erro: "tarefa fora deste cronograma: " + fora.join(", ") };
+  const conflitos = v.alteracoes.filter(a => String(cruas.get(a.id).date_updated || "") !== String(v.base[a.id] ?? ""))
+    .map(a => ({ id: a.id, nome: cruas.get(a.id).name }));
+  if (conflitos.length) return { status: 409, erro: "alguém alterou estas tarefas no ClickUp depois da sua leitura", conflitos };
+
+  const lote = crypto.randomUUID(), em = new Date().toISOString(), registros = [];
+  for (const a of v.alteracoes) {
+    const t = cruas.get(a.id), atual = { ini: diaDeMs(t.start_date), fim: diaDeMs(t.due_date), predecessoras: valorCampo(t, CAMPOS.predecessoras) };
+    const corpo = {};
+    if (a.ini !== undefined && a.ini !== atual.ini) corpo.start_date = msDeDia(a.ini, t.start_date || t.due_date);
+    if (a.fim !== undefined && a.fim !== atual.fim) corpo.due_date = msDeDia(a.fim, t.due_date || t.start_date);
+    const novoIni = a.ini ?? atual.ini, novoFim = a.fim ?? atual.fim;
+    const regs = [];
+    if (corpo.start_date) regs.push({ campo: "ini", antes: atual.ini, depois: a.ini });
+    if (corpo.due_date) regs.push({ campo: "fim", antes: atual.fim, depois: a.fim });
+    const mudaPred = a.predecessoras !== undefined && a.predecessoras !== atual.predecessoras.trim();
+    if (mudaPred) regs.push({ campo: "predecessoras", antes: atual.predecessoras, depois: a.predecessoras });
+    let erro = null;
+    if (novoIni && novoFim && novoFim < novoIni) erro = "término ficaria antes do início";
+    else {
+      try {
+        if (Object.keys(corpo).length) await cu.put(`/task/${a.id}`, corpo);
+        if (mudaPred) await cu.campo(a.id, CAMPOS.predecessoras, a.predecessoras);
+      } catch (e) { erro = String(e.message || e).slice(0, 300); }
+    }
+    for (const r of regs) registros.push({ ...r, tarefa: a.id, nome: t.name, motivo: a.motivo, erro });
+  }
+
+  /* conferência: relê do ClickUp (e já devolve a lista atualizada para a tela) */
+  const fresca = await lista(env, v.lista, { cliente: cu, fresco: true });
+  const porId = new Map(fresca.tarefas.map(t => [t.id, t]));
+  for (const r of registros) {
+    const t = porId.get(r.tarefa);
+    r.lido = !t ? null : r.campo === "predecessoras" ? (t.campos[CAMPOS.predecessoras] || "") : t[r.campo];
+    r.ok = !r.erro && String(r.lido ?? "").trim() === String(r.depois ?? "").trim();
+  }
+  if (db && registros.length) {
+    await db.batch(registros.map(r => db.prepare("INSERT INTO alteracoes (lote, em, email, lista, tarefa, nome, campo, antes, depois, motivo, ok, erro) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(lote, em, email, v.lista, r.tarefa, r.nome, r.campo, r.antes ?? null, r.depois ?? null, r.motivo, r.ok ? 1 : 0, r.erro)));
+  }
+  return { status: 200, lote, gravadas: registros.filter(r => r.ok).length, falhas: registros.filter(r => !r.ok), registros, lista: fresca };
+}
+
+export async function historicoAlteracoes(db, { tarefa, lista, limite = 200 }) {
+  const { results } = tarefa
+    ? await db.prepare("SELECT * FROM alteracoes WHERE tarefa = ? ORDER BY id DESC LIMIT ?").bind(tarefa, limite).all()
+    : await db.prepare("SELECT * FROM alteracoes WHERE lista = ? ORDER BY id DESC LIMIT ?").bind(lista, limite).all();
+  return results;
 }

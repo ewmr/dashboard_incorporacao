@@ -2,9 +2,10 @@
 
 Serve as rotas que o aplicativo usa (/folder/{id}/list, /list/{id}, /list/{id}/field, /list/{id}/task)
 a partir de dev/semente-lista-teste.json (fora do git). Toda lista devolve as tarefas da lista de teste.
+Gravações (PUT /task/{id} com datas, POST /task/{id}/field/{campo}) ficam só na memória deste processo.
 Uso: python3 dev/api_simulada.py 8790
 """
-import json, re, sys, pathlib, zlib
+import json, re, sys, pathlib, zlib, time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 AQUI = pathlib.Path(__file__).parent
@@ -44,10 +45,48 @@ PESSOAS = [{"id": 1, "username": "Lidia Lhose", "initials": "LL", "color": "#7b6
 PASTAS = {"901316256175": ["DUE | Container"], "901316256189": ["EP | Arena", "EP | Fundação", "ALV | Quadratto (Leilão)", "LIB | Now (Matsu I)"],
           "901318303880": ["GAD | Martim Afonso", "GAD | Guadalupe"]}
 
+PRED = "8930bf39-a9af-4c94-9a12-0e416f6f8a93"
+
+def vinculos_exemplo():
+    """Encadeia, dentro de cada grupo (Etapas; subtarefas de uma mesma mãe), cada tarefa à anterior que termina antes
+    de ela começar, com a folga atual como defasagem. Só para a simulação ter setas e cascata."""
+    grupos, out = {}, {}
+    for t in SEMENTE:
+        if t.get("start_date") and t.get("due_date"): grupos.setdefault(t.get("parent"), []).append(t)
+    dia = lambda ms: (int(ms) - 3 * 3600000) // 86400000
+    for g in grupos.values():
+        g.sort(key=lambda t: int(t["start_date"]))
+        for a, b in zip(g, g[1:]):
+            folga = dia(b["start_date"]) - dia(a["due_date"]) - 1
+            if folga >= 0: out[b["id"]] = a["id"] + (f" TI {folga}d" if folga else "")
+    return out
+EXEMPLO = vinculos_exemplo()
+# datas trazidas para perto de hoje (a semente é de 2025) e status coerente com as datas
+_ini = min(int(t["start_date"]) for t in SEMENTE if t.get("start_date"))
+DESLOC = (int(time.time() * 1000) - 45 * 86400000 - _ini) // 86400000 * 86400000
+def status_por_data(t, agora):
+    if t["status"]["type"] in ("done", "closed"): return t["status"]
+    ini, fim = int(t.get("start_date") or 0), int(t.get("due_date") or 0)
+    nome = "em aberto" if ini and ini > agora else "em atraso" if fim and fim < agora else "em progresso"
+    return {"status": nome, "type": "open" if nome == "em aberto" else "custom"}
+ALTERADAS = {}  # id -> {"start_date", "due_date", "campos": {id: valor}, "date_updated"}
+
 def tarefas():
     out = []
     for k, t in enumerate(SEMENTE):
         t = dict(t)
+        for c in ("start_date", "due_date"):
+            if t.get(c): t[c] = str(int(t[c]) + DESLOC)
+        t["status"] = status_por_data(t, int(time.time() * 1000))
+        alt = ALTERADAS.get(t["id"], {})
+        if t["id"] in EXEMPLO and PRED not in alt.get("campos", {}):
+            t["custom_fields"] = [c for c in t["custom_fields"] if c["id"] != PRED] + [{"id": PRED, "value": EXEMPLO[t["id"]]}]
+        for c in ("start_date", "due_date", "date_updated"):
+            if c in alt: t[c] = alt[c]
+        if alt.get("campos"):
+            t["custom_fields"] = [dict(c, value=alt["campos"].get(c["id"], c.get("value"))) for c in t["custom_fields"]]
+            ja = {c["id"] for c in t["custom_fields"]}
+            t["custom_fields"] += [{"id": i, "value": v} for i, v in alt["campos"].items() if i not in ja]
         t["status"] = {**t["status"], "color": COR_STATUS.get(t["status"]["status"], "#87909e")}
         t["assignees"] = [PESSOAS[k % 4]] + ([PESSOAS[(k + 1) % 4]] if k % 3 == 0 else [])
         setor = next((c["value"] for c in t["custom_fields"] if c["id"].startswith("3ae0bace")), None)
@@ -55,6 +94,7 @@ def tarefas():
         t["tags"] = [{"name": ("inc - " + nome.lower()) if nome else "inc - geral", "tag_bg": "#7b68ee", "tag_fg": "#ffffff"}]
         t["text_content"] = "Descrição de exemplo da tarefa " + t["name"] if k % 4 == 0 else ""
         t["date_created"] = "1761661182187"
+        t.setdefault("date_updated", "1761661182187")
         out.append(t)
     return out
 
@@ -74,6 +114,27 @@ class H(BaseHTTPRequestHandler):
             return self.responde({"fields": CAMPOS})
         if re.fullmatch(r"/list/\d+/task", p):
             return self.responde({"tasks": tarefas(), "last_page": True})
+        self.responde({"err": "rota não simulada " + p}, 404)
+
+    def corpo(self):
+        n = int(self.headers.get("content-length") or 0)
+        return json.loads(self.rfile.read(n) or b"{}")
+    def do_PUT(self):
+        p = self.path.split("?")[0].removeprefix("/api/v2")
+        if m := re.fullmatch(r"/task/(\w+)", p):
+            b, alt = self.corpo(), ALTERADAS.setdefault(m[1], {})
+            for c in ("start_date", "due_date"):
+                if c in b: alt[c] = str(b[c])
+            alt["date_updated"] = str(int(time.time() * 1000))
+            return self.responde({"id": m[1]})
+        self.responde({"err": "rota não simulada " + p}, 404)
+    def do_POST(self):
+        p = self.path.split("?")[0].removeprefix("/api/v2")
+        if m := re.fullmatch(r"/task/(\w+)/field/([\w-]+)", p):
+            alt = ALTERADAS.setdefault(m[1], {})
+            alt.setdefault("campos", {})[m[2]] = self.corpo().get("value")
+            alt["date_updated"] = str(int(time.time() * 1000))
+            return self.responde({})
         self.responde({"err": "rota não simulada " + p}, 404)
 
 if __name__ == "__main__":

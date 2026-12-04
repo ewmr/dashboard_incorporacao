@@ -1,5 +1,5 @@
 /* Detalhe da tarefa: propriedades, vínculos, todos os campos personalizados, subtarefas e desvios registrados. */
-import { S, navegar } from "./aplicativo.js";
+import { S, navegar, api, nomeDe } from "./aplicativo.js";
 import { esc, br, brc, sig, tip, curto, fechada, avatares, valorCampo, C, lbDe, hoje } from "./campos.js";
 import { lerPredecessoras, difDias, diaDeMs } from "./motor.js";
 
@@ -155,8 +155,17 @@ async function direita(aba, t, m) {
   const c = $("#dCorpo"); if (!c) return;
   if (aba === "hist") {
     const ev = [["Criada", t.criada], ["Última alteração", t.atualizada], [fechada(t) ? "Fechada" : null, t.fechada]].filter(([n, v]) => n && v);
-    c.innerHTML = ev.map(([n, v]) => `<div class="reg"><div class="l1"><b>${br(diaDeMs(v))}</b>${esc(n)}</div></div>`).join("")
-      + `<p class="cap">O histórico completo de alterações (quem mudou cada data) fica no ClickUp por enquanto. <a href="${esc(t.url)}" target="_blank" rel="noopener">Abrir a atividade ↗</a></p>`;
+    const fixo = ev.map(([n, v]) => `<div class="reg"><div class="l1"><b>${br(diaDeMs(v))}</b>${esc(n)}</div></div>`).join("")
+      + `<p class="cap">Alterações feitas direto no ClickUp aparecem na atividade de lá. <a href="${esc(t.url)}" target="_blank" rel="noopener">Abrir a atividade ↗</a></p>`;
+    c.innerHTML = `<p class="empty">Lendo as alterações feitas pela área da GPI…</p>`;
+    const hs = await api(`/alteracoes?tarefa=${encodeURIComponent(t.id)}`).catch(() => null);
+    if (S.tarefa !== t.id || !$("#dCorpo")) return;
+    const CAMPO = { ini: "Início", fim: "Término", predecessoras: "Predecessoras" };
+    const val = (cp, v) => (cp === "predecessoras" ? esc(v || "—") : brc(v));
+    c.innerHTML = (hs?.length ? `<p class="cap">Gravadas pela área da GPI (Gantt):</p>` + hs.map(h => `<div class="reg" style="--c:${h.ok ? "var(--green)" : "var(--red)"}">
+        <div class="l1"><b>${br(h.em.slice(0, 10))}</b>${esc(CAMPO[h.campo] || h.campo)}<span class="cap">${esc(nomeDe(h.email))}${h.motivo !== "direta" ? " · em cascata" : ""}</span></div>
+        <div class="cap">${val(h.campo, h.antes)} → <b>${val(h.campo, h.depois)}</b>${h.ok ? " · conferido no ClickUp" : " · não conferiu" + (h.erro ? ": " + esc(h.erro) : "")}</div></div>`).join("")
+      : hs ? `<p class="empty">Nenhuma alteração feita pela área da GPI nesta tarefa.</p>` : `<p class="msg err">Não foi possível ler o histórico.</p>`) + fixo;
     return;
   }
   const co = S.lista.info.empresa === "gadens" ? "gadens" : "makeit", r = raiz(t, m);
