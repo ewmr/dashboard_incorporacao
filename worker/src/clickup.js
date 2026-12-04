@@ -1,6 +1,8 @@
 /* Leitura do ClickUp pela API REST (v2), em lote e respeitando a cota.
-   A única escrita é a criação de tarefas nas listas "Registro de Alteração de Prazos" (fila de registros de desvio);
-   qualquer outro destino é recusado no próprio cliente. */
+   Escritas permitidas, e só estas (o próprio cliente recusa o resto):
+   - criação de tarefas nas listas "Registro de Alteração de Prazos" (fila de registros de desvio);
+   - datas de início e término de uma tarefa (Gantt do aplicativo; a lista é conferida antes, em app.js);
+   - o campo "🔗 Predecessoras" de uma tarefa. Nenhum outro campo personalizado (LB, código etc.) é gravável. */
 
 import { CHAMADAS_POR_MINUTO, CAMPOS, TIPO_ETAPA } from "./config.js";
 import { diaDeMs } from "./motor.js";
@@ -35,6 +37,21 @@ export class ClickUp {
   async post(caminho, corpo) {
     if (!/^\/list\/(901312786569|1400450000011724)\/task$/.test(caminho)) throw new Error("escrita não permitida: " + caminho);
     return this.req("POST", `${this.base}${caminho}`, caminho, corpo);
+  }
+  /** Datas de uma tarefa. Só start_date / due_date (e os indicadores de horário). */
+  async put(caminho, corpo) {
+    if (!/^\/task\/[a-z0-9]+$/.test(caminho)) throw new Error("escrita não permitida: " + caminho);
+    const ok = ["start_date", "due_date", "start_date_time", "due_date_time"];
+    const fora = Object.keys(corpo || {}).filter(k => !ok.includes(k));
+    if (fora.length || !Object.keys(corpo || {}).length) throw new Error("alteração não permitida: " + (fora.join(", ") || "vazia"));
+    return this.req("PUT", `${this.base}${caminho}`, caminho, corpo);
+  }
+  /** Campo personalizado: só o "🔗 Predecessoras". */
+  async campo(tarefa, campoId, valor) {
+    if (campoId !== CAMPOS.predecessoras) throw new Error("campo não permitido: " + campoId);
+    if (!/^[a-z0-9]+$/.test(tarefa) || typeof valor !== "string") throw new Error("alteração de campo inválida");
+    const caminho = `/task/${tarefa}/field/${campoId}`;
+    return this.req("POST", `${this.base}${caminho}`, caminho, { value: valor });
   }
   async req(metodo, url, caminho, corpo) {
     for (let tentativa = 0; ; tentativa++) {

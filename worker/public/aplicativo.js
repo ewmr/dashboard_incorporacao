@@ -2,15 +2,16 @@
 import { esc, tip, avatar, br } from "./campos.js";
 import { renderLista, configPadrao } from "./lista.js";
 import { abrirDetalhe, fecharDetalhe } from "./detalhe.js";
+import { renderGantt, configGantt, rascunhoAtivo, descartarRascunho, R } from "./cronograma.js";
 
 const $ = s => document.querySelector(s);
-export const S = { eu: null, usuarios: [], est: null, lista: null, vis: [], visAtual: "padrao", cfg: null, cfgBase: null, tarefa: null };
+export const S = { gEditando: false, eu: null, usuarios: [], est: null, lista: null, vis: [], visAtual: "padrao", cfg: null, cfgBase: null, tarefa: null };
 
 /* ---------- utilidades ---------- */
 export async function api(caminho, op = {}) {
   const r = await fetch("/api/app" + caminho, { ...op, headers: { ...(op.body ? { "content-type": "application/json" } : {}), ...(op.method && op.method !== "GET" ? { "X-GPI": "1" } : {}) } });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) { const e = new Error(j.erro || "HTTP " + r.status); e.status = r.status; throw e; }
+  if (!r.ok) { const e = new Error(j.erro || "HTTP " + r.status); e.status = r.status; e.dados = j; throw e; }
   return j;
 }
 export function toast(t) { const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (el.hidden = true), 2800); }
@@ -56,11 +57,14 @@ addEventListener("hashchange", aplicarRota);
 async function aplicarRota() {
   const r = rota();
   if (!r.lista) { const ult = (() => { try { return localStorage.getItem("app-lista"); } catch { return null; } })(); const prim = primeiraLista(); navegar({ lista: listaExiste(ult) ? ult : prim }); return; }
-  if (!S.lista || S.lista.lista.id !== r.lista) await carregarLista(r.lista);
+  if (S.lista && S.lista.lista.id !== r.lista && rascunhoAtivo()) {
+    if (!confirm(`Há ${R.datas.size + R.pred.size} alteração(ões) pendente(s) no Gantt de ${S.lista.lista.curto}. Sair e descartar?`)) { history.back(); return; }
+  }
+  if (!S.lista || S.lista.lista.id !== r.lista) { descartarRascunho(); await carregarLista(r.lista); }
   if (!S.lista) return;
   const vis = r.vis || "padrao";
   if (vis !== S.visAtual || !S.cfg) escolherVisualizacao(vis);
-  renderTopo(); renderLista();
+  renderTopo(); renderVisao();
   if (r.tarefa && r.tarefa !== S.tarefa) abrirDetalhe(r.tarefa);
   if (!r.tarefa && S.tarefa) fecharDetalhe();
   marcarLateral();
@@ -68,6 +72,11 @@ async function aplicarRota() {
 const todasListas = () => S.est.empresas.flatMap(e => e.pastas.flatMap(p => p.listas.map(l => ({ ...l, empresa: e.empresa, grupo: e.nome, pasta: p.nome }))));
 const listaExiste = id => id && todasListas().some(l => l.id === id);
 const primeiraLista = () => todasListas()[0]?.id;
+
+export function renderVisao() { (S.cfg?.tipo === "gantt" ? renderGantt : renderLista)(); }
+/* depois de gravar: a lista relida do ClickUp vira a lista da tela */
+export function aplicarListaNova(d) { const info = S.lista.info; S.lista = { ...d, info }; S.lista.m = modelo(d); renderTopo(); renderVisao(); if (S.tarefa) abrirDetalhe(S.tarefa, true); }
+addEventListener("beforeunload", ev => { if (rascunhoAtivo()) { ev.preventDefault(); ev.returnValue = ""; } });
 
 /* ---------- dados ---------- */
 export function modelo(d) {
@@ -94,23 +103,28 @@ async function carregarLista(id, fresco = false) {
     $("#conteudo").innerHTML = `<p class="msg err" style="margin:22px">Não foi possível ler este cronograma: ${esc(e.message)}</p>`;
   }
 }
-export async function recarregar() { const id = S.lista?.lista.id; if (!id) return; const vis = S.visAtual; await carregarLista(id, true); escolherVisualizacao(vis); renderTopo(); renderLista(); if (S.tarefa) abrirDetalhe(S.tarefa, true); toast("Dados lidos agora do ClickUp."); }
+export async function recarregar() { const id = S.lista?.lista.id; if (!id) return;
+  if (rascunhoAtivo()) { if (!confirm("Ler de novo descarta as alterações pendentes do Gantt. Continuar?")) return; descartarRascunho(); } const vis = S.visAtual; await carregarLista(id, true); escolherVisualizacao(vis); renderTopo(); renderVisao(); if (S.tarefa) abrirDetalhe(S.tarefa, true); toast("Dados lidos agora do ClickUp."); }
 
 /* ---------- visualizações (salvas e compartilhadas) ---------- */
 export function escolherVisualizacao(id) {
   const v = S.vis.find(x => String(x.id) === String(id));
-  S.visAtual = v ? String(v.id) : "padrao";
-  S.cfg = structuredClone(v ? { ...configPadrao(S.lista.m), ...v.config } : configPadrao(S.lista.m));
+  S.visAtual = v ? String(v.id) : id === "gantt" ? "gantt" : "padrao";
+  const gantt = v ? v.tipo === "gantt" : id === "gantt";
+  const padrao = gantt ? configGantt(S.lista.m) : configPadrao(S.lista.m);
+  S.cfg = structuredClone(v ? { ...padrao, ...v.config, tipo: padrao.tipo } : padrao);
   S.cfgBase = JSON.stringify(S.cfg);
 }
-export const modificada = () => JSON.stringify(S.cfg) !== S.cfgBase;
-export function mudouConfig() { renderTopo(); renderLista(); }
+/* busca e Etapas expandidas mudam a toda hora: não contam como mudança da visualização */
+const estavel = c => JSON.stringify({ ...c, busca: "", expandidos: [] });
+export const modificada = () => S.cfgBase != null && estavel(S.cfg) !== estavel(JSON.parse(S.cfgBase));
+export function mudouConfig() { renderTopo(); renderVisao(); }
 
 async function salvarVisualizacao(nova) {
   const atual = S.vis.find(x => String(x.id) === S.visAtual);
   let nome = atual?.nome;
-  if (nova || !atual) { nome = prompt("Nome da nova visualização (fica visível para toda a equipe):", atual ? atual.nome + " (cópia)" : "Minha lista"); if (!nome) return; }
-  const corpo = JSON.stringify({ nome, lista: S.lista.lista.id, tipo: "lista", config: S.cfg });
+  if (nova || !atual) { nome = prompt("Nome da nova visualização (fica visível para toda a equipe):", atual ? atual.nome + " (cópia)" : S.cfg.tipo === "gantt" ? "Meu Gantt" : "Minha lista"); if (!nome) return; }
+  const corpo = JSON.stringify({ nome, lista: S.lista.lista.id, tipo: S.cfg.tipo === "gantt" ? "gantt" : "lista", config: { ...S.cfg, busca: "" } });
   try {
     const v = nova || !atual ? await api("/visualizacoes", { method: "POST", body: corpo }) : await api("/visualizacoes/" + atual.id, { method: "PUT", body: corpo });
     S.vis = await api(`/visualizacoes?lista=${S.lista.lista.id}`);
@@ -119,7 +133,7 @@ async function salvarVisualizacao(nova) {
 }
 async function excluirVisualizacao() {
   const v = S.vis.find(x => String(x.id) === S.visAtual); if (!v || !confirm(`Excluir a visualização "${v.nome}" para todos?`)) return;
-  try { await api("/visualizacoes/" + v.id, { method: "DELETE" }); S.vis = S.vis.filter(x => x !== v); navegar({ vis: "padrao" }); toast("Visualização excluída."); } catch (e) { toast(e.message); }
+  try { await api("/visualizacoes/" + v.id, { method: "DELETE" }); S.vis = S.vis.filter(x => x !== v); navegar({ vis: v.tipo === "gantt" ? "gantt" : null }); toast("Visualização excluída."); } catch (e) { toast(e.message); }
 }
 
 /* ---------- barra lateral ---------- */
@@ -158,9 +172,9 @@ function renderTopo() {
       <button class="tb-dados" id="ler" data-tip="Ler de novo agora do ClickUp">Lido às ${at.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} <svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg></button></div>
     <div class="tb-2"><h1>${esc(d.lista.curto)}<a class="btn icon" href="https://app.clickup.com/9013344143/v/li/${esc(d.lista.id)}" target="_blank" rel="noopener" data-tip="Abrir no ClickUp" style="text-decoration:none">↗</a></h1></div>
     <nav class="abas" role="tablist">
-      <button class="aba" role="tab" data-v="padrao" aria-selected="${S.visAtual === "padrao"}">Lista${S.visAtual === "padrao" && mod ? '<i class="mod"></i>' : ""}</button>
-      ${S.vis.map(v => `<button class="aba" role="tab" data-v="${v.id}" aria-selected="${String(v.id) === S.visAtual}" data-tip="${tip("Criada por " + (nomeDe(v.criado_por)), v.atualizado_por && v.atualizado_em !== v.criado_em ? "Alterada por " + nomeDe(v.atualizado_por) + " em " + br(v.atualizado_em.slice(0, 10)) : "")}">${esc(v.nome)}${String(v.id) === S.visAtual && mod ? '<i class="mod"></i>' : ""}</button>`).join("")}
-      <a class="aba" href="/analise.html#gantt" data-tip="O Gantt no novo padrão vem na próxima etapa">Gantt</a>
+      <button class="aba" role="tab" data-v="padrao" aria-selected="${S.visAtual === "padrao"}">${ICO_V.lista}Lista${S.visAtual === "padrao" && mod ? '<i class="mod"></i>' : ""}</button>
+      <button class="aba" role="tab" data-v="gantt" aria-selected="${S.visAtual === "gantt"}">${ICO_V.gantt}Gantt${S.visAtual === "gantt" && mod ? '<i class="mod"></i>' : ""}</button>
+      ${S.vis.map(v => `<button class="aba" role="tab" data-v="${v.id}" aria-selected="${String(v.id) === S.visAtual}" data-tip="${tip("Criada por " + (nomeDe(v.criado_por)), v.atualizado_por && v.atualizado_em !== v.criado_em ? "Alterada por " + nomeDe(v.atualizado_por) + " em " + br(v.atualizado_em.slice(0, 10)) : "")}">${ICO_V[v.tipo] || ICO_V.lista}${esc(v.nome)}${String(v.id) === S.visAtual && mod ? '<i class="mod"></i>' : ""}</button>`).join("")}
       ${mod ? `<span style="margin-left:auto;display:flex;gap:6px;padding-bottom:5px">${vAtual ? `<button class="btn" id="salvar">Salvar para todos</button>` : ""}<button class="btn primary" id="salvarNova">Salvar como nova visualização</button><button class="btn" id="descartar">Descartar</button></span>`
         : vAtual ? `<span style="margin-left:auto;padding-bottom:5px"><button class="btn icon" id="exclVis" data-tip="Excluir esta visualização">🗑</button></span>` : ""}
     </nav>`;
@@ -172,6 +186,10 @@ function renderTopo() {
   $("#exclVis")?.addEventListener("click", excluirVisualizacao);
   requestAnimationFrame(medir);
 }
+const ICO_V = {
+  lista: '<svg viewBox="0 0 16 16" class="iv"><path d="M3 4h10M3 8h10M3 12h7"/></svg>',
+  gantt: '<svg viewBox="0 0 16 16" class="iv"><path d="M3 4h5M5.5 8h6M8 12h5"/></svg>',
+};
 function medir() { const t = $("#topo"), c = document.querySelector(".ctrl"); if (t) document.documentElement.style.setProperty("--tb-h", t.offsetHeight + "px"); if (c) document.documentElement.style.setProperty("--ctrl-h", c.offsetHeight + "px"); }
 addEventListener("resize", medir);
 export const nomeDe = email => S.usuarios.find(u => u.email === email)?.nome || (email || "").split("@")[0] || "—";

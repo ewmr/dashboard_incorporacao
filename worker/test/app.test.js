@@ -101,3 +101,98 @@ test("validarVisualizacao confere nome, lista, tipo e tamanho", () => {
   assert.equal(App.validarVisualizacao({ nome: "Todas", lista: "*", tipo: "gantt" }).tipo, "gantt");
   assert.ok(App.validarVisualizacao({ nome: "X", lista: "1", config: { a: "x".repeat(20001) } }).erro);
 });
+
+/* ---------- gravação pelo Gantt ---------- */
+import { ClickUp } from "../src/clickup.js";
+import { CAMPOS } from "../src/config.js";
+import { msDeDia, diaDeMs } from "../src/motor.js";
+
+const ALT_OK = { lista: "901321778134", base: { a1: "100" }, alteracoes: [{ id: "a1", ini: "2026-12-10", fim: "2026-12-12" }] };
+
+test("validarAlteracoes aceita datas e predecessoras válidas e recusa o resto", () => {
+  assert.deepEqual(App.validarAlteracoes(ALT_OK).alteracoes, [{ id: "a1", motivo: "direta", ini: "2026-12-10", fim: "2026-12-12" }]);
+  assert.equal(App.validarAlteracoes({ ...ALT_OK, alteracoes: [{ id: "a1", predecessoras: " b2 TI 3d " }] }).alteracoes[0].predecessoras, "b2 TI 3d");
+  const erro = alt => App.validarAlteracoes({ lista: "1", base: { a1: "1", a2: "1" }, alteracoes: alt }).erro;
+  assert.ok(erro([]));
+  assert.ok(erro([{ id: "A-1", ini: "2026-12-10" }]), "ID inválido");
+  assert.ok(erro([{ id: "a1", ini: "10/12/2026" }]), "data fora do formato");
+  assert.ok(erro([{ id: "a1", ini: "2026-12-10", fim: "2026-12-01" }]), "término antes do início");
+  assert.ok(erro([{ id: "a1" }]), "nada a alterar");
+  assert.ok(erro([{ id: "a1", ini: "2026-12-10" }, { id: "a1", fim: "2026-12-11" }]), "repetida");
+  assert.ok(erro([{ id: "a1", predecessoras: "a1" }]), "depende de si mesma");
+  assert.ok(erro([{ id: "a1", predecessoras: "b2 XX" }]), "tipo inválido");
+  assert.ok(erro([{ id: "a3", ini: "2026-12-10" }]), "sem a versão lida");
+  assert.ok(App.validarAlteracoes({ ...ALT_OK, lista: "abc" }).erro);
+  assert.ok(erro(Array.from({ length: App.MAX_ALTERACOES + 1 }, (_, i) => ({ id: "t" + i, ini: "2026-12-10" }))));
+});
+
+/* ClickUp falso em memória: guarda as tarefas, aceita as escritas e conta as chamadas */
+function clickupFalso(tarefas, { ignoraEscrita = false } = {}) {
+  const store = new Map(tarefas.map(t => [t.id, structuredClone(t)])), escritas = [];
+  return {
+    escritas, store, chamadas: 0,
+    get: async c => (c.endsWith("/field") ? { fields: [] } : { name: "Teste", statuses: [] }),
+    tarefasDaLista: async () => [...store.values()].map(t => structuredClone(t)),
+    put: async (c, corpo) => { escritas.push({ c, corpo }); if (ignoraEscrita) return; const t = store.get(c.split("/")[2]); Object.assign(t, Object.fromEntries(Object.entries(corpo).map(([k, v]) => [k, String(v)]))); t.date_updated = "999"; },
+    campo: async (id, campo, valor) => { escritas.push({ id, campo, valor }); if (ignoraEscrita) return; const t = store.get(id); t.custom_fields = [{ id: campo, value: valor }]; t.date_updated = "999"; },
+  };
+}
+const dbFalso = () => { const gravados = []; return { gravados, prepare: sql => ({ bind: (...a) => ({ sql, a }) }), batch: async xs => { gravados.push(...xs); } }; };
+// 9h da manhã em São Paulo: o horário tem de ser mantido ao mudar o dia
+const TAR = { id: "a1", name: "Tarefa A", date_updated: "100", start_date: String(msDeDia("2026-12-01", Date.UTC(2026, 10, 1, 12))), due_date: String(msDeDia("2026-12-05", Date.UTC(2026, 10, 1, 12))), custom_fields: [] };
+
+test("aplicarAlteracoes grava, mantém o horário, relê, confere e registra no D1", async () => {
+  const cu = clickupFalso([TAR]), db = dbFalso();
+  const v = App.validarAlteracoes({ ...ALT_OK, alteracoes: [{ id: "a1", ini: "2026-12-10", fim: "2026-12-12", predecessoras: "b2 TI" }] });
+  const r = await App.aplicarAlteracoes({}, v, "eu@x", { cliente: cu, db });
+  assert.equal(r.status, 200);
+  assert.equal(r.falhas.length, 0);
+  assert.equal(r.gravadas, 3);
+  const put = cu.escritas.find(e => e.c);
+  assert.equal(diaDeMs(put.corpo.start_date), "2026-12-10");
+  assert.equal(new Date(put.corpo.start_date).getUTCHours(), new Date(Number(TAR.start_date)).getUTCHours(), "mesmo horário do original");
+  assert.deepEqual(cu.escritas.find(e => e.campo), { id: "a1", campo: CAMPOS.predecessoras, valor: "b2 TI" });
+  assert.equal(db.gravados.length, 3);
+  assert.equal(r.lista.tarefas[0].ini, "2026-12-10");
+});
+
+test("aplicarAlteracoes não grava nada se alguém alterou a tarefa depois da leitura", async () => {
+  const cu = clickupFalso([{ ...TAR, date_updated: "200" }]), db = dbFalso();
+  const r = await App.aplicarAlteracoes({}, App.validarAlteracoes(ALT_OK), "eu@x", { cliente: cu, db });
+  assert.equal(r.status, 409);
+  assert.deepEqual(r.conflitos, [{ id: "a1", nome: "Tarefa A" }]);
+  assert.equal(cu.escritas.length, 0);
+  assert.equal(db.gravados.length, 0);
+});
+
+test("aplicarAlteracoes recusa tarefa de outro cronograma e avisa quando o ClickUp não confere", async () => {
+  const fora = await App.aplicarAlteracoes({}, App.validarAlteracoes({ ...ALT_OK, base: { zz: "1" }, alteracoes: [{ id: "zz", ini: "2026-12-10" }] }), "eu@x", { cliente: clickupFalso([TAR]), db: dbFalso() });
+  assert.equal(fora.status, 400);
+  const cu = clickupFalso([TAR], { ignoraEscrita: true });
+  const r = await App.aplicarAlteracoes({}, App.validarAlteracoes(ALT_OK), "eu@x", { cliente: cu, db: dbFalso() });
+  assert.equal(r.status, 200);
+  assert.equal(r.gravadas, 0);
+  assert.deepEqual(r.falhas.map(f => f.campo).sort(), ["fim", "ini"]);
+});
+
+test("aplicarAlteracoes não chama o ClickUp para o que já está igual", async () => {
+  const cu = clickupFalso([TAR]);
+  const r = await App.aplicarAlteracoes({}, App.validarAlteracoes({ ...ALT_OK, alteracoes: [{ id: "a1", ini: "2026-12-01", fim: "2026-12-05" }] }), "eu@x", { cliente: cu, db: dbFalso() });
+  assert.equal(cu.escritas.length, 0);
+  assert.equal(r.registros.length, 0);
+});
+
+test("cliente do ClickUp: só datas por PUT e só o campo de predecessoras", async () => {
+  const chamadas = [];
+  const cu = new ClickUp("tk", { fetchFn: async (url, op) => { chamadas.push({ url, op }); return new Response("{}", { status: 200 }); }, dormir: async () => {} });
+  await cu.put("/task/abc123", { start_date: 1, due_date: 2 });
+  assert.equal(chamadas[0].op.method, "PUT");
+  await assert.rejects(cu.put("/task/abc123", { name: "x" }), /não permitida/);
+  await assert.rejects(cu.put("/task/abc123", {}), /não permitida/);
+  await assert.rejects(cu.put("/list/123", { start_date: 1 }), /não permitida/);
+  await cu.campo("abc123", CAMPOS.predecessoras, "x TI");
+  assert.match(chamadas[1].url, new RegExp(`/task/abc123/field/${CAMPOS.predecessoras}$`));
+  await assert.rejects(cu.campo("abc123", CAMPOS.lbFim, "1"), /não permitido/);
+  await assert.rejects(cu.campo("abc123", CAMPOS.codigo, "1"), /não permitido/);
+  assert.equal(chamadas.length, 2);
+});

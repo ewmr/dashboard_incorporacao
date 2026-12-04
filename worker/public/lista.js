@@ -9,15 +9,15 @@ const barras = c => `<svg viewBox="0 0 14 14" class="bars" style="--c:${c}" aria
 
 export function configPadrao(m) {
   const disp = new Set(colunasDisponiveis(m).map(c => c.id));
-  return { agrupar: "status", ordenar: { col: "ini", dir: 1 }, colunas: PADRAO_COLUNAS.filter(c => disp.has(c)), filtros: {}, concluidas: false, recolhidos: [], busca: "" };
+  return { tipo: "lista", agrupar: "status", ordenar: { col: "ini", dir: 1 }, colunas: PADRAO_COLUNAS.filter(c => disp.has(c)), filtros: {}, concluidas: false, recolhidos: [], busca: "" };
 }
 
 /* ---------- agrupamento ---------- */
-function opcoesAgrupar(m) {
+export function opcoesAgrupar(m) {
   return [["status", "Status"], ["responsavel", "Responsável"], ["etiqueta", "Etiqueta"],
     ...m.campos.filter(c => c.tipo === "drop_down").map(c => ["c:" + c.id, c.nome]), ["nenhum", "Sem agrupamento"]];
 }
-function grupos(lista, cfg, m) {
+export function grupos(lista, cfg, m) {
   const g = cfg.agrupar, mapa = new Map(), poe = (k, nome, cor, ordem, t) => { if (!mapa.has(k)) mapa.set(k, { k, nome, cor, ordem, its: [] }); mapa.get(k).its.push(t); };
   for (const t of lista) {
     if (g === "status") poe(t.status.nome, t.status.nome, t.status.cor || "#8E8E93", m.ordemStatus.get(t.status.nome) ?? 99, t);
@@ -32,7 +32,7 @@ function grupos(lista, cfg, m) {
 }
 
 /* ---------- filtros ---------- */
-function passa(t, cfg, m) {
+export function passa(t, cfg, m) {
   const f = cfg.filtros || {};
   if (!cfg.concluidas && fechada(t)) return false;
   if (cfg.busca && !norm(t.nome).includes(norm(cfg.busca))) return false;
@@ -43,7 +43,7 @@ function passa(t, cfg, m) {
   for (const [fid, ops] of Object.entries(f.campos || {})) if (ops?.length && !ops.includes(String(t.campos[fid] ?? ""))) return false;
   return true;
 }
-const nFiltros = cfg => { const f = cfg.filtros || {}; return (f.status?.length ? 1 : 0) + (f.responsaveis?.length ? 1 : 0) + (f.etiquetas?.length ? 1 : 0) + (f.atrasadas ? 1 : 0) + Object.values(f.campos || {}).filter(x => x?.length).length; };
+export const nFiltros = cfg => { const f = cfg.filtros || {}; return (f.status?.length ? 1 : 0) + (f.responsaveis?.length ? 1 : 0) + (f.etiquetas?.length ? 1 : 0) + (f.atrasadas ? 1 : 0) + Object.values(f.campos || {}).filter(x => x?.length).length; };
 
 /* ---------- desenho ---------- */
 export function renderLista() {
@@ -89,7 +89,7 @@ export function renderLista() {
   requestAnimationFrame(() => { const ct = document.querySelector(".ctrl"); if (ct) document.documentElement.style.setProperty("--ctrl-h", ct.offsetHeight + "px"); });
 }
 
-function menuColunas(ancora, m, disp) {
+export function menuColunas(ancora, m, disp) {
   const cfg = S.cfg;
   const desenha = mn => {
     const vis = cfg.colunas, out = [...disp.values()].filter(c => !vis.includes(c.id));
@@ -104,7 +104,7 @@ function menuColunas(ancora, m, disp) {
   menu(ancora, "", desenha);
 }
 
-function menuFiltros(ancora, m) {
+export function menuFiltros(ancora, m) {
   const cfg = S.cfg, f = cfg.filtros = cfg.filtros || {};
   const pessoas = new Map(); m.etapas.forEach(t => t.responsaveis.forEach(p => pessoas.set(String(p.id), p)));
   const etiquetas = [...new Set(m.etapas.flatMap(t => t.etiquetas.map(e => e.nome)))].sort();
