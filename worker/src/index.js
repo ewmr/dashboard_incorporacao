@@ -7,6 +7,7 @@ import { rodarRotina } from "./rotina.js";
 import { listasPermitidas } from "./config.js";
 import { buscarFeriados, compararComCadastro } from "./feriadosapi.js";
 import { enfileirar, estados, reenviar, processarFila } from "./registros.js";
+import * as App from "./app.js";
 
 const PAGES = "https://ewmr.github.io/dashboard_incorporacao";
 import { ehDia, diaDeMs, somaDias, diaDaSemana } from "./motor.js";
@@ -56,6 +57,45 @@ async function rotear(request, url, env, ctx, email) {
   const listaOk = id => Object.prototype.hasOwnProperty.call(listas, id);
 
   if (m === "GET" && p === "/api/eu") return resp({ email, listas, local: !!acessoLocal(url, env) });
+
+  /* ---------- aplicativo (estilo ClickUp): leitura dos cronogramas, perfis e visualizações ---------- */
+  if (p.startsWith("/api/app/")) {
+    const local = !!acessoLocal(url, env), fresco = url.searchParams.get("fresco") === "1";
+    const cu = () => App.clienteApp(env, local);
+    if (m === "GET" && p === "/api/app/estrutura") return resp(await App.estrutura(env, { cliente: cu(), fresco }));
+    const ml = p.match(/^\/api\/app\/lista\/(\d+)$/);
+    if (m === "GET" && ml) {
+      const est = await App.estrutura(env, { cliente: cu() });
+      const info = App.listaNaEstrutura(est, ml[1]);
+      if (!info) return erro(404, "cronograma fora da estrutura do aplicativo");
+      return resp({ ...(await App.lista(env, ml[1], { cliente: cu(), fresco })), info });
+    }
+    if (m === "GET" && p === "/api/app/perfil") return resp({ email, perfil: await App.perfil(env.DB, email) });
+    if (m === "PUT" && p === "/api/app/perfil") {
+      const v = App.validarPerfil(await request.json().catch(() => null));
+      if (v.erro) return erro(400, v.erro);
+      return resp({ email, perfil: await App.salvarPerfil(env.DB, email, v) });
+    }
+    if (m === "GET" && p === "/api/app/usuarios") return resp(await App.usuarios(env.DB));
+    if (m === "GET" && p === "/api/app/visualizacoes") {
+      const lista = url.searchParams.get("lista") || "*";
+      return resp(await App.visualizacoes(env.DB, lista));
+    }
+    if (m === "POST" && p === "/api/app/visualizacoes") {
+      const v = App.validarVisualizacao(await request.json().catch(() => null));
+      if (v.erro) return erro(400, v.erro);
+      return resp(await App.criarVisualizacao(env.DB, v, email), 201);
+    }
+    const mv = p.match(/^\/api\/app\/visualizacoes\/(\d+)$/);
+    if (mv && m === "PUT") {
+      const v = App.validarVisualizacao(await request.json().catch(() => null));
+      if (v.erro) return erro(400, v.erro);
+      const r = await App.alterarVisualizacao(env.DB, +mv[1], v, email);
+      return r ? resp(r) : erro(404, "visualização não encontrada");
+    }
+    if (mv && m === "DELETE") return (await App.excluirVisualizacao(env.DB, +mv[1])) ? resp({ ok: true }) : erro(404, "visualização não encontrada");
+    return erro(404, "rota não encontrada");
+  }
 
   if (m === "GET" && p === "/api/listas") {
     const out = [];

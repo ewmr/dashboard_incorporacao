@@ -1,0 +1,182 @@
+/* Detalhe da tarefa: propriedades, vínculos, todos os campos personalizados, subtarefas e desvios registrados. */
+import { S, navegar } from "./aplicativo.js";
+import { esc, br, brc, sig, tip, curto, fechada, avatares, valorCampo, C, lbDe, hoje } from "./campos.js";
+import { lerPredecessoras, difDias, diaDeMs } from "./motor.js";
+
+const $ = s => document.querySelector(s);
+const ICO = {
+  status: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="m5.6 8 1.7 1.7 3.2-3.4"/></svg>',
+  pessoa: '<svg viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.6"/><path d="M3 13.5c.6-2.6 2.6-4 5-4s4.4 1.4 5 4"/></svg>',
+  data: '<svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M2.5 6.8h11M5.5 2v3M10.5 2v3"/></svg>',
+  dur: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8.5" r="5.5"/><path d="M8 5.5v3l2 1.5M6.5 1.5h3"/></svg>',
+  lb: '<svg viewBox="0 0 16 16"><path d="M3 2.5v11M3 3h8l-1.6 2.5L11 8H3"/></svg>',
+  tag: '<svg viewBox="0 0 16 16"><path d="M2.5 2.5h5l6 6-5 5-6-6z"/><circle cx="5.5" cy="5.5" r="1"/></svg>',
+  setor: '<svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/></svg>',
+};
+const prop = (ico, nome, html) => `<div class="prop"><span>${ICO[ico] || ""}${esc(nome)}</span><span>${html}</span></div>`;
+const vazio = '<span class="muted">—</span>';
+
+/* ---------- desvios do Registro (mesmos arquivos que o registro.html lê) ---------- */
+const REG = {};
+function registros(co) {
+  return (REG[co] ||= fetch(`/registro/dados-${co}.json?t=${Math.floor(Date.now() / 6e4)}`, { cache: "no-store" })
+    .then(r => (r.ok ? r.json() : null)).catch(() => null));
+}
+export function desviosDe(dados, ids) {
+  const alvo = new Set(ids);
+  return (dados?.registros || []).filter(r => (r.t || []).some(id => alvo.has(id)))
+    .sort((a, b) => (b.semana || b.created || "").localeCompare(a.semana || a.created || ""));
+}
+
+/* ---------- abrir / fechar ---------- */
+export function fecharDetalhe() { S.tarefa = null; $("#det")?.remove(); document.querySelectorAll("tr.e.sel").forEach(x => x.classList.remove("sel")); }
+
+export function abrirDetalhe(id, manterAba) {
+  const m = S.lista.m, t = m.porId.get(id);
+  if (!t) { fecharDetalhe(); return; }
+  const abaAnt = manterAba ? $("#det .det-r .aba[aria-selected=true]")?.dataset.a : null;
+  S.tarefa = id;
+  document.querySelectorAll("tr.e").forEach(x => x.classList.toggle("sel", x.dataset.id === id));
+  let el = $("#det");
+  if (!el) { el = document.createElement("div"); el.id = "det"; document.body.append(el); }
+  const pai = t.pai && m.porId.get(t.pai), avo = pai?.pai && m.porId.get(pai.pai);
+  const ehEtapa = !pai;
+  // navegação entre Etapas na ordem da lista que está na tela
+  const ordem = [...document.querySelectorAll("tr.e")].map(x => x.dataset.id), i = ordem.indexOf(ehEtapa ? id : raiz(t, m).id);
+  const ant = i > 0 ? ordem[i - 1] : null, prox = i >= 0 && i < ordem.length - 1 ? ordem[i + 1] : null;
+
+  el.innerHTML = `<div class="scrim"></div><section class="det" role="dialog" aria-modal="true" aria-label="${esc(curto(t.nome))}">
+    <header class="det-h">
+      <span>${esc(S.lista.lista.curto)}${avo ? " › " + `<a href="#" data-ir="${avo.id}">${esc(curto(avo.nome))}</a>` : ""}${pai ? " › " + `<a href="#" data-ir="${pai.id}">${esc(curto(pai.nome))}</a>` : ""}</span>
+      <span class="acts">
+        <button class="btn icon" id="dAnt" ${ant ? "" : "disabled"} data-tip="Etapa anterior">↑</button>
+        <button class="btn icon" id="dProx" ${prox ? "" : "disabled"} data-tip="Próxima Etapa">↓</button>
+        <button class="btn" id="dCopia" data-tip="Copiar o ID da tarefa">${esc(t.id)}</button>
+        <a class="btn" href="${esc(t.url)}" target="_blank" rel="noopener">Abrir no ClickUp ↗</a>
+        <button class="btn icon" id="dFecha" aria-label="Fechar" data-tip="Fechar (Esc)">✕</button>
+      </span>
+    </header>
+    <div class="det-b">
+      <div class="det-l">${esquerda(t, m, ehEtapa)}</div>
+      <aside class="det-r">
+        <nav class="abas" role="tablist">
+          <button class="aba" role="tab" data-a="desvios" aria-selected="true">Desvios</button>
+          <button class="aba" role="tab" data-a="hist" aria-selected="false">Histórico</button>
+        </nav>
+        <div class="corpo" id="dCorpo"></div>
+      </aside>
+    </div></section>`;
+  el.querySelector(".scrim").onclick = () => navegar({ tarefa: null });
+  el.querySelector("#dFecha").onclick = () => navegar({ tarefa: null });
+  el.querySelector("#dAnt").onclick = () => ant && navegar({ tarefa: ant });
+  el.querySelector("#dProx").onclick = () => prox && navegar({ tarefa: prox });
+  el.querySelector("#dCopia").onclick = ev => { navigator.clipboard?.writeText(t.id); ev.currentTarget.textContent = "Copiado"; setTimeout(() => { const b = $("#dCopia"); if (b) b.textContent = t.id; }, 1200); };
+  el.querySelectorAll("[data-ir]").forEach(a => a.onclick = ev => { ev.preventDefault(); navegar({ tarefa: a.dataset.ir }); });
+  el.querySelectorAll(".det-r .aba").forEach(b => b.onclick = () => { el.querySelectorAll(".det-r .aba").forEach(x => x.setAttribute("aria-selected", x === b)); direita(b.dataset.a, t, m); });
+  const aba = abaAnt || "desvios";
+  el.querySelectorAll(".det-r .aba").forEach(x => x.setAttribute("aria-selected", x.dataset.a === aba));
+  direita(aba, t, m);
+}
+const raiz = (t, m) => { let r = t; while (r.pai && m.porId.has(r.pai)) r = m.porId.get(r.pai); return r; };
+const descendentes = (id, m) => (m.filhos.get(id) || []).flatMap(f => [f, ...descendentes(f, m)]);
+
+/* ---------- coluna principal ---------- */
+function esquerda(t, m, ehEtapa) {
+  const lb = lbDe(t), dlb = lb && t.fim ? difDias(lb, t.fim) : null;
+  const setor = m.defs.get(C.setor), marco = t.campos[C.marco] === true || t.campos[C.marco] === "true";
+  const nSub = descendentes(t.id, m).length;
+  let h = `<div class="det-tipo"><span class="st" style="--c:${esc(t.status.cor || "#8E8E93")}">${esc(t.status.nome)}</span>${ehEtapa ? "Etapa" : "Subtarefa"}${marco ? ' · <b>Marco</b>' : ""}${nSub ? ` · ${nSub} subtarefa(s)` : ""}</div>
+    <h2 class="det-tit">${esc(curto(t.nome))}</h2>
+    ${curto(t.nome) !== t.nome ? `<p class="cap" style="margin:-12px 0 0">${esc(t.nome)}</p>` : ""}
+    <div class="props">
+      ${prop("status", "Status", `<span class="st" style="--c:${esc(t.status.cor || "#8E8E93")}">${esc(t.status.nome)}</span>`)}
+      ${prop("pessoa", "Responsáveis", avatares(t.responsaveis) + (t.responsaveis.length ? ` <span class="cap">${esc(t.responsaveis.map(p => p.nome).join(", "))}</span>` : ""))}
+      ${prop("data", "Início", t.ini ? `<span class="dt">${br(t.ini)}</span>` : vazio)}
+      ${prop("data", "Término", t.fim ? `<span class="dt${t.fim < hoje() && !fechada(t) ? " venc" : ""}">${br(t.fim)}</span>` : vazio)}
+      ${prop("dur", "Duração", t.ini && t.fim ? `<span class="n">${difDias(t.ini, t.fim) + 1} dias corridos</span>${t.campos[C.duracao] ? ` <span class="cap">(campo: ${esc(t.campos[C.duracao])})</span>` : ""}` : vazio)}
+      ${prop("lb", "LB (término)", lb ? `<span class="dt">${br(lb)}</span> ${dlb == null ? "" : `<span class="chip ${dlb > 0 ? "late" : dlb < 0 ? "ok" : "mute"}" data-tip="Término atual em relação à linha de base">${sig(dlb)}</span>`}` : `<span class="muted">sem LB</span>`)}
+      ${prop("tag", "Etiquetas", t.etiquetas.map(g => `<span class="tg" style="--c:${esc(g.bg || "#8E8E93")}">${esc(g.nome)}</span>`).join(" ") || vazio)}
+      ${setor ? prop("setor", setor.nome, valorCampo(setor, t.campos[setor.id], m.porId) || vazio) : ""}
+    </div>`;
+
+  h += vinculos(t, m);
+  if (t.descricao) h += `<section class="sec"><div class="sec-h"><h3>Descrição</h3></div><div class="desc">${esc(t.descricao)}</div></section>`;
+  h += subtarefas(t, m);
+
+  // todos os campos personalizados, inclusive os vazios (o que está vazio também é informação)
+  const cs = m.campos.filter(c => c.tipo !== "multi_key");
+  h += `<section class="sec"><div class="sec-h"><h3>Campos personalizados</h3><span class="n">${cs.filter(c => valorCampo(c, t.campos[c.id], m.porId) != null).length} de ${cs.length} preenchidos</span></div>
+    <div class="campos">${cs.map(c => { const v = valorCampo(c, t.campos[c.id], m.porId); return `<div class="campo${v == null ? " vazio" : ""}"><span data-tip="${tip(c.nome, c.tipo)}">${esc(c.nome)}</span><span>${v ?? "—"}</span></div>`; }).join("")}</div></section>`;
+  return h;
+}
+
+function vinculos(t, m) {
+  const nome = id => { const x = m.porId.get(id); return x ? `<a href="#" data-ir="${x.id}">${esc(curto(x.nome))}</a>` : `<span class="muted">${esc(id)} (fora desta lista)</span>`; };
+  const defTxt = d => (d && d.n ? ` ${d.n > 0 ? "+" : "−"}${Math.abs(d.n)}${d.unidade === "uteis" ? "du" : "d"}` : "");
+  const lido = lerPredecessoras(t.campos[C.pred] || "");
+  const preds = lido.vinculos.map(v => `<div class="vinc-i"><span class="tp">${v.tipo}${defTxt(v.def)}</span>${nome(v.id)}${datas(m.porId.get(v.id))}</div>`);
+  const sucs = [];
+  for (const o of m.porId.values()) for (const v of lerPredecessoras(o.campos[C.pred] || "").vinculos) if (v.id === t.id) sucs.push(`<div class="vinc-i manda"><span class="tp">${v.tipo}${defTxt(v.def)}</span>${nome(o.id)}${datas(o)}</div>`);
+  const nat = t.dependencias.map(d => d.tarefa === t.id
+    ? `<div class="vinc-i"><span class="tp">Aguarda</span>${nome(d.dependeDe)}<span class="cap" style="margin-left:auto">dependência nativa</span></div>`
+    : `<div class="vinc-i manda"><span class="tp">Bloqueia</span>${nome(d.tarefa)}<span class="cap" style="margin-left:auto">dependência nativa</span></div>`);
+  const erros = lido.erros.map(e => `<p class="msg err" style="margin:0">Trecho do campo de predecessoras não entendido: "${esc(e.texto)}" (${esc(e.erro)})</p>`);
+  const n = preds.length + sucs.length + nat.length;
+  return `<section class="sec"><div class="sec-h"><h3>Vínculos</h3><span class="n">${n || "nenhum"}</span></div>
+    ${n || erros.length ? `<div class="vinc">
+      ${preds.length ? `<span class="cap">Depende de</span>${preds.join("")}` : ""}
+      ${sucs.length ? `<span class="cap">Comanda</span>${sucs.join("")}` : ""}
+      ${nat.length ? `<span class="cap">Dependências do ClickUp</span>${nat.join("")}` : ""}${erros.join("")}</div>` : ""}</section>`;
+}
+const datas = x => (x ? `<span class="cap dt" style="margin-left:auto">${brc(x.ini)} → ${brc(x.fim)}</span>` : "");
+
+function subtarefas(t, m) {
+  const f1 = m.filhos.get(t.id) || [];
+  if (!f1.length) return "";
+  const linha = (id, n2) => {
+    const s = m.porId.get(id), lb = lbDe(s), d = lb && s.fim ? difDias(lb, s.fim) : null;
+    return `<tr class="${n2 ? "n2" : ""}${fechada(s) ? " fech" : ""}" data-ir="${s.id}" style="cursor:pointer">
+      <td class="nm">${n2 ? "↳ " : ""}${esc(curto(s.nome))}</td>
+      <td><span class="st" style="--c:${esc(s.status.cor || "#8E8E93")}">${esc(s.status.nome)}</span></td>
+      <td>${avatares(s.responsaveis)}</td>
+      <td class="dt">${brc(s.ini)}</td>
+      <td class="dt${s.fim && s.fim < hoje() && !fechada(s) ? " venc" : ""}">${brc(s.fim)}</td>
+      <td>${d == null ? vazio : `<span class="chip ${d > 0 ? "late" : d < 0 ? "ok" : "mute"}">${sig(d)}</span>`}</td></tr>`;
+  };
+  const linhas = f1.map(id => m.porId.get(id)).sort((a, b) => (a.ini || "9").localeCompare(b.ini || "9"))
+    .flatMap(s => [linha(s.id, false), ...(m.filhos.get(s.id) || []).map(id2 => linha(id2, true))]);
+  const abertas = descendentes(t.id, m).filter(id => !fechada(m.porId.get(id))).length;
+  return `<section class="sec"><div class="sec-h"><h3>Subtarefas</h3><span class="n">${abertas} aberta(s) de ${descendentes(t.id, m).length}</span></div>
+    <table class="subs"><thead><tr><th>Nome</th><th>Status</th><th>Resp.</th><th>Início</th><th>Término</th><th>Δ LB</th></tr></thead><tbody>${linhas.join("")}</tbody></table></section>`;
+}
+
+/* ---------- coluna da direita ---------- */
+async function direita(aba, t, m) {
+  const c = $("#dCorpo"); if (!c) return;
+  if (aba === "hist") {
+    const ev = [["Criada", t.criada], ["Última alteração", t.atualizada], [fechada(t) ? "Fechada" : null, t.fechada]].filter(([n, v]) => n && v);
+    c.innerHTML = ev.map(([n, v]) => `<div class="reg"><div class="l1"><b>${br(diaDeMs(v))}</b>${esc(n)}</div></div>`).join("")
+      + `<p class="cap">O histórico completo de alterações (quem mudou cada data) fica no ClickUp por enquanto. <a href="${esc(t.url)}" target="_blank" rel="noopener">Abrir a atividade ↗</a></p>`;
+    return;
+  }
+  const co = S.lista.info.empresa === "gadens" ? "gadens" : "makeit", r = raiz(t, m);
+  const novo = `/registro?co=${co}&lista=${encodeURIComponent(S.lista.lista.id)}&etapa=${encodeURIComponent(r.id)}`;
+  c.innerHTML = `<a class="btn primary" href="${novo}" style="text-align:center">Registrar desvio nesta Etapa</a><p class="empty">Lendo os registros…</p>`;
+  const dados = await registros(co);
+  if (S.tarefa !== t.id || !$("#dCorpo")) return;
+  const lista = desviosDe(dados, [t.id, ...descendentes(t.id, m)]);
+  const COR = { Atraso: "var(--red)", Adiantamento: "var(--green)" };
+  c.innerHTML = `<a class="btn primary" href="${novo}" style="text-align:center">Registrar desvio nesta Etapa</a>
+    ${!dados ? `<p class="msg err">Não foi possível ler o Registro de Desvios.</p>`
+      : !lista.length ? `<p class="empty">Nenhum desvio registrado para esta tarefa${descendentes(t.id, m).length ? " nem para as subtarefas" : ""}.</p>`
+      : `<p class="cap">${lista.length} registro(s), do mais recente ao mais antigo.</p>` + lista.map(x => {
+        const d = x.pre && x.pos ? difDias(x.pre, x.pos) : null;
+        return `<div class="reg" style="--c:${COR[x.tipo] || "var(--sep)"}">
+          <div class="l1"><b>${br(x.semana || x.created)}</b><span class="pill" style="background:color-mix(in srgb,${COR[x.tipo] || "var(--gray)"} 16%,transparent)">${esc(x.tipo || "Desvio")}</span>${d != null ? `<span class="chip ${d > 0 ? "late" : d < 0 ? "ok" : "mute"}">${sig(d)}</span>` : ""}</div>
+          <div><b>${esc(x.nome)}</b></div>
+          ${x.pre || x.pos ? `<div class="cap dt">Término ${brc(x.pre)} → ${brc(x.pos)}</div>` : ""}
+          ${x.causa ? `<div class="cap">${esc(x.causa)}${x.setor ? " · " + esc(x.setor) : ""}${x.emp ? " · " + esc(x.emp) : ""}</div>` : ""}
+          ${x.desc ? `<div>${esc(x.desc)}</div>` : ""}
+          ${x.id ? `<a class="cap" href="https://app.clickup.com/t/${esc(x.id)}" target="_blank" rel="noopener">Ver o registro no ClickUp ↗</a>` : ""}</div>`;
+      }).join("")}`;
+}
