@@ -1,5 +1,5 @@
 {
- "lido": "2026-12-03",
+ "lido": "2026-12-04",
  "itens": [
   {
    "nome": "Revolução (Cassol)",
@@ -24,14 +24,6 @@
    "vgv": 101201000.0,
    "unid": 288.0,
    "area": 8591.0
-  },
-  {
-   "nome": "Atubão",
-   "cidade": "Curitiba",
-   "bairro": "Atuba",
-   "vgv": 59200000.0,
-   "unid": 160.0,
-   "area": 7349.0
   }
  ]
 }
