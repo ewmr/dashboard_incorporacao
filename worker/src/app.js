@@ -3,11 +3,11 @@
    (só nas listas liberadas em LISTAS_PERMITIDAS; hoje, só a lista de teste). */
 
 import { ClickUp } from "./clickup.js";
-import { diaDeMs, msDeDia, ehDia, lerPredecessoras } from "./motor.js";
+import { diaDeMs, msDeDia, ehDia, lerPredecessoras, lerDuracao } from "./motor.js";
 import { CAMPOS } from "./config.js";
 
 /* cliente do ClickUp; no desenvolvimento local (DEV_EMAIL, só em localhost) pode apontar para uma API simulada */
-export const clienteApp = (env, local) => new ClickUp(env.CLICKUP_TOKEN || (local ? "dev" : ""), local && env.CLICKUP_BASE ? { base: env.CLICKUP_BASE } : {});
+export const clienteApp = (env, local) => new ClickUp(env.CLICKUP_TOKEN || (local ? "dev" : ""), { ...(local && env.CLICKUP_BASE ? { base: env.CLICKUP_BASE } : {}), camposGravaveis: [env.CAMPO_DURACAO] });
 
 /* pastas de cronogramas lidas pelo aplicativo (iguais às do etapas_sync.py) e a lista de teste */
 export const ESTRUTURA = [
@@ -189,7 +189,17 @@ export function validarAlteracoes(b) {
       if (lido.vinculos.some(v => v.id === id)) return { erro: `a tarefa ${id} não pode depender de si mesma` };
       x.predecessoras = txt.trim();
     }
-    if (x.ini === undefined && x.fim === undefined && x.predecessoras === undefined) return { erro: `nada a alterar em ${id}` };
+    if (a.status !== undefined) {
+      const st = String(a.status).trim();
+      if (!st || st.length > 60) return { erro: `status inválido em ${id}` };
+      x.status = st;
+    }
+    if (a.duracao !== undefined) {
+      const d = String(a.duracao).trim();
+      if (d && !lerDuracao(d)) return { erro: `duração inválida em ${id} (use 15d ou 15du)` };
+      x.duracao = d;
+    }
+    if (["ini", "fim", "predecessoras", "status", "duracao"].every(k => x[k] === undefined)) return { erro: `nada a alterar em ${id}` };
     if (base[id] === undefined) return { erro: `falta a versão lida da tarefa ${id}` };
     alteracoes.push(x);
   }
@@ -213,10 +223,22 @@ export async function aplicarAlteracoes(env, v, email, { cliente, db = env.DB } 
     .map(a => ({ id: a.id, nome: cruas.get(a.id).name }));
   if (conflitos.length) return { status: 409, erro: "alguém alterou estas tarefas no ClickUp depois da sua leitura", conflitos };
 
+  /* status: só os do próprio cronograma; duração: só se o campo estiver configurado */
+  let statuses = null;
+  if (v.alteracoes.some(a => a.status !== undefined)) {
+    statuses = ((await cu.get(`/list/${v.lista}`)).statuses || []).map(s => s.status);
+    const ruim = v.alteracoes.find(a => a.status !== undefined && !statuses.some(s => s.toLowerCase() === a.status.toLowerCase()));
+    if (ruim) return { status: 400, erro: `status "${ruim.status}" não existe neste cronograma` };
+  }
+  if (v.alteracoes.some(a => a.duracao !== undefined) && !env.CAMPO_DURACAO) return { status: 400, erro: "campo de duração não configurado" };
+
   const lote = crypto.randomUUID(), em = new Date().toISOString(), registros = [];
   for (const a of v.alteracoes) {
-    const t = cruas.get(a.id), atual = { ini: diaDeMs(t.start_date), fim: diaDeMs(t.due_date), predecessoras: valorCampo(t, CAMPOS.predecessoras) };
+    const t = cruas.get(a.id), atual = { ini: diaDeMs(t.start_date), fim: diaDeMs(t.due_date), predecessoras: valorCampo(t, CAMPOS.predecessoras),
+      status: t.status?.status || "", duracao: env.CAMPO_DURACAO ? valorCampo(t, env.CAMPO_DURACAO) : "" };
     const corpo = {};
+    const mudaSt = a.status !== undefined && a.status.toLowerCase() !== atual.status.toLowerCase();
+    if (mudaSt) corpo.status = statuses.find(s => s.toLowerCase() === a.status.toLowerCase());
     if (a.ini !== undefined && a.ini !== atual.ini) corpo.start_date = msDeDia(a.ini, t.start_date || t.due_date);
     if (a.fim !== undefined && a.fim !== atual.fim) corpo.due_date = msDeDia(a.fim, t.due_date || t.start_date);
     const novoIni = a.ini ?? atual.ini, novoFim = a.fim ?? atual.fim;
@@ -225,12 +247,16 @@ export async function aplicarAlteracoes(env, v, email, { cliente, db = env.DB } 
     if (corpo.due_date) regs.push({ campo: "fim", antes: atual.fim, depois: a.fim });
     const mudaPred = a.predecessoras !== undefined && a.predecessoras !== atual.predecessoras.trim();
     if (mudaPred) regs.push({ campo: "predecessoras", antes: atual.predecessoras, depois: a.predecessoras });
+    if (mudaSt) regs.push({ campo: "status", antes: atual.status, depois: corpo.status });
+    const mudaDur = a.duracao !== undefined && a.duracao !== atual.duracao.trim();
+    if (mudaDur) regs.push({ campo: "duracao", antes: atual.duracao, depois: a.duracao });
     let erro = null;
     if (novoIni && novoFim && novoFim < novoIni) erro = "término ficaria antes do início";
     else {
       try {
         if (Object.keys(corpo).length) await cu.put(`/task/${a.id}`, corpo);
         if (mudaPred) await cu.campo(a.id, CAMPOS.predecessoras, a.predecessoras);
+        if (mudaDur) await cu.campo(a.id, env.CAMPO_DURACAO, a.duracao);
       } catch (e) { erro = String(e.message || e).slice(0, 300); }
     }
     for (const r of regs) registros.push({ ...r, tarefa: a.id, nome: t.name, motivo: a.motivo, erro });
@@ -241,8 +267,9 @@ export async function aplicarAlteracoes(env, v, email, { cliente, db = env.DB } 
   const porId = new Map(fresca.tarefas.map(t => [t.id, t]));
   for (const r of registros) {
     const t = porId.get(r.tarefa);
-    r.lido = !t ? null : r.campo === "predecessoras" ? (t.campos[CAMPOS.predecessoras] || "") : t[r.campo];
-    r.ok = !r.erro && String(r.lido ?? "").trim() === String(r.depois ?? "").trim();
+    r.lido = !t ? null : r.campo === "predecessoras" ? (t.campos[CAMPOS.predecessoras] || "") : r.campo === "status" ? t.status.nome
+      : r.campo === "duracao" ? (t.campos[env.CAMPO_DURACAO] || "") : t[r.campo];
+    r.ok = !r.erro && String(r.lido ?? "").trim().toLowerCase() === String(r.depois ?? "").trim().toLowerCase();
   }
   if (db && registros.length) {
     await db.batch(registros.map(r => db.prepare("INSERT INTO alteracoes (lote, em, email, lista, tarefa, nome, campo, antes, depois, motivo, ok, erro) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")

@@ -4,7 +4,7 @@ import { esc, tip, avatar, br } from "./campos.js";
 import { metaDe, renderTrilho, aplicarFixa, atualizarGaveta, marcarGaveta, ligarBusca, ligarCalendario, LOGO, LINKS, CONFIG, feriados } from "./estrutura.js";
 import { renderLista, configPadrao } from "./lista.js";
 import { abrirDetalhe, fecharDetalhe } from "./detalhe.js";
-import { renderGantt, configGantt, rascunhoAtivo, descartarRascunho, R } from "./cronograma.js";
+import { renderGantt, configGantt, rascunhoAtivo, descartarRascunho, nPendentes } from "./cronograma.js";
 
 const $ = s => document.querySelector(s);
 export const S = { gEditando: false, eu: null, usuarios: [], est: null, emp: [], lista: null, vis: [], visAtual: "padrao", cfg: null, cfgBase: null, tarefa: null };
@@ -69,7 +69,7 @@ async function aplicarRota() {
   if (sec === "cronogramas" && !r.lista) { location.replace("#/l/" + ultimaLista()); return; }
   const saindo = S.lista && rascunhoAtivo() && (sec !== "cronogramas" || S.lista.lista.id !== r.lista);
   if (saindo) {
-    if (!confirm(`Há ${R.datas.size + R.pred.size} alteração(ões) pendente(s) no Gantt de ${S.lista.lista.curto}. Sair e descartar?`)) { history.replaceState(null, "", hashAnterior); return; }
+    if (!confirm(`Há ${nPendentes()} alteração(ões) pendente(s) no Gantt de ${S.lista.lista.curto}. Sair e descartar?`)) { history.replaceState(null, "", hashAnterior); return; }
     descartarRascunho();
   }
   hashAnterior = location.hash;

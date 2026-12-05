@@ -212,3 +212,43 @@ test("empreendimentos: bairro do endereço, UH da viabilidade vigente e fase", a
   assert.deepEqual(r[0], { lista: "901327999906", nome: "Arena", sigla: null, empresa: "makeit", cidade: "Curitiba", bairro: "Portão", linha: "Make It Plus", uh: 178, fase: "EP", faseNome: "Estudo Preliminar", grupo: "DEV" });
   assert.equal(r[1].empresa, "gadens"); assert.equal(r[1].bairro, "Batel"); assert.equal(r[1].grupo, "OBR"); assert.equal(r[1].lista, "901328360960");
 });
+
+test("status e duração: grava o nome do status como no cronograma e o campo de duração, e confere", async () => {
+  const cu = clickupFalso([{ ...TAR, status: { status: "em aberto", type: "open" } }]);
+  cu.get = async () => ({ name: "Teste", statuses: [{ status: "em aberto", type: "open" }, { status: "em progresso", type: "custom" }] });
+  const put0 = cu.put; cu.put = async (c, corpo) => { await put0(c, corpo); if (corpo.status) cu.store.get("a1").status = { status: corpo.status, type: "custom" }; };
+  const v = App.validarAlteracoes({ ...ALT_OK, alteracoes: [{ id: "a1", status: "Em Progresso", duracao: "3du" }] });
+  const r = await App.aplicarAlteracoes({ CAMPO_DURACAO: "dur1" }, v, "eu@x", { cliente: cu, db: dbFalso() });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.falhas, []);
+  assert.equal(r.gravadas, 2);
+  assert.deepEqual(cu.escritas.find(e => e.c).corpo, { status: "em progresso" });
+  assert.deepEqual(cu.escritas.find(e => e.campo), { id: "a1", campo: "dur1", valor: "3du" });
+});
+
+test("status que não existe no cronograma e duração sem campo configurado são recusados sem gravar", async () => {
+  const cu = clickupFalso([TAR]);
+  cu.get = async () => ({ statuses: [{ status: "em aberto" }] });
+  const r1 = await App.aplicarAlteracoes({ CAMPO_DURACAO: "dur1" }, App.validarAlteracoes({ ...ALT_OK, alteracoes: [{ id: "a1", status: "inventado" }] }), "eu@x", { cliente: cu, db: dbFalso() });
+  assert.equal(r1.status, 400);
+  const r2 = await App.aplicarAlteracoes({}, App.validarAlteracoes({ ...ALT_OK, alteracoes: [{ id: "a1", duracao: "3d" }] }), "eu@x", { cliente: cu, db: dbFalso() });
+  assert.equal(r2.status, 400);
+  assert.equal(cu.escritas.length, 0);
+  const erro = alt => App.validarAlteracoes({ lista: "1", base: { a1: "1" }, alteracoes: alt }).erro;
+  assert.ok(erro([{ id: "a1", duracao: "3x" }]));
+  assert.ok(erro([{ id: "a1", status: "  " }]));
+  assert.equal(erro([{ id: "a1", duracao: "" }]), undefined, "duração vazia limpa o campo");
+});
+
+test("cliente do ClickUp: status por PUT e campo de duração só quando liberado", async () => {
+  const chamadas = [];
+  const fetchFn = async (url, op) => { chamadas.push({ url, op }); return new Response("{}", { status: 200 }); };
+  const cu = new ClickUp("tk", { fetchFn, dormir: async () => {}, camposGravaveis: ["dur1"] });
+  await cu.put("/task/abc123", { status: "em progresso" });
+  await assert.rejects(cu.put("/task/abc123", { status: "" }), /status inválido/);
+  await cu.campo("abc123", "dur1", "3du");
+  assert.equal(chamadas.length, 2);
+  const sem = new ClickUp("tk", { fetchFn, dormir: async () => {} });
+  await assert.rejects(sem.campo("abc123", "dur1", "3du"), /não permitido/);
+  await assert.rejects(cu.campo("abc123", CAMPOS.lbFim, "1"), /não permitido/);
+});

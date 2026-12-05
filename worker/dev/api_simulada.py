@@ -83,6 +83,9 @@ def tarefas():
             t["custom_fields"] = [c for c in t["custom_fields"] if c["id"] != PRED] + [{"id": PRED, "value": EXEMPLO[t["id"]]}]
         for c in ("start_date", "due_date", "date_updated"):
             if c in alt: t[c] = alt[c]
+        if "status" in alt:
+            st = next((x for x in STATUSES if x["status"] == alt["status"]), None)
+            if st: t["status"] = {"status": st["status"], "type": st["type"]}
         if alt.get("campos"):
             t["custom_fields"] = [dict(c, value=alt["campos"].get(c["id"], c.get("value"))) for c in t["custom_fields"]]
             ja = {c["id"] for c in t["custom_fields"]}
@@ -125,6 +128,7 @@ class H(BaseHTTPRequestHandler):
             b, alt = self.corpo(), ALTERADAS.setdefault(m[1], {})
             for c in ("start_date", "due_date"):
                 if c in b: alt[c] = str(b[c])
+            if "status" in b: alt["status"] = b["status"]
             alt["date_updated"] = str(int(time.time() * 1000))
             return self.responde({"id": m[1]})
         self.responde({"err": "rota não simulada " + p}, 404)

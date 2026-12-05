@@ -1,8 +1,9 @@
 /* Leitura do ClickUp pela API REST (v2), em lote e respeitando a cota.
    Escritas permitidas, e só estas (o próprio cliente recusa o resto):
    - criação de tarefas nas listas "Registro de Alteração de Prazos" (fila de registros de desvio);
-   - datas de início e término de uma tarefa (Gantt do aplicativo; a lista é conferida antes, em app.js);
-   - o campo "🔗 Predecessoras" de uma tarefa. Nenhum outro campo personalizado (LB, código etc.) é gravável. */
+   - datas de início e término e status de uma tarefa (Gantt do aplicativo; a lista é conferida antes, em app.js);
+   - o campo "🔗 Predecessoras" e o campo de texto "⏱️ Duração (GPI)" de uma tarefa.
+     Nenhum outro campo personalizado (LB, código etc.) é gravável. */
 
 import { CHAMADAS_POR_MINUTO, CAMPOS, TIPO_ETAPA } from "./config.js";
 import { diaDeMs } from "./motor.js";
@@ -15,11 +16,12 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
  * `fetchFn` e `agora`/`dormir` podem ser trocados nos testes.
  */
 export class ClickUp {
-  constructor(token, { fetchFn = fetch, porMinuto = CHAMADAS_POR_MINUTO, agora = () => Date.now(), dormir = espera, base = BASE } = {}) {
+  constructor(token, { fetchFn = fetch, porMinuto = CHAMADAS_POR_MINUTO, agora = () => Date.now(), dormir = espera, base = BASE, camposGravaveis = [] } = {}) {
     if (!token) throw new Error("CLICKUP_TOKEN ausente");
     // fetch não pode ser chamado como método de outro objeto no runtime da Cloudflare ("Illegal invocation")
     this.base = base; this.token = token; this.fetch = (...a) => fetchFn(...a); this.porMinuto = porMinuto; this.agora = agora; this.dormir = dormir;
     this.janela = []; this.chamadas = 0;
+    this.camposGravaveis = new Set([CAMPOS.predecessoras, ...camposGravaveis.filter(Boolean)]);
   }
   async ritmo() {
     for (;;) {
@@ -38,17 +40,18 @@ export class ClickUp {
     if (!/^\/list\/(901312786569|1400450000011724)\/task$/.test(caminho)) throw new Error("escrita não permitida: " + caminho);
     return this.req("POST", `${this.base}${caminho}`, caminho, corpo);
   }
-  /** Datas de uma tarefa. Só start_date / due_date (e os indicadores de horário). */
+  /** Datas e status de uma tarefa. Só start_date / due_date (e os indicadores de horário) e status. */
   async put(caminho, corpo) {
     if (!/^\/task\/[a-z0-9]+$/.test(caminho)) throw new Error("escrita não permitida: " + caminho);
-    const ok = ["start_date", "due_date", "start_date_time", "due_date_time"];
+    const ok = ["start_date", "due_date", "start_date_time", "due_date_time", "status"];
     const fora = Object.keys(corpo || {}).filter(k => !ok.includes(k));
+    if (corpo && "status" in corpo && (typeof corpo.status !== "string" || !corpo.status.trim() || corpo.status.length > 60)) throw new Error("status inválido");
     if (fora.length || !Object.keys(corpo || {}).length) throw new Error("alteração não permitida: " + (fora.join(", ") || "vazia"));
     return this.req("PUT", `${this.base}${caminho}`, caminho, corpo);
   }
-  /** Campo personalizado: só o "🔗 Predecessoras". */
+  /** Campo personalizado: só o "🔗 Predecessoras" e os campos de texto liberados (o "⏱️ Duração (GPI)"). */
   async campo(tarefa, campoId, valor) {
-    if (campoId !== CAMPOS.predecessoras) throw new Error("campo não permitido: " + campoId);
+    if (!this.camposGravaveis.has(campoId)) throw new Error("campo não permitido: " + campoId);
     if (!/^[a-z0-9]+$/.test(tarefa) || typeof valor !== "string") throw new Error("alteração de campo inválida");
     const caminho = `/task/${tarefa}/field/${campoId}`;
     return this.req("POST", `${this.base}${caminho}`, caminho, { value: valor });
