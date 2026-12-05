@@ -196,3 +196,19 @@ test("cliente do ClickUp: só datas por PUT e só o campo de predecessoras", asy
   await assert.rejects(cu.campo("abc123", CAMPOS.codigo, "1"), /não permitido/);
   assert.equal(chamadas.length, 2);
 });
+
+test("empreendimentos: bairro do endereço, UH da viabilidade vigente e fase", async () => {
+  const { bairroDoEndereco, empreendimentosDoPainel } = await import("../src/app.js");
+  assert.equal(bairroDoEndereco("Rua Antônio Barbosa Ferraz Júnior, 362, Portão, Curitiba - PR, 81320", "Curitiba"), "Portão");
+  assert.equal(bairroDoEndereco("Rua X, 10, Curitiba - PR", "Curitiba"), null);
+  assert.equal(bairroDoEndereco("", "Curitiba"), null);
+  const r = empreendimentosDoPainel({ empreendimentos: [
+    { nome: "Arena", lista_id: "901327999906", incorporadora: "Make It", cidade: "Curitiba", endereco: "Rua A, 1, Portão, Curitiba - PR", linha: "Make It Plus", fase: "EP",
+      viabilidades: [{ situacao: "Substituída", unidades: 162 }, { situacao: "Vigente", unidades: 178 }] },
+    { nome: "Lens", lista_id: null, incorporadora: "Gadens" },
+    { nome: "CORE Evo", lista_id: 901328360960, incorporadora: "Gadens", cidade: "Curitiba", bairro: "Batel", fase: "OBR" },
+  ] });
+  assert.equal(r.length, 2);
+  assert.deepEqual(r[0], { lista: "901327999906", nome: "Arena", sigla: null, empresa: "makeit", cidade: "Curitiba", bairro: "Portão", linha: "Make It Plus", uh: 178, fase: "EP", faseNome: "Estudo Preliminar", grupo: "DEV" });
+  assert.equal(r[1].empresa, "gadens"); assert.equal(r[1].bairro, "Batel"); assert.equal(r[1].grupo, "OBR"); assert.equal(r[1].lista, "901328360960");
+});

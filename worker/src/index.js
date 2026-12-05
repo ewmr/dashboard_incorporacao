@@ -63,6 +63,9 @@ async function rotear(request, url, env, ctx, email) {
     const local = !!acessoLocal(url, env), fresco = url.searchParams.get("fresco") === "1";
     const cu = () => App.clienteApp(env, local);
     if (m === "GET" && p === "/api/app/estrutura") return resp(await App.estrutura(env, { cliente: cu(), fresco }));
+    if (m === "GET" && p === "/api/app/empreendimentos") {
+      try { return resp(await App.empreendimentos(env.PAINEL_URL || PAGES, { fresco })); } catch (e) { return resp([]); }
+    }
     const ml = p.match(/^\/api\/app\/lista\/(\d+)$/);
     if (m === "GET" && ml) {
       const est = await App.estrutura(env, { cliente: cu() });
