@@ -1,11 +1,13 @@
-/* Aplicativo da área da GPI: estrutura, navegação, perfil, visualizações salvas. Leitura dos cronogramas do ClickUp. */
+/* Aplicativo da área da GPI: rotas, páginas, perfil e visualizações salvas. Leitura dos cronogramas do ClickUp.
+   A estrutura (trilho de ícones, gaveta, busca geral, calendário) fica em estrutura.js. */
 import { esc, tip, avatar, br } from "./campos.js";
+import { metaDe, renderTrilho, aplicarFixa, atualizarGaveta, marcarGaveta, ligarBusca, ligarCalendario, LOGO, LINKS, CONFIG, feriados } from "./estrutura.js";
 import { renderLista, configPadrao } from "./lista.js";
 import { abrirDetalhe, fecharDetalhe } from "./detalhe.js";
 import { renderGantt, configGantt, rascunhoAtivo, descartarRascunho, R } from "./cronograma.js";
 
 const $ = s => document.querySelector(s);
-export const S = { gEditando: false, eu: null, usuarios: [], est: null, lista: null, vis: [], visAtual: "padrao", cfg: null, cfgBase: null, tarefa: null };
+export const S = { gEditando: false, eu: null, usuarios: [], est: null, emp: [], lista: null, vis: [], visAtual: "padrao", cfg: null, cfgBase: null, tarefa: null };
 
 /* ---------- utilidades ---------- */
 export async function api(caminho, op = {}) {
@@ -17,6 +19,7 @@ export async function api(caminho, op = {}) {
 export function toast(t) { const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (el.hidden = true), 2800); }
 const tipEl = $("#tip");
 document.addEventListener("mouseover", ev => { const el = ev.target.closest?.("[data-tip]"); if (!el || !el.dataset.tip) { tipEl.hidden = true; return; } tipEl.textContent = el.dataset.tip; tipEl.hidden = false; });
+document.addEventListener("mousedown", () => { tipEl.hidden = true; }, true);
 document.addEventListener("mousemove", ev => { if (tipEl.hidden) return; const w = tipEl.offsetWidth, h = tipEl.offsetHeight; tipEl.style.left = Math.min(ev.clientX + 14, innerWidth - w - 8) + "px"; tipEl.style.top = (ev.clientY + 18 + h > innerHeight ? ev.clientY - h - 12 : ev.clientY + 18) + "px"; });
 
 /* menu suspenso ancorado num botão; fecha ao clicar fora ou com Esc */
@@ -41,12 +44,18 @@ export function folha(html, ligar) {
 }
 export function fecharFolha() { $("#folha")?.remove(); }
 
-/* ---------- endereço: #/l/<lista>[/v/<visualização>][/t/<tarefa>] ---------- */
+/* ---------- endereço ----------
+   #/l/<lista>[/v/<visualização>][/t/<tarefa>]   cronograma
+   #/inicio · #/registro[/<empresa>/<lista>] · #/docs · #/config[/<seção>] */
+const partes = () => location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
 function rota() {
-  const h = location.hash.replace(/^#\/?/, "").split("/"), r = {};
+  const h = partes(), r = {};
+  if (h[0] !== "l") return r;
   for (let i = 0; i < h.length - 1; i += 2) r[{ l: "lista", v: "vis", t: "tarefa" }[h[i]]] = h[i + 1];
   return r;
 }
+export function secaoAtual() { const p = partes()[0]; return p === "l" || !p ? "cronogramas" : ["inicio", "registro", "docs", "config"].includes(p) ? p : "cronogramas"; }
+export const ultimaLista = () => { const u = (() => { try { return localStorage.getItem("app-lista"); } catch { return null; } })(); return listaExiste(u) ? u : S.est ? primeiraLista() : u; };
 export function navegar(mud) {
   const r = { ...rota(), ...mud };
   if (mud.lista && mud.lista !== rota().lista) { delete r.vis; delete r.tarefa; }
@@ -54,12 +63,19 @@ export function navegar(mud) {
 }
 addEventListener("hashchange", aplicarRota);
 
+let hashAnterior = location.hash;
 async function aplicarRota() {
-  const r = rota();
-  if (!r.lista) { const ult = (() => { try { return localStorage.getItem("app-lista"); } catch { return null; } })(); const prim = primeiraLista(); navegar({ lista: listaExiste(ult) ? ult : prim }); return; }
-  if (S.lista && S.lista.lista.id !== r.lista && rascunhoAtivo()) {
-    if (!confirm(`Há ${R.datas.size + R.pred.size} alteração(ões) pendente(s) no Gantt de ${S.lista.lista.curto}. Sair e descartar?`)) { history.back(); return; }
+  const sec = secaoAtual(), r = rota();
+  if (sec === "cronogramas" && !r.lista) { location.replace("#/l/" + ultimaLista()); return; }
+  const saindo = S.lista && rascunhoAtivo() && (sec !== "cronogramas" || S.lista.lista.id !== r.lista);
+  if (saindo) {
+    if (!confirm(`Há ${R.datas.size + R.pred.size} alteração(ões) pendente(s) no Gantt de ${S.lista.lista.curto}. Sair e descartar?`)) { history.replaceState(null, "", hashAnterior); return; }
+    descartarRascunho();
   }
+  hashAnterior = location.hash;
+  document.documentElement.dataset.sec = sec;
+  renderTrilho(); atualizarGaveta();
+  if (sec !== "cronogramas") { if (S.tarefa) fecharDetalhe(); renderPagina(sec, partes().slice(1)); marcarGaveta(); return; }
   if (!S.lista || S.lista.lista.id !== r.lista) { descartarRascunho(); await carregarLista(r.lista); }
   if (!S.lista) return;
   const vis = r.vis || "padrao";
@@ -67,13 +83,13 @@ async function aplicarRota() {
   renderTopo(); renderVisao();
   if (r.tarefa && r.tarefa !== S.tarefa) abrirDetalhe(r.tarefa);
   if (!r.tarefa && S.tarefa) fecharDetalhe();
-  marcarLateral();
+  marcarGaveta();
 }
 const todasListas = () => S.est.empresas.flatMap(e => e.pastas.flatMap(p => p.listas.map(l => ({ ...l, empresa: e.empresa, grupo: e.nome, pasta: p.nome }))));
 const listaExiste = id => id && todasListas().some(l => l.id === id);
 const primeiraLista = () => todasListas()[0]?.id;
 
-export function renderVisao() { (S.cfg?.tipo === "gantt" ? renderGantt : renderLista)(); }
+export function renderVisao() { const t = S.cfg?.tipo; (t === "gantt" ? renderGantt : t === "lista" ? renderLista : () => emBreve(t))(); }
 /* depois de gravar: a lista relida do ClickUp vira a lista da tela */
 export function aplicarListaNova(d) { const info = S.lista.info; S.lista = { ...d, info }; S.lista.m = modelo(d); renderTopo(); renderVisao(); if (S.tarefa) abrirDetalhe(S.tarefa, true); }
 addEventListener("beforeunload", ev => { if (rascunhoAtivo()) { ev.preventDefault(); ev.returnValue = ""; } });
@@ -92,12 +108,12 @@ export function modelo(d) {
   };
 }
 async function carregarLista(id, fresco = false) {
-  $("#conteudo").innerHTML = `<p class="empty" style="padding:22px">Lendo o cronograma no ClickUp…</p>`;
+  $("#topo").innerHTML = ""; $("#conteudo").innerHTML = `<p class="empty" style="padding:22px">Lendo o cronograma no ClickUp…</p>`;
   try {
     const [d, vis] = await Promise.all([api(`/lista/${id}${fresco ? "?fresco=1" : ""}`), api(`/visualizacoes?lista=${id}`)]);
     S.lista = d; S.lista.m = modelo(d); S.vis = vis; S.visAtual = null; S.cfg = null;
     document.documentElement.dataset.co = d.info.empresa === "gadens" ? "gadens" : "makeit";
-    try { localStorage.setItem("app-lista", id); } catch {}
+    try { localStorage.setItem("app-lista", id); const rec = JSON.parse(localStorage.getItem("app-recentes") || "[]").filter(x => x !== id); localStorage.setItem("app-recentes", JSON.stringify([id, ...rec].slice(0, 8))); } catch {}
   } catch (e) {
     S.lista = null;
     $("#conteudo").innerHTML = `<p class="msg err" style="margin:22px">Não foi possível ler este cronograma: ${esc(e.message)}</p>`;
@@ -109,6 +125,7 @@ export async function recarregar() { const id = S.lista?.lista.id; if (!id) retu
 /* ---------- visualizações (salvas e compartilhadas) ---------- */
 export function escolherVisualizacao(id) {
   const v = S.vis.find(x => String(x.id) === String(id));
+  if (!v && EM_BREVE[id]) { S.visAtual = id; S.cfg = { tipo: id }; S.cfgBase = JSON.stringify(S.cfg); return; }
   S.visAtual = v ? String(v.id) : id === "gantt" ? "gantt" : "padrao";
   const gantt = v ? v.tipo === "gantt" : id === "gantt";
   const padrao = gantt ? configGantt(S.lista.m) : configPadrao(S.lista.m);
@@ -136,62 +153,68 @@ async function excluirVisualizacao() {
   try { await api("/visualizacoes/" + v.id, { method: "DELETE" }); S.vis = S.vis.filter(x => x !== v); navegar({ vis: v.tipo === "gantt" ? "gantt" : null }); toast("Visualização excluída."); } catch (e) { toast(e.message); }
 }
 
-/* ---------- barra lateral ---------- */
-const DGP = '<svg class="dgp" viewBox="-14 -14 516 481" aria-hidden="true"><path fill="currentColor" d="M256.6 202.6h-68.1c0-36.6 30.5-66.3 68.1-66.3h115.1l-36.6 35.7 42.6 41.5L487 106.8 377.6.2 335 41.7l36.9 35.9H256.6c-70.8 0-128.3 56.1-128.3 125h0C57.6 202.6 0 258.7 0 327.6v125.1h60.2V327.6c0-36.6 30.5-66.3 68.1-66.3h128.3c37.5 0 68.1 29.8 68.1 66.3s-30.5 66.3-68.1 66.3c-37.5 0-68.1-29.8-68.1-66.3v-40.6h-60.2v40.6c0 68.9 57.6 125 128.3 125s128.3-56.1 128.3-125-57.5-125-128.3-125"/></svg>';
-const TRI = '<svg viewBox="0 0 12 12"><path d="M4.3 2.1 8.2 6l-3.9 3.9"/></svg>';
-const LISTA_ICO = '<svg viewBox="0 0 16 16"><path d="M3 4h10M3 8h10M3 12h6"/></svg>';
-function renderLateral() {
-  const abertos = (() => { try { return JSON.parse(localStorage.getItem("app-pastas") || "{}"); } catch { return {}; } })();
-  const COR = { makeit: "#FF9100", gadens: "#0060AF", teste: "#8E8E93" };
-  let h = `<div class="lat-h">${DGP}<b>Área da GPI</b></div>
-    <label class="lat-busca"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><input id="latBusca" placeholder="Buscar cronograma" autocomplete="off"></label>`;
-  for (const e of S.est.empresas) {
-    h += `<div class="lat-sec"><span class="co" style="--c:${COR[e.empresa]}"></span>${esc(e.nome)}</div>`;
-    for (const p of e.pastas) {
-      const k = e.empresa + ":" + p.id, ab = abertos[k] !== false;
-      h += `<button class="lat-it pasta" data-p="${k}" aria-expanded="${ab}">${TRI}${esc(p.nome)}<span class="n">${p.listas.length}</span></button>`;
-      if (ab) for (const l of p.listas) h += `<a class="lat-it l" href="#/l/${l.id}" data-l="${l.id}" data-nm="${esc(l.curto.toLowerCase())}"><span class="ico">${LISTA_ICO}</span>${esc(l.curto)}${l.tarefas != null ? `<span class="n">${l.tarefas}</span>` : ""}</a>`;
-    }
-  }
-  h += `<div class="lat-pe">
-    <a class="lat-it" href="/registro"><span class="ico">${LISTA_ICO}</span>Registro de Desvios</a>
-    <a class="lat-it" href="/analise.html#calendario"><span class="ico">${LISTA_ICO}</span>Dias não úteis</a>
-    <a class="lat-it" href="/analise.html#vinculos"><span class="ico">${LISTA_ICO}</span>Vínculos e simulação</a></div>`;
-  $("#lat").innerHTML = h;
-  $("#lat").querySelectorAll(".pasta").forEach(b => b.onclick = () => { abertos[b.dataset.p] = b.getAttribute("aria-expanded") !== "true"; try { localStorage.setItem("app-pastas", JSON.stringify(abertos)); } catch {} renderLateral(); marcarLateral(); });
-  $("#latBusca").oninput = ev => { const q = ev.target.value.trim().toLowerCase(); $("#lat").querySelectorAll(".lat-it.l").forEach(a => a.hidden = q && !a.dataset.nm.includes(q)); };
-}
-function marcarLateral() { document.querySelectorAll(".lat-it.l").forEach(a => a.classList.toggle("on", a.dataset.l === S.lista?.lista.id)); }
-
-/* ---------- barra superior: migalha, título, abas de visualização ---------- */
+/* ---------- cabeçalho do cronograma: empreendimento + abas de visualização ---------- */
+const CLICKUP = id => `https://app.clickup.com/9013344143/v/li/${id}`;
 function renderTopo() {
   const d = S.lista; if (!d) return;
-  const at = new Date(d.lidoEm), mod = modificada(), vAtual = S.vis.find(x => String(x.id) === S.visAtual);
+  const mod = modificada(), vAtual = S.vis.find(x => String(x.id) === S.visAtual);
+  const meta = d.info.grupo === "Testes" ? null : metaDe(d.lista), co = d.info.empresa === "gadens" ? "gadens" : "makeit";
+  const local = meta ? [meta.cidade && meta.bairro ? `${meta.cidade} – ${meta.bairro}` : meta.cidade, meta.linha, meta.uh ? meta.uh + " UH" : null].filter(Boolean) : [];
+  const aba = (id, nome, ico, extra = "") => `<button class="aba" role="tab" data-v="${id}" aria-selected="${S.visAtual === id}"${extra}>${ico}${nome}${S.visAtual === id && mod ? '<i class="mod"></i>' : ""}</button>`;
   $("#topo").innerHTML = `
-    <div class="tb-1"><span class="migalha">${esc(d.info.grupo)} › ${esc(d.info.pasta)}</span>
-      <button class="tb-dados" id="ler" data-tip="Ler de novo agora do ClickUp">Lido às ${at.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} <svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg></button></div>
-    <div class="tb-2"><h1>${esc(d.lista.curto)}<a class="btn icon" href="https://app.clickup.com/9013344143/v/li/${esc(d.lista.id)}" target="_blank" rel="noopener" data-tip="Abrir no ClickUp" style="text-decoration:none">↗</a></h1></div>
+    <div class="tb-2">
+      <img class="emp-logo" src="${LOGO[co]}" alt="${co === "gadens" ? "Gadens" : "Make It"}">
+      <h1>${esc(meta?.nome || d.lista.curto)}</h1>
+      ${local.length ? `<span class="emp-meta">${local.map(esc).join('<i>|</i>')}</span>` : d.info.empresa === "teste" || !meta ? `<span class="emp-meta">${esc(d.info.grupo)} · ${esc(d.info.pasta)}</span>` : ""}
+      ${meta?.fase ? `<span class="emp-fase" data-tip="Fase no Painel de Controle">${esc(meta.faseNome || meta.fase)}</span>` : ""}
+      <span class="sp"></span>
+      <a class="btn icon" href="${CLICKUP(esc(d.lista.id))}" target="_blank" rel="noopener" data-tip="Abrir este cronograma no ClickUp" aria-label="Abrir no ClickUp"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8.5 8.5M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg></a>
+    </div>
     <nav class="abas" role="tablist">
-      <button class="aba" role="tab" data-v="padrao" aria-selected="${S.visAtual === "padrao"}">${ICO_V.lista}Lista${S.visAtual === "padrao" && mod ? '<i class="mod"></i>' : ""}</button>
-      <button class="aba" role="tab" data-v="gantt" aria-selected="${S.visAtual === "gantt"}">${ICO_V.gantt}Gantt${S.visAtual === "gantt" && mod ? '<i class="mod"></i>' : ""}</button>
-      ${S.vis.map(v => `<button class="aba" role="tab" data-v="${v.id}" aria-selected="${String(v.id) === S.visAtual}" data-tip="${tip("Criada por " + (nomeDe(v.criado_por)), v.atualizado_por && v.atualizado_em !== v.criado_em ? "Alterada por " + nomeDe(v.atualizado_por) + " em " + br(v.atualizado_em.slice(0, 10)) : "")}">${ICO_V[v.tipo] || ICO_V.lista}${esc(v.nome)}${String(v.id) === S.visAtual && mod ? '<i class="mod"></i>' : ""}</button>`).join("")}
-      ${mod ? `<span style="margin-left:auto;display:flex;gap:6px;padding-bottom:5px">${vAtual ? `<button class="btn" id="salvar">Salvar para todos</button>` : ""}<button class="btn primary" id="salvarNova">Salvar como nova visualização</button><button class="btn" id="descartar">Descartar</button></span>`
-        : vAtual ? `<span style="margin-left:auto;padding-bottom:5px"><button class="btn icon" id="exclVis" data-tip="Excluir esta visualização">🗑</button></span>` : ""}
+      ${aba("relatorios", "Relatórios", ICO_V.relatorios)}<span class="aba-sep"></span>
+      ${aba("padrao", "Lista", ICO_V.lista)}${aba("gantt", "Gantt", ICO_V.gantt)}${aba("quadro", "Quadro", ICO_V.quadro)}${aba("vinculos", "Vínculos", ICO_V.vinculos)}
+      ${S.vis.map(v => aba(String(v.id), esc(v.nome), ICO_V[v.tipo] || ICO_V.lista, ` data-tip="${tip("Criada por " + (nomeDe(v.criado_por)), v.atualizado_por && v.atualizado_em !== v.criado_em ? "Alterada por " + nomeDe(v.atualizado_por) + " em " + br(v.atualizado_em.slice(0, 10)) : "")}"`)).join("")}
+      <span class="aba-sep"></span><button class="aba mais" id="novaVis">+ Visualização</button>
+      ${mod ? `<span class="aba-acts">${vAtual ? `<button class="btn" id="salvar">Salvar para todos</button>` : ""}<button class="btn primary" id="salvarNova">Salvar como nova visualização</button><button class="btn" id="descartar">Descartar</button></span>`
+        : vAtual ? `<span class="aba-acts"><button class="btn icon" id="exclVis" data-tip="Excluir esta visualização">🗑</button></span>` : ""}
     </nav>`;
-  $("#ler").onclick = recarregar;
   $("#topo").querySelectorAll(".aba[data-v]").forEach(b => b.onclick = () => navegar({ vis: b.dataset.v === "padrao" ? null : b.dataset.v }));
+  $("#novaVis").onclick = ev => menu(ev.currentTarget, `<h5>Nova visualização</h5>
+      <button class="mi" data-t="lista">${ICO_V.lista}Lista</button><button class="mi" data-t="gantt">${ICO_V.gantt}Gantt</button>
+      <hr><p class="cap" style="margin:4px 8px 6px">Começa com a configuração padrão. Ajuste agrupamento, colunas e filtros e salve: fica disponível para toda a equipe.</p>`,
+    m => m.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { fecharMenu(); novaVisualizacao(b.dataset.t); }));
   $("#salvar")?.addEventListener("click", () => salvarVisualizacao(false));
   $("#salvarNova")?.addEventListener("click", () => salvarVisualizacao(true));
   $("#descartar")?.addEventListener("click", () => { S.cfg = JSON.parse(S.cfgBase); mudouConfig(); });
   $("#exclVis")?.addEventListener("click", excluirVisualizacao);
-  requestAnimationFrame(medir);
+  pintarAtualizar();
+}
+async function novaVisualizacao(tipo) {
+  const nome = prompt("Nome da nova visualização (fica visível para toda a equipe):", tipo === "gantt" ? "Meu Gantt" : "Minha lista"); if (!nome) return;
+  S.cfg = tipo === "gantt" ? configGantt(S.lista.m) : configPadrao(S.lista.m);
+  try {
+    const v = await api("/visualizacoes", { method: "POST", body: JSON.stringify({ nome, lista: S.lista.lista.id, tipo, config: { ...S.cfg, busca: "" } }) });
+    S.vis = await api(`/visualizacoes?lista=${S.lista.lista.id}`); S.visAtual = null;
+    toast(`Visualização "${v.nome}" criada. Ajuste e clique em Salvar para todos.`); navegar({ vis: String(v.id) });
+  } catch (e) { toast("Não foi possível criar: " + e.message); }
+}
+/* abas que chegam nos próximos pacotes */
+const EM_BREVE = {
+  relatorios: ["Relatórios", "Relatório semanal feito pela IA para este empreendimento e anotações da equipe sobre o cronograma.", "pacote de Documentos e Relatórios"],
+  quadro: ["Quadro", "Etapas em colunas por status (estilo Kanban), com datas, responsáveis e desvios em cada cartão.", "pacote de Quadro e Vínculos"],
+  vinculos: ["Vínculos", "Rede de vínculos entre as tarefas: quem depende de quem e qual vínculo define cada data.", "pacote de Quadro e Vínculos"],
+};
+function emBreve(t) {
+  const [nome, txt, pac] = EM_BREVE[t] || ["", "", ""];
+  $("#conteudo").innerHTML = `<div class="pag"><div class="vazio-card"><span class="vz-i">${ICO_V[t] || ""}</span><h2>${esc(nome)}</h2><p>${esc(txt)}</p><p class="cap">Chega no ${esc(pac)}.</p></div></div>`;
 }
 const ICO_V = {
   lista: '<svg viewBox="0 0 16 16" class="iv"><path d="M3 4h10M3 8h10M3 12h7"/></svg>',
   gantt: '<svg viewBox="0 0 16 16" class="iv"><path d="M3 4h5M5.5 8h6M8 12h5"/></svg>',
+  quadro: '<svg viewBox="0 0 16 16" class="iv"><rect x="2.5" y="3" width="3.2" height="10" rx="1"/><rect x="7.4" y="3" width="3.2" height="7" rx="1"/><rect x="12.3" y="3" width="1.2" height="4" rx=".6"/></svg>',
+  vinculos: '<svg viewBox="0 0 16 16" class="iv"><circle cx="4" cy="4" r="1.8"/><circle cx="12" cy="8" r="1.8"/><circle cx="4" cy="12" r="1.8"/><path d="M5.6 4.8 10.3 7.2M5.6 11.2l4.7-2.4"/></svg>',
+  relatorios: '<svg viewBox="0 0 16 16" class="iv"><path d="M4 2.5h5.5L12.5 5.5V13a.5.5 0 0 1-.5.5H4a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5z"/><path d="M6 8h4.5M6 10.5h4.5"/></svg>',
 };
-function medir() { const t = $("#topo"), c = document.querySelector(".ctrl"); if (t) document.documentElement.style.setProperty("--tb-h", t.offsetHeight + "px"); if (c) document.documentElement.style.setProperty("--ctrl-h", c.offsetHeight + "px"); }
-addEventListener("resize", medir);
 export const nomeDe = email => S.usuarios.find(u => u.email === email)?.nome || (email || "").split("@")[0] || "—";
 
 /* ---------- perfil (conta sobre o Cloudflare Access) ---------- */
@@ -232,13 +255,74 @@ function reduzir(arq, lado) {
   });
 }
 
-/* ---------- início ---------- */
+/* ---------- barra inferior ---------- */
+function pintarAtualizar() {
+  const b = $("#atualizar"), sec = secaoAtual();
+  b.dataset.tip = sec === "cronogramas" && S.lista ? `Lido às ${new Date(S.lista.lidoEm).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}. Clique para ler de novo do ClickUp.` : sec === "registro" ? "Recarregar o Registro de Desvios" : "Atualizar esta página";
+}
+$("#atualizar").onclick = async () => {
+  const sec = secaoAtual(), b = $("#atualizar"); b.classList.add("girando");
+  try {
+    if (sec === "cronogramas") await recarregar();
+    else if (sec === "registro") $("#regFrame")?.contentWindow.location.reload();
+    else { S.emp = await api("/empreendimentos?fresco=1").catch(() => S.emp); renderPagina(sec, partes().slice(1)); toast("Atualizado."); }
+  } finally { setTimeout(() => b.classList.remove("girando"), 500); }
+};
 $("#tema").onclick = () => { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; try { localStorage.setItem("dash-tema", t); } catch {} };
+$("#fixar").onclick = () => aplicarFixa(!document.documentElement.classList.contains("fixa"));
+
+/* ---------- páginas fora dos cronogramas ---------- */
+function cabecalho(titulo, sub = "") { $("#topo").innerHTML = `<div class="tb-2 pg"><h1>${esc(titulo)}</h1>${sub ? `<span class="emp-meta">${esc(sub)}</span>` : ""}</div>`; }
+function renderPagina(sec, resto) {
+  pintarAtualizar();
+  document.documentElement.dataset.co = "makeit";
+  if (sec === "registro") return paginaRegistro(resto);
+  if (sec === "inicio") return paginaInicio();
+  if (sec === "docs") { cabecalho("Documentos"); $("#conteudo").innerHTML = `<div class="pag"><div class="vazio-card"><span class="vz-i">${ICO_V.relatorios}</span><h2>Documentos</h2><p>Anotações e atas da equipe, guardadas no próprio aplicativo, documentos do ClickUp ligados aos cronogramas e os relatórios semanais de IA de cada empreendimento.</p><p class="cap">Chega no pacote de Documentos e Relatórios.</p></div></div>`; return; }
+  if (sec === "config") return paginaConfig(resto[0] || "usuarios");
+}
+function paginaInicio() {
+  const h = new Date().getHours(), nome = (S.eu.perfil?.nome || "").split(" ")[0];
+  cabecalho(`${h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"}${nome ? ", " + nome : ""}`, new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }));
+  const todas = S.est.empresas.flatMap(e => e.pastas.flatMap(p => p.listas));
+  const rec = (() => { try { return JSON.parse(localStorage.getItem("app-recentes") || "[]"); } catch { return []; } })().map(id => todas.find(l => l.id === id)).filter(Boolean).slice(0, 6);
+  $("#conteudo").innerHTML = `<div class="pag">
+    ${rec.length ? `<section><h3 class="pg-t">Abertos recentemente</h3><div class="cards">${rec.map(l => { const m = metaDe(l); return `<a class="card-l" href="#/l/${l.id}">${m ? `<img src="${LOGO[m.empresa]}" alt="">` : ""}<span><b>${esc(m?.nome || l.curto)}</b><small>${esc([m?.cidade, m?.linha].filter(Boolean).join(" · ") || "Cronograma")}</small></span></a>`; }).join("")}</div></section>` : ""}
+    <section><h3 class="pg-t">Links úteis</h3><div class="cards">${LINKS.map(l => `<a class="card-l" href="${l.url}" target="_blank" rel="noopener"><span class="li${l.co ? " " + l.co : ""}">${l.sig}</span><span><b>${esc(l.nome)}</b><small>${esc(l.d)}</small></span></a>`).join("")}</div></section>
+    <div class="vazio-card baixo"><p>Painéis com os números gerais dos cronogramas e do Registro de Desvios, análises rápidas (por exemplo, Etapas com datas fora das subtarefas) e notificações chegam no pacote da página inicial.</p></div>
+  </div>`;
+}
+function paginaRegistro([co, lista, etapa]) {
+  $("#topo").innerHTML = "";
+  const q = new URLSearchParams(); if (co) q.set("co", co); if (lista) q.set("lista", lista); if (etapa) q.set("etapa", etapa);
+  const f = $("#regFrame");
+  if (f) { if (co || lista) f.contentWindow.postMessage({ gpi: "registro", co, lista, etapa }, location.origin); return; }
+  $("#conteudo").innerHTML = `<iframe id="regFrame" class="reg-frame" title="Registro de Desvios" src="/registro?${q}"></iframe>`;
+}
+async function paginaConfig(sub) {
+  const c = CONFIG.find(x => x.id === sub) || CONFIG[0];
+  cabecalho("Configurações", c.nome);
+  const el = $("#conteudo"); el.innerHTML = `<div class="pag"><nav class="seg-cfg">${CONFIG.map(x => `<a href="#/config/${x.id}" aria-current="${x.id === c.id}">${esc(x.nome)}</a>`).join("")}</nav><div id="cfgCorpo"></div></div>`;
+  const corpo = el.querySelector("#cfgCorpo");
+  if (c.id === "usuarios") {
+    corpo.innerHTML = `<p class="cap">Pessoas que já entraram no aplicativo pelo Cloudflare Access.</p><div class="tabela-s"><table class="fl"><thead><tr><th>Nome</th><th>Cargo ou área</th><th>E-mail</th><th>Desde</th></tr></thead><tbody>${S.usuarios.map(u => `<tr><td><span style="display:inline-flex;align-items:center;gap:8px">${avatar(u)}${esc(u.nome)}</span></td><td>${esc(u.cargo || "—")}</td><td class="muted">${esc(u.email)}</td><td class="muted">${u.criado_em ? br(u.criado_em.slice(0, 10)) : "—"}</td></tr>`).join("")}</tbody></table></div>`;
+  } else if (c.id === "empreendimentos") {
+    corpo.innerHTML = `<p class="cap">Dados lidos do Painel de Controle (cidade, linha e unidades da viabilidade vigente; o bairro vem do endereço). A edição aqui chega no pacote de Configurações.</p><div class="tabela-s"><table class="fl"><thead><tr><th>Empreendimento</th><th>Incorporadora</th><th>Fase</th><th>Cidade</th><th>Bairro</th><th>Linha</th><th>UH</th></tr></thead><tbody>${S.emp.slice().sort((a, b) => a.nome.localeCompare(b.nome, "pt")).map(e => `<tr><td><a href="#/l/${e.lista}">${esc(e.nome)}</a></td><td>${e.empresa === "gadens" ? "Gadens" : "Make It"}</td><td>${esc(e.faseNome || "—")}</td><td>${esc(e.cidade || "—")}</td><td>${e.bairro ? esc(e.bairro) : '<span class="muted">—</span>'}</td><td>${esc(e.linha || "—")}</td><td>${e.uh ?? "—"}</td></tr>`).join("")}</tbody></table></div>`;
+  } else if (c.id === "dias") {
+    const fer = await feriados();
+    corpo.innerHTML = `<p class="cap">Feriados e dias não úteis usados pelo motor do cronograma (sábados e domingos já contam). Para incluir ou importar da API de feriados, use por enquanto <a href="/analise.html#calendario">a página de dias não úteis</a>.</p><div class="tabela-s"><table class="fl"><thead><tr><th>Data</th><th>Nome</th><th>Vale para</th><th>Origem</th></tr></thead><tbody>${fer.map(f => `<tr><td>${br(f.ini)}${f.fim && f.fim !== f.ini ? " a " + br(f.fim) : ""}</td><td>${esc(f.nome || "")}</td><td>${({ ambas: "Make It e Gadens", makeit: "Make It", gadens: "Gadens" })[f.abrangencia] || esc(f.abrangencia || "")}</td><td class="muted">${esc(f.origem || "manual")}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Nenhum dia cadastrado.</td></tr>`}</tbody></table></div>`;
+  } else {
+    corpo.innerHTML = `<div class="vazio-card"><h2>${esc(c.nome)}</h2><p>${c.id === "rotinas" ? "Como funcionam a rotina diária, os snapshots semanais e a fila do Registro de Desvios, com a lista de snapshots guardados." : "O que mudou em cada versão do aplicativo."}</p><p class="cap">Chega no pacote de Configurações.</p></div>`;
+  }
+}
+
+/* ---------- início ---------- */
 $("#eu").onclick = () => editarPerfil(false);
 (async () => {
   try { [S.eu, S.usuarios, S.est] = await Promise.all([api("/perfil"), api("/usuarios"), api("/estrutura")]); }
   catch (e) { $("#conteudo").innerHTML = `<p class="msg err" style="margin:22px">${e.status === 401 ? "Acesso não autorizado: entre pelo Cloudflare Access com um e-mail autorizado." : "Não foi possível abrir o aplicativo: " + esc(e.message)}</p>`; return; }
-  renderEu(); renderLateral();
+  S.emp = await api("/empreendimentos").catch(() => []);
+  renderEu(); aplicarFixa(); ligarBusca(); ligarCalendario();
   if (!S.eu.perfil) editarPerfil(true);
   aplicarRota();
 })();

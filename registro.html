@@ -448,6 +448,8 @@ html,body{overflow-x:clip}
 .emp-head.fixo .nav .btn{transform:scale(.85)}
 .tablecard th{top:calc(var(--tb-h,52px) + var(--eh-h,0px) + env(safe-area-inset-top,0px))}
 
+.emb #bot,.emb #voltar{display:none!important}
+.emb body{padding-bottom:16px}
 </style>
 
 <header class="toolbar">
@@ -601,6 +603,15 @@ function paintCompany(animate){const root=document.documentElement;root.dataset.
 /* Na área da GPI (gpi.grupogadens.workers.dev), o Cloudflare Access identifica a pessoa e os registros
    vão sozinhos ao ClickUp: ficam numa fila no servidor (D1) e o Worker cria as tarefas em segundo plano. */
 const NA_GPI=/\.workers\.dev$/.test(location.hostname)||(location.hostname==="localhost"&&/^878\d$/.test(location.port));
+/* Na área da GPI o Registro abre dentro do aplicativo (com a barra lateral): o endereço direto leva para lá. */
+const EMB=window.top!==window;
+const REDIR=NA_GPI&&!EMB;
+if(REDIR){const q=new URLSearchParams(location.search);location.replace("/#/registro"+(q.get("lista")?"/"+(CO[q.get("co")]?q.get("co"):co)+"/"+q.get("lista")+(q.get("etapa")?"/"+q.get("etapa"):""):""));}
+if(EMB){document.documentElement.classList.add("emb");
+  addEventListener("storage",e=>{if(e.key==="dash-tema"&&(e.newValue==="dark"||e.newValue==="light"))document.documentElement.dataset.theme=e.newValue;});
+  addEventListener("message",e=>{if(e.origin!==location.origin||e.data?.gpi!=="registro")return;const {co:k,lista,etapa}=e.data;
+    if(k&&k!==co){LINK=lista?{lista,etapa:etapa||null}:null;setCompany(k);return;}
+    if(lista&&lists.some(l=>l.id===lista)){selectList(lista);if(etapa&&data[lista]?.etapas?.some(x=>x.id===etapa))openEtapa(etapa);}});}
 let GPI_EU=null;
 async function boot(){mcp=null;db=null;updFila();
   if(NA_GPI){
@@ -1162,7 +1173,7 @@ function renderFila(){const fila=lerFila(),body=$("#shBody");
 $("#filaBtn").addEventListener("click",abreFila);
 addEventListener("storage",ev=>{if(ev.key===FILA_K)updFila();});
 addEventListener("beforeunload",ev=>{const f=lerFila();if(f.some(x=>!x.baixado&&(!NA_GPI||!x.srv||x.srv==="erro"||x.srv==="recusado"))){ev.preventDefault();ev.returnValue="";}});
-boot();
+if(!REDIR)boot();
 })();
 </script>
 

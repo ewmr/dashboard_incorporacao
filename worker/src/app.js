@@ -257,3 +257,35 @@ export async function historicoAlteracoes(db, { tarefa, lista, limite = 200 }) {
     : await db.prepare("SELECT * FROM alteracoes WHERE lista = ? ORDER BY id DESC LIMIT ?").bind(lista, limite).all();
   return results;
 }
+
+/* ---------- empreendimentos: dados do painel (dados.json, publicado pela rotina diária) ---------- */
+/* fase tática (EP, AP...) e estratégica (agrupamento da gaveta de cronogramas), como no Painel de Controle */
+export const FASE_TATICA = { DUE: "Due Diligence", EP: "Estudo Preliminar", AP: "Anteprojeto", ALV: "Aprovação / Alvará", LAN: "Liberação p/ Lançamento", LIB: "Liberação para Obra", OBR: "Em obra", ENT: "Entrega" };
+export const faseEstrategica = f => !f ? null : f === "DUE" ? "DUE" : ["EP", "AP", "ALV", "LAN"].includes(f) ? "DEV" : f;
+
+/* "Rua X, 362, Portão, Curitiba - PR, 81320" -> "Portão" (a parte antes de "Cidade - UF") */
+export function bairroDoEndereco(end, cidade) {
+  const p = String(end || "").split(",").map(s => s.trim()).filter(Boolean);
+  const i = p.findIndex(s => /\s-\s?[A-Z]{2}$/.test(s) || (cidade && s.toLowerCase().startsWith(cidade.toLowerCase())));
+  const b = i > 0 ? p[i - 1] : null;
+  return b && !/^\d/.test(b) && !/^(rua|av|avenida|r\.|al\.|alameda|rodovia|estrada)\b/i.test(b) ? b : null;
+}
+
+export function empreendimentosDoPainel(dados) {
+  return (dados?.empreendimentos || []).filter(e => e.lista_id).map(e => {
+    const vig = (e.viabilidades || []).find(v => v.situacao === "Vigente") || (e.viabilidades || []).at(-1);
+    return {
+      lista: String(e.lista_id), nome: e.nome, sigla: e.sigla || null, empresa: /gadens/i.test(e.incorporadora || "") ? "gadens" : "makeit",
+      cidade: e.cidade || null, bairro: e.bairro || bairroDoEndereco(e.endereco, e.cidade), linha: e.linha || null,
+      uh: vig?.unidades ? Math.round(vig.unidades) : null, fase: e.fase || null, faseNome: FASE_TATICA[e.fase] || null, grupo: faseEstrategica(e.fase),
+    };
+  });
+}
+
+export async function empreendimentos(fonte, { fresco = false } = {}) {
+  return emCache("empreendimentos-v1", 900, fresco, async () => {
+    const r = await fetch(fonte + "/dados.json", { cf: { cacheTtl: 300 } });
+    if (!r.ok) throw new Error("dados do painel indisponíveis (HTTP " + r.status + ")");
+    return empreendimentosDoPainel(await r.json());
+  });
+}

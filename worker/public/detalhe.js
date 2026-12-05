@@ -169,7 +169,7 @@ async function direita(aba, t, m) {
     return;
   }
   const co = S.lista.info.empresa === "gadens" ? "gadens" : "makeit", r = raiz(t, m);
-  const novo = `/registro?co=${co}&lista=${encodeURIComponent(S.lista.lista.id)}&etapa=${encodeURIComponent(r.id)}`;
+  const novo = `#/registro/${co}/${encodeURIComponent(S.lista.lista.id)}/${encodeURIComponent(r.id)}`;
   c.innerHTML = `<a class="btn primary" href="${novo}" style="text-align:center">Registrar desvio nesta Etapa</a><p class="empty">Lendo os registros…</p>`;
   const dados = await registros(co);
   if (S.tarefa !== t.id || !$("#dCorpo")) return;
