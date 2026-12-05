@@ -160,8 +160,8 @@ async function direita(aba, t, m) {
     c.innerHTML = `<p class="empty">Lendo as alterações feitas pela área da GPI…</p>`;
     const hs = await api(`/alteracoes?tarefa=${encodeURIComponent(t.id)}`).catch(() => null);
     if (S.tarefa !== t.id || !$("#dCorpo")) return;
-    const CAMPO = { ini: "Início", fim: "Término", predecessoras: "Predecessoras" };
-    const val = (cp, v) => (cp === "predecessoras" ? esc(v || "—") : brc(v));
+    const CAMPO = { ini: "Início", fim: "Término", predecessoras: "Predecessoras", status: "Status", duracao: "Duração" };
+    const val = (cp, v) => (cp === "ini" || cp === "fim" ? brc(v) : esc(v || "—"));
     c.innerHTML = (hs?.length ? `<p class="cap">Gravadas pela área da GPI (Gantt):</p>` + hs.map(h => `<div class="reg" style="--c:${h.ok ? "var(--green)" : "var(--red)"}">
         <div class="l1"><b>${br(h.em.slice(0, 10))}</b>${esc(CAMPO[h.campo] || h.campo)}<span class="cap">${esc(nomeDe(h.email))}${h.motivo !== "direta" ? " · em cascata" : ""}</span></div>
         <div class="cap">${val(h.campo, h.antes)} → <b>${val(h.campo, h.depois)}</b>${h.ok ? " · conferido no ClickUp" : " · não conferiu" + (h.erro ? ": " + esc(h.erro) : "")}</div></div>`).join("")
