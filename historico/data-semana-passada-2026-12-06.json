@@ -1,0 +1,13 @@
+{
+ "data": "2026-12-06",
+ "simulacao": false,
+ "etapas_lidas": 682,
+ "ja_certas": 682,
+ "gravadas": 0,
+ "a_gravar": 0,
+ "fora_do_teto": 0,
+ "falhas": [],
+ "listas_ignoradas_tarefas": 7,
+ "chamadas": 8,
+ "alteracoes": []
+}
