@@ -1,6 +1,8 @@
-/* Detalhe da tarefa: propriedades, vínculos, todos os campos personalizados, subtarefas e desvios registrados. */
-import { S, navegar, api, nomeDe } from "./aplicativo.js";
-import { esc, br, brc, sig, tip, curto, fechada, avatares, valorCampo, C, lbDe, hoje } from "./campos.js";
+/* Detalhe da tarefa: propriedades (editáveis nas listas liberadas), vínculos, campos personalizados, subtarefas,
+   comentários, desvios registrados e histórico. */
+import { S, navegar, api, nomeDe, toast } from "./aplicativo.js";
+import { editavel, abrirEditor, nomeCampoHist, podeEditar } from "./edicao.js";
+import { esc, br, brc, sig, tip, curto, fechada, avatares, avatar, valorCampo, C, lbDe, hoje } from "./campos.js";
 import { lerPredecessoras, difDias, diaDeMs } from "./motor.js";
 
 const $ = s => document.querySelector(s);
@@ -13,7 +15,8 @@ const ICO = {
   tag: '<svg viewBox="0 0 16 16"><path d="M2.5 2.5h5l6 6-5 5-6-6z"/><circle cx="5.5" cy="5.5" r="1"/></svg>',
   setor: '<svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/></svg>',
 };
-const prop = (ico, nome, html) => `<div class="prop"><span>${ICO[ico] || ""}${esc(nome)}</span><span>${html}</span></div>`;
+/* propriedade; com `ed` (coluna editável) o valor vira um botão que abre o editor */
+const prop = (ico, nome, html, ed) => `<div class="prop"><span>${ICO[ico] || ""}${esc(nome)}</span>${ed && editavel(ed) ? `<span class="edv" data-ed="${esc(ed)}" role="button" tabindex="0">${html}</span>` : `<span>${html}</span>`}</div>`;
 const vazio = '<span class="muted">—</span>';
 
 /* ---------- desvios do Registro (mesmos arquivos que o registro.html lê) ---------- */
@@ -35,10 +38,12 @@ export function abrirDetalhe(id, manterAba) {
   const m = S.lista.m, t = m.porId.get(id);
   if (!t) { fecharDetalhe(); return; }
   const abaAnt = manterAba ? $("#det .det-r .aba[aria-selected=true]")?.dataset.a : null;
+  const rolagem = manterAba && $("#det")?.dataset.id === id ? [$("#det .det-l")?.scrollTop || 0, $("#dCorpo")?.scrollTop || 0] : null;
   S.tarefa = id;
   document.querySelectorAll("tr.e").forEach(x => x.classList.toggle("sel", x.dataset.id === id));
   let el = $("#det");
   if (!el) { el = document.createElement("div"); el.id = "det"; document.body.append(el); }
+  el.dataset.id = id;
   const pai = t.pai && m.porId.get(t.pai), avo = pai?.pai && m.porId.get(pai.pai);
   const ehEtapa = !pai;
   // navegação entre Etapas na ordem da lista que está na tela
@@ -60,7 +65,8 @@ export function abrirDetalhe(id, manterAba) {
       <div class="det-l">${esquerda(t, m, ehEtapa)}</div>
       <aside class="det-r">
         <nav class="abas" role="tablist">
-          <button class="aba" role="tab" data-a="desvios" aria-selected="true">Desvios</button>
+          <button class="aba" role="tab" data-a="coment" aria-selected="true">Comentários</button>
+          <button class="aba" role="tab" data-a="desvios" aria-selected="false">Desvios</button>
           <button class="aba" role="tab" data-a="hist" aria-selected="false">Histórico</button>
         </nav>
         <div class="corpo" id="dCorpo"></div>
@@ -72,10 +78,15 @@ export function abrirDetalhe(id, manterAba) {
   el.querySelector("#dProx").onclick = () => prox && navegar({ tarefa: prox });
   el.querySelector("#dCopia").onclick = ev => { navigator.clipboard?.writeText(t.id); ev.currentTarget.textContent = "Copiado"; setTimeout(() => { const b = $("#dCopia"); if (b) b.textContent = t.id; }, 1200); };
   el.querySelectorAll("[data-ir]").forEach(a => a.onclick = ev => { ev.preventDefault(); navegar({ tarefa: a.dataset.ir }); });
+  el.querySelectorAll("[data-ed]").forEach(x => {
+    x.onclick = ev => { ev.stopPropagation(); abrirEditor(x, t.id, x.dataset.ed); };
+    x.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); x.click(); } };
+  });
   el.querySelectorAll(".det-r .aba").forEach(b => b.onclick = () => { el.querySelectorAll(".det-r .aba").forEach(x => x.setAttribute("aria-selected", x === b)); direita(b.dataset.a, t, m); });
-  const aba = abaAnt || "desvios";
+  const aba = abaAnt || "coment";
   el.querySelectorAll(".det-r .aba").forEach(x => x.setAttribute("aria-selected", x.dataset.a === aba));
   direita(aba, t, m);
+  if (rolagem) { el.querySelector(".det-l").scrollTop = rolagem[0]; const c = el.querySelector("#dCorpo"); if (c) c.scrollTop = rolagem[1]; }
 }
 const raiz = (t, m) => { let r = t; while (r.pai && m.porId.has(r.pai)) r = m.porId.get(r.pai); return r; };
 const descendentes = (id, m) => (m.filhos.get(id) || []).flatMap(f => [f, ...descendentes(f, m)]);
@@ -89,14 +100,14 @@ function esquerda(t, m, ehEtapa) {
     <h2 class="det-tit">${esc(curto(t.nome))}</h2>
     ${curto(t.nome) !== t.nome ? `<p class="cap" style="margin:-12px 0 0">${esc(t.nome)}</p>` : ""}
     <div class="props">
-      ${prop("status", "Status", `<span class="st" style="--c:${esc(t.status.cor || "#8E8E93")}">${esc(t.status.nome)}</span>`)}
-      ${prop("pessoa", "Responsáveis", avatares(t.responsaveis) + (t.responsaveis.length ? ` <span class="cap">${esc(t.responsaveis.map(p => p.nome).join(", "))}</span>` : ""))}
+      ${prop("status", "Status", `<span class="st" style="--c:${esc(t.status.cor || "#8E8E93")}">${esc(t.status.nome)}</span>`, "status")}
+      ${prop("pessoa", "Responsáveis", avatares(t.responsaveis) + (t.responsaveis.length ? ` <span class="cap">${esc(t.responsaveis.map(p => p.nome).join(", "))}</span>` : ""), "responsaveis")}
       ${prop("data", "Início", t.ini ? `<span class="dt">${br(t.ini)}</span>` : vazio)}
       ${prop("data", "Término", t.fim ? `<span class="dt${t.fim < hoje() && !fechada(t) ? " venc" : ""}">${br(t.fim)}</span>` : vazio)}
       ${prop("dur", "Duração", t.ini && t.fim ? `<span class="n">${difDias(t.ini, t.fim) + 1} dias corridos</span>${t.campos[C.duracao] ? ` <span class="cap">(campo: ${esc(t.campos[C.duracao])})</span>` : ""}` : vazio)}
       ${prop("lb", "LB (término)", lb ? `<span class="dt">${br(lb)}</span> ${dlb == null ? "" : `<span class="chip ${dlb > 0 ? "late" : dlb < 0 ? "ok" : "mute"}" data-tip="Término atual em relação à linha de base">${sig(dlb)}</span>`}` : `<span class="muted">sem LB</span>`)}
-      ${prop("tag", "Etiquetas", t.etiquetas.map(g => `<span class="tg" style="--c:${esc(g.bg || "#8E8E93")}">${esc(g.nome)}</span>`).join(" ") || vazio)}
-      ${setor ? prop("setor", setor.nome, valorCampo(setor, t.campos[setor.id], m.porId) || vazio) : ""}
+      ${prop("tag", "Etiquetas", t.etiquetas.map(g => `<span class="tg" style="--c:${esc(g.bg || "#8E8E93")}">${esc(g.nome)}</span>`).join(" ") || vazio, "etiquetas")}
+      ${setor ? prop("setor", setor.nome, valorCampo(setor, t.campos[setor.id], m.porId) || vazio, "c:" + setor.id) : ""}
     </div>`;
 
   h += vinculos(t, m);
@@ -105,8 +116,11 @@ function esquerda(t, m, ehEtapa) {
 
   // todos os campos personalizados, inclusive os vazios (o que está vazio também é informação)
   const cs = m.campos.filter(c => c.tipo !== "multi_key");
+  const ro = podeEditar() ? cs.filter(c => !editavel("c:" + c.id)).length : 0;
   h += `<section class="sec"><div class="sec-h"><h3>Campos personalizados</h3><span class="n">${cs.filter(c => valorCampo(c, t.campos[c.id], m.porId) != null).length} de ${cs.length} preenchidos</span></div>
-    <div class="campos">${cs.map(c => { const v = valorCampo(c, t.campos[c.id], m.porId); return `<div class="campo${v == null ? " vazio" : ""}"><span data-tip="${tip(c.nome, c.tipo)}">${esc(c.nome)}</span><span>${v ?? "—"}</span></div>`; }).join("")}</div></section>`;
+    <div class="campos">${cs.map(c => { const v = valorCampo(c, t.campos[c.id], m.porId), ed = editavel("c:" + c.id);
+      return `<div class="campo${v == null ? " vazio" : ""}"><span data-tip="${tip(c.nome, c.tipo, podeEditar() && !ed ? "Somente leitura no aplicativo" : "")}">${podeEditar() && !ed ? '<i class="cad" aria-hidden="true"></i>' : ""}${esc(c.nome)}</span>${ed ? `<span class="edv" data-ed="c:${esc(c.id)}" role="button" tabindex="0">${v ?? (c.tipo === "checkbox" ? "☐" : "—")}</span>` : `<span>${v ?? "—"}</span>`}</div>`; }).join("")}</div>
+    ${ro ? `<p class="cap" style="margin:6px 0 0">${ro} campo(s) com cadeado são só de leitura aqui: linha de base, código, fórmulas, pessoas, campos mantidos pela rotina e os do Gantt (predecessoras e duração).</p>` : ""}</section>`;
   return h;
 }
 
@@ -160,14 +174,15 @@ async function direita(aba, t, m) {
     c.innerHTML = `<p class="empty">Lendo as alterações feitas pela área da GPI…</p>`;
     const hs = await api(`/alteracoes?tarefa=${encodeURIComponent(t.id)}`).catch(() => null);
     if (S.tarefa !== t.id || !$("#dCorpo")) return;
-    const CAMPO = { ini: "Início", fim: "Término", predecessoras: "Predecessoras", status: "Status", duracao: "Duração" };
-    const val = (cp, v) => (cp === "ini" || cp === "fim" ? brc(v) : esc(v || "—"));
-    c.innerHTML = (hs?.length ? `<p class="cap">Gravadas pela área da GPI (Gantt):</p>` + hs.map(h => `<div class="reg" style="--c:${h.ok ? "var(--green)" : "var(--red)"}">
-        <div class="l1"><b>${br(h.em.slice(0, 10))}</b>${esc(CAMPO[h.campo] || h.campo)}<span class="cap">${esc(nomeDe(h.email))}${h.motivo !== "direta" ? " · em cascata" : ""}</span></div>
-        <div class="cap">${val(h.campo, h.antes)} → <b>${val(h.campo, h.depois)}</b>${h.ok ? " · conferido no ClickUp" : " · não conferiu" + (h.erro ? ": " + esc(h.erro) : "")}</div></div>`).join("")
+    const val = (cp, v) => (cp === "ini" || cp === "fim" || /^\d{4}-\d{2}-\d{2}$/.test(v || "") ? brc(v) : esc(v || "—"));
+    c.innerHTML = (hs?.length ? `<p class="cap">Gravadas pela área da GPI:</p>` + hs.map(h => `<div class="reg" style="--c:${h.ok ? "var(--green)" : "var(--red)"}">
+        <div class="l1"><b>${br(diaDeMs(Date.parse(h.em)))}</b>${esc(nomeCampoHist(h.campo))}<span class="cap">${esc(nomeDe(h.email))}${h.motivo !== "direta" ? " · em cascata" : ""}</span></div>
+        <div class="cap">${h.campo === "comentario" ? `“${esc((h.depois || "").slice(0, 140))}${(h.depois || "").length > 140 ? "…" : ""}”`
+          : h.campo === "etiqueta" || h.campo === "responsavel" ? `<b>${esc(h.depois)}</b>` : `${val(h.campo, h.antes)} → <b>${val(h.campo, h.depois)}</b>`}${h.campo === "comentario" ? "" : h.ok ? " · conferido no ClickUp" : " · não conferiu" + (h.erro ? ": " + esc(h.erro) : "")}</div></div>`).join("")
       : hs ? `<p class="empty">Nenhuma alteração feita pela área da GPI nesta tarefa.</p>` : `<p class="msg err">Não foi possível ler o histórico.</p>`) + fixo;
     return;
   }
+  if (aba === "coment") return painelComentarios(c, t);
   const co = S.lista.info.empresa === "gadens" ? "gadens" : "makeit", r = raiz(t, m);
   const novo = `#/registro/${co}/${encodeURIComponent(S.lista.lista.id)}/${encodeURIComponent(r.id)}`;
   c.innerHTML = `<a class="btn primary" href="${novo}" style="text-align:center">Registrar desvio nesta Etapa</a><p class="empty">Lendo os registros…</p>`;
@@ -188,4 +203,52 @@ async function direita(aba, t, m) {
           ${x.desc ? `<div>${esc(x.desc)}</div>` : ""}
           ${x.id ? `<a class="cap" href="https://app.clickup.com/t/${esc(x.id)}" target="_blank" rel="noopener">Ver o registro no ClickUp ↗</a>` : ""}</div>`;
       }).join("")}`;
+}
+
+/* ---------- comentários (lidos do ClickUp; escritos pelo aplicativo nas listas liberadas) ---------- */
+const COM = new Map(); // tarefa -> comentários já lidos (mostrados enquanto relê)
+const quando = ms => { if (!ms) return ""; const d = new Date(ms), dia = diaDeMs(ms), hh = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  return (dia === hoje() ? "hoje" : br(dia)) + " às " + hh; };
+const linkar = txt => esc(txt).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u.length > 60 ? u.slice(0, 57) + "…" : u}</a>`);
+
+function desenharComentarios(c, t, lista, erro) {
+  const pode = podeEditar();
+  const caixa = pode ? `<div class="com-novo"><textarea id="cTexto" rows="3" placeholder="Escreva um comentário (⌘/Ctrl + Enter envia)"></textarea>
+      <div class="com-acts"><span class="cap">Vai para o ClickUp com o seu nome.</span><button class="btn primary" id="cEnvia">Comentar</button></div></div>`
+    : `<p class="cap">Comentários só de leitura neste cronograma: a gravação está liberada apenas na lista de teste.</p>`;
+  const itens = lista == null ? `<p class="empty">Lendo os comentários no ClickUp…</p>`
+    : !lista.length ? `<p class="empty">Nenhum comentário nesta tarefa.</p>`
+    : lista.map(x => `<div class="com"><div class="com-h">${avatar(x.autor)}<b>${esc(x.autor.nome)}</b>${x.peloApp ? '<span class="pill">pela área da GPI</span>' : ""}<span class="cap">${esc(quando(x.em))}</span></div>
+        <div class="com-t">${linkar(x.texto)}</div>${x.respostas ? `<a class="cap" href="${esc(t.url)}" target="_blank" rel="noopener">${x.respostas} resposta(s) no ClickUp ↗</a>` : ""}</div>`).join("");
+  const rascunho = c.querySelector("#cTexto")?.value || "";
+  c.innerHTML = caixa + (erro ? `<p class="msg err">${esc(erro)}</p>` : "") + `<div class="coms">${itens}</div>`;
+  const ta = c.querySelector("#cTexto"), bt = c.querySelector("#cEnvia");
+  if (!ta) return;
+  ta.value = rascunho;
+  const envia = async () => {
+    const texto = ta.value.trim(); if (!texto) { ta.focus(); return; }
+    bt.disabled = ta.disabled = true; bt.textContent = "Enviando…";
+    try {
+      const r = await api("/comentarios", { method: "POST", body: JSON.stringify({ lista: S.lista.lista.id, tarefa: t.id, texto }) });
+      COM.set(t.id, r.comentarios); ta.value = "";
+      if (S.tarefa === t.id && document.body.contains(c)) desenharComentarios(c, t, r.comentarios);
+      toast("Comentário publicado no ClickUp.");
+    } catch (e) {
+      bt.disabled = ta.disabled = false; bt.textContent = "Comentar";
+      toast("Não publicou: " + e.message);
+    }
+  };
+  bt.onclick = envia;
+  ta.onkeydown = ev => { if (ev.key === "Enter" && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); envia(); } };
+}
+
+async function painelComentarios(c, t) {
+  desenharComentarios(c, t, COM.get(t.id) ?? null);
+  try {
+    const lista = await api(`/comentarios?tarefa=${encodeURIComponent(t.id)}`);
+    COM.set(t.id, lista);
+    if (S.tarefa === t.id && document.body.contains(c) && $("#det .det-r .aba[aria-selected=true]")?.dataset.a === "coment") desenharComentarios(c, t, lista);
+  } catch (e) {
+    if (S.tarefa === t.id && document.body.contains(c)) desenharComentarios(c, t, COM.get(t.id) || [], "Não foi possível ler os comentários: " + e.message);
+  }
 }

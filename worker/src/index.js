@@ -106,6 +106,36 @@ async function rotear(request, url, env, ctx, email) {
       const { status, ...corpo } = r;
       return resp(corpo, status);
     }
+    /* opções dos seletores (etiquetas do espaço e membros) de um cronograma da estrutura */
+    const mo = p.match(/^\/api\/app\/lista\/(\d+)\/opcoes$/);
+    if (m === "GET" && mo) {
+      if (!App.listaNaEstrutura(await App.estrutura(env, { cliente: cu() }), mo[1])) return erro(404, "cronograma fora da estrutura do aplicativo");
+      return resp(await App.opcoesLista(env, mo[1], { cliente: cu(), fresco }));
+    }
+    /* edição geral (etiquetas, responsáveis, status, campos), só nas listas liberadas */
+    if (m === "POST" && p === "/api/app/edicao") {
+      const v = App.validarEdicao(await request.json().catch(() => null));
+      if (v.erro) return erro(400, v.erro);
+      if (!listaOk(v.lista)) return erro(403, "este cronograma ainda não está liberado para gravação");
+      const { status, ...corpo } = await App.aplicarEdicao(env, v, email, { cliente: cu() });
+      return resp(corpo, status);
+    }
+    /* comentários: leitura de tarefas dos cronogramas da estrutura; escrita só nas listas liberadas */
+    if (m === "GET" && p === "/api/app/comentarios") {
+      const tarefa = url.searchParams.get("tarefa") || "";
+      if (!/^[a-z0-9]+$/.test(tarefa)) return erro(400, "informe a tarefa");
+      const c = cu(), t = await c.get(`/task/${tarefa}`);
+      if (!App.listaNaEstrutura(await App.estrutura(env, { cliente: c }), String(t.list?.id || ""))) return erro(404, "tarefa fora dos cronogramas do aplicativo");
+      return resp(await App.comentarios(tarefa, { cliente: c }));
+    }
+    if (m === "POST" && p === "/api/app/comentarios") {
+      const v = App.validarComentario(await request.json().catch(() => null));
+      if (v.erro) return erro(400, v.erro);
+      if (!listaOk(v.lista)) return erro(403, "este cronograma ainda não está liberado para gravação");
+      const nome = (await App.perfil(env.DB, email))?.nome;
+      const { status, ...corpo } = await App.comentar(env, v, email, nome, { cliente: cu() });
+      return resp(corpo, status);
+    }
     if (m === "GET" && p === "/api/app/alteracoes") {
       const tarefa = url.searchParams.get("tarefa"), lista = url.searchParams.get("lista");
       if (!tarefa && !lista) return erro(400, "informe a tarefa ou a lista");
