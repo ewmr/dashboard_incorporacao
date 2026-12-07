@@ -1,6 +1,7 @@
 /* Visualização em Lista: só Etapas, agrupamento, ordenação, filtros e colunas configuráveis (inclusive campos personalizados). */
 import { S, menu, fecharMenu, mudouConfig, navegar } from "./aplicativo.js";
 import { esc, tip, curto, norm, fechada, celula, chave, colunasDisponiveis, PADRAO_COLUNAS, C, hoje, avatar } from "./campos.js";
+import { editavel, abrirEditor } from "./edicao.js";
 
 const $ = s => document.querySelector(s);
 const TRI = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.3 2.1 8.2 6l-3.9 3.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -61,7 +62,7 @@ export function renderLista() {
     if (rec) continue;
     for (const t of g.its.sort(cmp)) {
       const nSub = (m.filhos.get(t.id) || []).length;
-      corpo += `<tr class="e${S.tarefa === t.id ? " sel" : ""}" data-id="${t.id}"><td><span class="nmc">${barras(t.status.cor || "#8E8E93")}<span class="t" data-tip="${tip(t.nome)}">${esc(curto(t.nome))}</span>${nSub ? `<span class="sub" data-tip="${nSub} subtarefa(s)">↳ ${nSub}</span>` : ""}</span></td>${cols.map(c => `<td>${celula(c, t, m)}</td>`).join("")}</tr>`;
+      corpo += `<tr class="e${S.tarefa === t.id ? " sel" : ""}" data-id="${t.id}"><td><span class="nmc">${barras(t.status.cor || "#8E8E93")}<span class="t" data-tip="${tip(t.nome)}">${esc(curto(t.nome))}</span>${nSub ? `<span class="sub" data-tip="${nSub} subtarefa(s)">↳ ${nSub}</span>` : ""}</span></td>${cols.map(c => editavel(c, m) ? `<td class="ed" data-ed="${esc(c)}">${celula(c, t, m)}</td>` : `<td>${celula(c, t, m)}</td>`).join("")}</tr>`;
     }
   }
   $("#conteudo").innerHTML = `
@@ -77,7 +78,11 @@ export function renderLista() {
     <div class="tabela">${vis.length ? `<table class="fl"><thead><tr>${th("nome", "Etapa")}${cols.map(c => th(c, disp.get(c)?.nome || c)).join("")}</tr></thead><tbody>${corpo}</tbody></table>`
       : `<p class="empty" style="padding:22px">Nenhuma Etapa com estes filtros.</p>`}</div>`;
   const c = $("#conteudo");
-  c.querySelectorAll("tr.e").forEach(tr => tr.onclick = () => navegar({ tarefa: tr.dataset.id }));
+  c.querySelectorAll("tr.e").forEach(tr => tr.onclick = ev => {
+    const td = ev.target.closest("td.ed");
+    if (td && !ev.target.closest("a")) { ev.stopPropagation(); abrirEditor(td, tr.dataset.id, td.dataset.ed); return; }
+    navegar({ tarefa: tr.dataset.id });
+  });
   c.querySelectorAll("button.tri").forEach(b => b.onclick = ev => { ev.stopPropagation(); const k = b.dataset.g; cfg.recolhidos = cfg.recolhidos.includes(k) ? cfg.recolhidos.filter(x => x !== k) : [...cfg.recolhidos, k]; mudouConfig(); });
   c.querySelectorAll("th[data-col]").forEach(h => h.onclick = () => { const col = h.dataset.col; cfg.ordenar = { col, dir: cfg.ordenar.col === col ? -cfg.ordenar.dir : 1 }; mudouConfig(); });
   $("#bConc").onclick = () => { cfg.concluidas = !cfg.concluidas; mudouConfig(); };

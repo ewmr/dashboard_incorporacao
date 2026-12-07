@@ -252,3 +252,140 @@ test("cliente do ClickUp: status por PUT e campo de duração só quando liberad
   await assert.rejects(sem.campo("abc123", "dur1", "3du"), /não permitido/);
   await assert.rejects(cu.campo("abc123", CAMPOS.lbFim, "1"), /não permitido/);
 });
+
+/* ---------- edição geral (PR 3) ---------- */
+const DEFS = [
+  { id: "dd0001", name: "Dep. p/ Gantt", type: "drop_down", type_config: { options: [{ id: "o1", name: "Engenharia", orderindex: 0 }, { id: "o2", name: "Jurídico", orderindex: 1 }] } },
+  { id: "lb0001", name: "Pendências", type: "labels", type_config: { options: [{ id: "p1", label: "documentação" }, { id: "p2", label: "assinatura" }] } },
+  { id: "nu0001", name: "Área", type: "number" },
+  { id: "dt0001", name: "Protocolo em", type: "date" },
+  { id: "ck0001", name: "Marco", type: "checkbox" },
+  { id: "base01", name: "BASELINE_FIM", type: "date" },
+  { id: "cls001", name: "Classes datas Marco", type: "drop_down", type_config: { options: [] } },
+  { id: "fo0001", name: "Duração", type: "formula" },
+  { id: CAMPOS.lbFim, name: "🗓️ LB data de término", type: "date" },
+  { id: CAMPOS.semanaPassada, name: "Data Semana Passada", type: "date" },
+  { id: CAMPOS.predecessoras, name: "🔗 Predecessoras", type: "short_text" },
+];
+const defDe = id => App.campoDef(DEFS.find(d => d.id === id));
+
+test("campoEditavel: só tipos simples e nunca LB, BASELINE, Classes, código, rotina e campos do Gantt", () => {
+  const ed = DEFS.map(App.campoDef).filter(d => App.campoEditavel(d, { CAMPO_DURACAO: "x" })).map(d => d.id);
+  assert.deepEqual(ed, ["dd0001", "lb0001", "nu0001", "dt0001", "ck0001"]);
+});
+
+test("valorParaClickUp converte cada tipo e textoDoCampo lê de volta na mesma forma", () => {
+  const dd = defDe("dd0001");
+  assert.deepEqual(App.valorParaClickUp(dd, "o2"), { valor: "o2", texto: "Jurídico" });
+  assert.equal(App.textoDoCampo(dd, 1), "Jurídico", "o ClickUp devolve a posição da opção");
+  assert.ok(App.valorParaClickUp(dd, "zz").erro);
+  const lb = defDe("lb0001");
+  assert.deepEqual(App.valorParaClickUp(lb, ["p2", "p1", "p2"]).texto, App.textoDoCampo(lb, ["p1", "p2"]));
+  assert.equal(App.valorParaClickUp(defDe("nu0001"), "1.234,5").valor, 1234.5);
+  assert.ok(App.valorParaClickUp(defDe("nu0001"), "abc").erro);
+  const dt = App.valorParaClickUp(defDe("dt0001"), "2027-01-15");
+  assert.equal(diaDeMs(dt.valor), "2027-01-15");
+  assert.equal(dt.semHorario, true);
+  assert.equal(App.textoDoCampo(defDe("dt0001"), String(dt.valor)), "2027-01-15");
+  assert.deepEqual(App.valorParaClickUp(defDe("ck0001"), true), { valor: true, texto: "sim" });
+  assert.deepEqual(App.valorParaClickUp(defDe("nu0001"), ""), { valor: null, texto: "" });
+});
+
+test("validarEdicao exige a versão lida para status e campos, mas não para etiquetas e responsáveis", () => {
+  const ok = op => App.validarEdicao({ lista: "1", tarefa: "a1", op });
+  assert.equal(ok({ tipo: "etiqueta", acao: "add", nome: "prioridade" }).erro, undefined);
+  assert.equal(ok({ tipo: "responsavel", acao: "rem", id: 7 }).erro, undefined);
+  assert.ok(ok({ tipo: "status", nome: "em aberto" }).erro);
+  assert.ok(ok({ tipo: "responsavel", acao: "add", id: "x" }).erro);
+  assert.ok(ok({ tipo: "apagar" }).erro);
+  assert.ok(App.validarEdicao({ lista: "1", tarefa: "A-1", base: "1", op: { tipo: "status", nome: "x" } }).erro);
+});
+
+/* ClickUp falso para a edição geral: uma tarefa, campos, etiquetas do espaço e membros */
+function clickupEdicao(tarefa) {
+  const t = structuredClone(tarefa), escritas = [];
+  return {
+    escritas, t, chamadas: 0,
+    get: async c => {
+      if (c === `/task/${t.id}`) return structuredClone(t);
+      if (c.endsWith("/field")) return { fields: DEFS };
+      if (c.endsWith("/member")) return { members: [{ id: 7, username: "Lidia" }, { id: 9, username: "Rafael" }] };
+      if (c.includes("/tag")) return { tags: [{ name: "prioridade" }] };
+      return { name: "Teste", statuses: [{ status: "em aberto" }, { status: "em progresso" }], space: { id: "55" } };
+    },
+    put: async (c, corpo) => { escritas.push({ c, corpo }); if (corpo.status) t.status = { status: corpo.status }; if (corpo.assignees?.add) t.assignees.push(...corpo.assignees.add.map(id => ({ id }))); if (corpo.assignees?.rem) t.assignees = t.assignees.filter(a => !corpo.assignees.rem.includes(a.id)); t.date_updated = "999"; },
+    campoLivre: async (id, campo, valor, op) => { escritas.push({ campo, valor, op }); t.custom_fields = [...(t.custom_fields || []).filter(c => c.id !== campo), { id: campo, value: valor }]; t.date_updated = "999"; },
+    etiqueta: async (id, nome, por) => { escritas.push({ nome, por }); t.tags = por ? [...t.tags, { name: nome }] : t.tags.filter(g => g.name !== nome); },
+    comentar: async (id, texto) => { escritas.push({ texto }); },
+  };
+}
+const TE = { id: "a1", name: "Tarefa A", list: { id: "1" }, date_updated: "100", status: { status: "em aberto" }, assignees: [{ id: 7, username: "Lidia" }], tags: [], custom_fields: [{ id: "dd0001", value: 0 }] };
+const ed = (op, base = "100") => App.validarEdicao({ lista: "1", tarefa: "a1", base, op });
+const dbUm = () => { const gravados = []; return { gravados, prepare: sql => ({ bind: (...a) => ({ run: async () => gravados.push(a) }) }) }; };
+
+test("aplicarEdicao grava campo, confere relendo e registra no D1", async () => {
+  const cu = clickupEdicao(TE), db = dbUm();
+  const r = await App.aplicarEdicao({}, ed({ tipo: "campo", campo: "dd0001", valor: "o2" }), "eu@x", { cliente: cu, db });
+  assert.equal(r.status, 200);
+  assert.equal(r.registro.antes, "Engenharia");
+  assert.equal(r.registro.depois, "Jurídico");
+  assert.equal(db.gravados.length, 1);
+  assert.equal(db.gravados[0][6], "c:dd0001");
+  assert.equal(r.tarefa.campos.dd0001, "o2");
+});
+
+test("aplicarEdicao recusa campo protegido, conflito de versão e tarefa de outra lista, sem gravar", async () => {
+  const cu = clickupEdicao(TE), db = dbUm();
+  assert.equal((await App.aplicarEdicao({}, ed({ tipo: "campo", campo: "base01", valor: "2027-01-01" }), "eu@x", { cliente: cu, db })).status, 403);
+  assert.equal((await App.aplicarEdicao({}, ed({ tipo: "campo", campo: CAMPOS.lbFim, valor: "2027-01-01" }), "eu@x", { cliente: cu, db })).status, 403);
+  assert.equal((await App.aplicarEdicao({}, ed({ tipo: "campo", campo: "dd0001", valor: "o2" }, "50"), "eu@x", { cliente: cu, db })).status, 409);
+  const outra = App.validarEdicao({ lista: "2", tarefa: "a1", base: "100", op: { tipo: "status", nome: "em progresso" } });
+  assert.equal((await App.aplicarEdicao({}, outra, "eu@x", { cliente: cu, db })).status, 400);
+  assert.equal((await App.aplicarEdicao({}, ed({ tipo: "status", nome: "inventado" }), "eu@x", { cliente: cu, db })).status, 400);
+  assert.equal(cu.escritas.length, 0);
+  assert.equal(db.gravados.length, 0);
+});
+
+test("aplicarEdicao: etiqueta do espaço, responsável com acesso, status da lista", async () => {
+  const cu = clickupEdicao(TE), db = dbUm();
+  assert.equal((await App.aplicarEdicao({}, ed({ tipo: "etiqueta", acao: "add", nome: "inventada" }, null), "eu@x", { cliente: cu, db })).status, 400);
+  assert.equal((await App.aplicarEdicao({}, ed({ tipo: "etiqueta", acao: "add", nome: "Prioridade" }, null), "eu@x", { cliente: cu, db })).status, 200);
+  assert.equal((await App.aplicarEdicao({}, ed({ tipo: "responsavel", acao: "add", id: 99 }, null), "eu@x", { cliente: cu, db })).status, 400);
+  const r = await App.aplicarEdicao({}, ed({ tipo: "responsavel", acao: "add", id: 9 }, null), "eu@x", { cliente: cu, db });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.tarefa.responsaveis.map(p => p.id), [7, 9]);
+  const st = await App.aplicarEdicao({}, ed({ tipo: "status", nome: "EM PROGRESSO" }, "999"), "eu@x", { cliente: cu, db });
+  assert.equal(st.status, 200);
+  assert.deepEqual(cu.escritas.at(-1).corpo, { status: "em progresso" }, "usa o nome do status da lista");
+});
+
+test("comentários: marca de autoria do aplicativo vai e volta", async () => {
+  const txt = App.textoComentario("Eduardo Rosa", "Linha 1\nLinha 2");
+  const c = App.comentarioApp({ id: 5, comment_text: txt, user: { username: "Token GPI" }, date: "1700000000000" });
+  assert.equal(c.autor.nome, "Eduardo Rosa");
+  assert.equal(c.peloApp, true);
+  assert.equal(c.texto, "Linha 1\nLinha 2");
+  const d = App.comentarioApp({ id: 6, comment_text: "direto", user: { username: "Lidia" } });
+  assert.deepEqual([d.autor.nome, d.peloApp], ["Lidia", false]);
+  assert.ok(App.validarComentario({ lista: "1", tarefa: "a1", texto: "  " }).erro);
+  assert.ok(App.validarComentario({ lista: "1", tarefa: "a1", texto: "x".repeat(4001) }).erro);
+});
+
+test("cliente do ClickUp: edição geral recusa campos travados e responsáveis malformados", async () => {
+  const chamadas = [];
+  const fetchFn = async (url, op) => { chamadas.push({ url, op }); return new Response("{}", { status: 200 }); };
+  const cu = new ClickUp("tk", { fetchFn, dormir: async () => {}, camposGravaveis: ["dur000"] });
+  for (const id of [CAMPOS.lbFim, CAMPOS.codigo, CAMPOS.semanaPassada, CAMPOS.predecessorasLeitura, CAMPOS.predecessoras, "dur000"])
+    await assert.rejects(cu.campoLivre("abc", id, "x"), /não permitido/);
+  await cu.campoLivre("abc", "campo01", null);
+  assert.equal(chamadas.at(-1).op.method, "DELETE");
+  await cu.campoLivre("abc", "campo01", 1700000000000, { semHorario: true });
+  assert.deepEqual(JSON.parse(chamadas.at(-1).op.body), { value: 1700000000000, value_options: { time: false } });
+  await assert.rejects(cu.put("/task/abc", { assignees: { add: ["7"] } }), /responsáveis inválidos/);
+  await assert.rejects(cu.put("/task/abc", { assignees: { set: [7] } }), /responsáveis inválidos/);
+  await cu.put("/task/abc", { assignees: { add: [7], rem: [9] } });
+  await cu.etiqueta("abc", "inc - jurídico", true);
+  assert.match(chamadas.at(-1).url, /\/task\/abc\/tag\/inc%20-%20jur%C3%ADdico$/);
+  await cu.comentar("abc", "oi");
+  assert.equal(JSON.parse(chamadas.at(-1).op.body).notify_all, false);
+});

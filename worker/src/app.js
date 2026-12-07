@@ -2,9 +2,9 @@
    personalizados), perfis de usuário, visualizações salvas e a gravação de datas e vínculos feita pelo Gantt
    (só nas listas liberadas em LISTAS_PERMITIDAS; hoje, só a lista de teste). */
 
-import { ClickUp } from "./clickup.js";
+import { ClickUp, CAMPOS_TRAVADOS } from "./clickup.js";
 import { diaDeMs, msDeDia, ehDia, lerPredecessoras, lerDuracao } from "./motor.js";
-import { CAMPOS } from "./config.js";
+import { CAMPOS, NOMES_PROIBIDOS } from "./config.js";
 
 /* cliente do ClickUp; no desenvolvimento local (DEV_EMAIL, só em localhost) pode apontar para uma API simulada */
 export const clienteApp = (env, local) => new ClickUp(env.CLICKUP_TOKEN || (local ? "dev" : ""), { ...(local && env.CLICKUP_BASE ? { base: env.CLICKUP_BASE } : {}), camposGravaveis: [env.CAMPO_DURACAO] });
@@ -32,6 +32,11 @@ async function emCache(chave, segundos, fresco, gerar) {
   const dados = await gerar();
   if (cache) await cache.put(req, new Response(JSON.stringify(dados), { headers: { "content-type": "application/json", "cache-control": `max-age=${segundos}` } }));
   return dados;
+}
+
+async function apagarCache(chave) {
+  if (typeof caches === "undefined") return;
+  await caches.default.delete(new Request("https://cache.gpi.interno/" + encodeURIComponent(chave))).catch(() => {});
 }
 
 export async function estrutura(env, { cliente = null, fresco = false } = {}) {
@@ -88,14 +93,14 @@ export function tarefaApp(t) {
 
 /** Lista com status, campos e tarefas (Etapas e subtarefas), lida ao vivo; cache curto de 60 s. */
 export async function lista(env, id, { cliente = null, fresco = false } = {}) {
-  return emCache("lista-v1-" + id, 60, fresco, async () => {
+  return emCache("lista-v2-" + id, 60, fresco, async () => {
     const cu = cliente;
     const [info, campos, tarefas] = [await cu.get(`/list/${id}`), await cu.get(`/list/${id}/field`), await cu.tarefasDaLista(id)];
     return {
       lidoEm: agora(),
       lista: { id, nome: info.name, curto: nomeCurto(info.name),
         statuses: (info.statuses || []).map(s => ({ nome: s.status, cor: s.color, tipo: s.type, ordem: s.orderindex })) },
-      campos: (campos.fields || []).map(campoDef),
+      campos: (campos.fields || []).map(campoDef).map(c => ({ ...c, editavel: campoEditavel(c, env) })),
       tarefas: tarefas.map(tarefaApp),
       chamadas: cu.chamadas,
     };
@@ -315,4 +320,206 @@ export async function empreendimentos(fonte, { fresco = false } = {}) {
     if (!r.ok) throw new Error("dados do painel indisponíveis (HTTP " + r.status + ")");
     return empreendimentosDoPainel(await r.json());
   });
+}
+
+/* ---------- edição geral: etiquetas, responsáveis, status e campos personalizados (uma alteração por vez) ---------- */
+
+/* tipos de campo editáveis no aplicativo; fórmulas, pessoas, tarefas, anexos e localização ficam só para leitura */
+export const TIPOS_EDITAVEIS = ["drop_down", "labels", "short_text", "text", "number", "currency", "date", "checkbox", "url", "email"];
+/* campos que o aplicativo trata em outro lugar (Gantt) ou que só a rotina mantém */
+const CAMPOS_DO_GANTT = id => id === CAMPOS.predecessoras || id === CAMPOS.duracao;
+
+/** O campo pode ser editado pela edição geral? (nunca LB, código, BASELINE_*, Classes datas Marco, campos da rotina) */
+export function campoEditavel(def, env = {}) {
+  if (!def || !TIPOS_EDITAVEIS.includes(def.tipo)) return false;
+  if (CAMPOS_TRAVADOS.has(def.id) || CAMPOS_DO_GANTT(def.id) || def.id === env.CAMPO_DURACAO) return false;
+  return !NOMES_PROIBIDOS.some(re => re.test(String(def.nome || "").trim()));
+}
+
+/** Etiquetas do espaço e membros com acesso ao cronograma (para os seletores); cache de 10 min. */
+export async function opcoesLista(env, id, { cliente, fresco = false } = {}) {
+  return emCache("opcoes-v1-" + id, 600, fresco, async () => {
+    const info = await cliente.get(`/list/${id}`);
+    const [membros, tags] = [await cliente.get(`/list/${id}/member`).catch(() => ({ members: [] })),
+      info.space?.id ? await cliente.get(`/space/${info.space.id}/tag`).catch(() => ({ tags: [] })) : { tags: [] }];
+    return {
+      membros: (membros.members || []).map(a => ({ id: a.id, nome: a.username || a.email || "", email: a.email || null, iniciais: a.initials || "", cor: a.color || null, foto: a.profilePicture || null }))
+        .sort((a, b) => a.nome.localeCompare(b.nome, "pt")),
+      etiquetas: (tags.tags || []).map(g => ({ nome: g.name, bg: g.tag_bg || null, fg: g.tag_fg || null })).sort((a, b) => a.nome.localeCompare(b.nome, "pt")),
+    };
+  });
+}
+
+/** corpo: {lista, tarefa, base (date_updated lido), op: {tipo: "etiqueta"|"responsavel"|"status"|"campo", ...}} */
+export function validarEdicao(b) {
+  if (!b || typeof b !== "object" || !b.op || typeof b.op !== "object") return { erro: "corpo inválido" };
+  const lista = String(b.lista || ""), tarefa = String(b.tarefa || ""), op = b.op;
+  if (!/^\d+$/.test(lista)) return { erro: "lista inválida" };
+  if (!/^[a-z0-9]+$/.test(tarefa)) return { erro: "ID de tarefa inválido" };
+  const base = b.base == null ? null : String(b.base);
+  if (op.tipo === "etiqueta" || op.tipo === "responsavel") {
+    if (!["add", "rem"].includes(op.acao)) return { erro: "ação inválida" };
+    if (op.tipo === "etiqueta") {
+      const nome = String(op.nome || "").trim();
+      if (!nome || nome.length > 60) return { erro: "etiqueta inválida" };
+      return { lista, tarefa, base, op: { tipo: "etiqueta", acao: op.acao, nome } };
+    }
+    const id = Number(op.id);
+    if (!Number.isInteger(id) || id <= 0) return { erro: "responsável inválido" };
+    return { lista, tarefa, base, op: { tipo: "responsavel", acao: op.acao, id } };
+  }
+  if (base == null) return { erro: "falta a versão lida da tarefa" };
+  if (op.tipo === "status") {
+    const nome = String(op.nome || "").trim();
+    if (!nome || nome.length > 60) return { erro: "status inválido" };
+    return { lista, tarefa, base, op: { tipo: "status", nome } };
+  }
+  if (op.tipo === "campo") {
+    const campo = String(op.campo || "");
+    if (!/^[\w-]{6,64}$/.test(campo)) return { erro: "campo inválido" };
+    if (op.valor !== null && op.valor !== undefined && JSON.stringify(op.valor).length > 4000) return { erro: "valor grande demais" };
+    return { lista, tarefa, base, op: { tipo: "campo", campo, valor: op.valor ?? null } };
+  }
+  return { erro: "tipo de edição desconhecido" };
+}
+
+/**
+ * Valor digitado -> formato do ClickUp, para cada tipo editável. Devolve {valor, semHorario?, texto} ou {erro}.
+ * `texto` é a forma legível guardada no histórico e usada na conferência.
+ */
+export function valorParaClickUp(def, v) {
+  if (v === null || v === "" || (Array.isArray(v) && !v.length)) return { valor: null, texto: "" };
+  const op = id => def.opcoes.find(o => o.id === id);
+  switch (def.tipo) {
+    case "drop_down": { const o = op(String(v)); return o ? { valor: o.id, texto: o.nome } : { erro: "opção inexistente" }; }
+    case "labels": {
+      const ids = (Array.isArray(v) ? v : [v]).map(String);
+      if (ids.some(i => !op(i))) return { erro: "opção inexistente" };
+      return { valor: [...new Set(ids)], texto: [...new Set(ids)].map(i => op(i).nome).sort().join(", ") };
+    }
+    case "short_text": case "text": { const t = String(v).trim(); return t.length > 3000 ? { erro: "texto longo demais" } : { valor: t, texto: t }; }
+    case "url": { const t = String(v).trim(); return /^https?:\/\/\S+$/i.test(t) && t.length <= 1000 ? { valor: t, texto: t } : { erro: "endereço inválido (use http:// ou https://)" }; }
+    case "email": { const t = String(v).trim(); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t) ? { valor: t, texto: t } : { erro: "e-mail inválido" }; }
+    case "number": case "currency": {
+      const n = typeof v === "number" ? v : Number(String(v).replace(/\./g, "").replace(",", "."));
+      return Number.isFinite(n) ? { valor: n, texto: String(n) } : { erro: "número inválido" };
+    }
+    case "date": return ehDia(String(v)) ? { valor: msDeDia(String(v), null), semHorario: true, texto: String(v) } : { erro: "data inválida" };
+    case "checkbox": return { valor: v === true || v === "true", texto: v === true || v === "true" ? "sim" : "não" };
+  }
+  return { erro: "tipo de campo não editável" };
+}
+
+/** Valor lido do ClickUp -> mesma forma legível de valorParaClickUp (para conferir e para o histórico). */
+export function textoDoCampo(def, v) {
+  if (v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length)) return "";
+  const op = x => def.opcoes.find(o => o.id === x || String(o.ordem) === String(x));
+  switch (def.tipo) {
+    case "drop_down": return op(v)?.nome ?? String(v);
+    case "labels": return (Array.isArray(v) ? v : [v]).map(x => op(x)?.nome ?? String(x)).sort().join(", ");
+    case "number": case "currency": return String(Number(v));
+    case "date": return diaDeMs(v) || "";
+    case "checkbox": return v === true || v === "true" ? "sim" : "não";
+    default: return String(v).trim();
+  }
+}
+
+/**
+ * Aplica uma edição com a mesma segurança do Gantt: a tarefa precisa ser deste cronograma; status e campos recusam
+ * se a tarefa mudou no ClickUp depois da leitura; depois de gravar, relê a tarefa, confere e registra no D1.
+ * Etiquetas e responsáveis são acréscimos ou retiradas pontuais e não conflitam com outras alterações.
+ */
+export async function aplicarEdicao(env, v, email, { cliente, db = env.DB } = {}) {
+  const cu = cliente, op = v.op;
+  const t = await cu.get(`/task/${v.tarefa}`);
+  if (String(t.list?.id || "") !== v.lista) return { status: 400, erro: "tarefa fora deste cronograma" };
+  if ((op.tipo === "status" || op.tipo === "campo") && String(t.date_updated || "") !== v.base)
+    return { status: 409, erro: "alguém alterou esta tarefa no ClickUp depois da sua leitura; atualize e tente de novo", tarefa: tarefaApp(t) };
+
+  let reg, gravar, conferir;
+  if (op.tipo === "etiqueta") {
+    const tem = (x) => (x.tags || []).some(g => g.name.toLowerCase() === op.nome.toLowerCase());
+    if (op.acao === "add") {
+      const doEspaco = (await opcoesLista(env, v.lista, { cliente: cu })).etiquetas;
+      if (!doEspaco.some(g => g.nome.toLowerCase() === op.nome.toLowerCase())) return { status: 400, erro: `a etiqueta "${op.nome}" não existe neste espaço do ClickUp` };
+    }
+    reg = { campo: "etiqueta", antes: (t.tags || []).map(g => g.name).join(", "), depois: (op.acao === "add" ? "+ " : "− ") + op.nome };
+    gravar = () => (tem(t) === (op.acao === "add") ? null : cu.etiqueta(v.tarefa, op.nome, op.acao === "add"));
+    conferir = x => tem(x) === (op.acao === "add");
+  } else if (op.tipo === "responsavel") {
+    const tem = x => (x.assignees || []).some(a => Number(a.id) === op.id);
+    const membro = op.acao === "add" ? (await opcoesLista(env, v.lista, { cliente: cu })).membros.find(m => m.id === op.id) : (t.assignees || []).find(a => Number(a.id) === op.id);
+    if (op.acao === "add" && !membro) return { status: 400, erro: "esta pessoa não tem acesso a este cronograma no ClickUp" };
+    const nome = membro?.nome || membro?.username || String(op.id);
+    reg = { campo: "responsavel", antes: (t.assignees || []).map(a => a.username || a.email).join(", "), depois: (op.acao === "add" ? "+ " : "− ") + nome };
+    gravar = () => (tem(t) === (op.acao === "add") ? null : cu.put(`/task/${v.tarefa}`, { assignees: { [op.acao]: [op.id] } }));
+    conferir = x => tem(x) === (op.acao === "add");
+  } else if (op.tipo === "status") {
+    const statuses = ((await cu.get(`/list/${v.lista}`)).statuses || []).map(s => s.status);
+    const nome = statuses.find(s => s.toLowerCase() === op.nome.toLowerCase());
+    if (!nome) return { status: 400, erro: `status "${op.nome}" não existe neste cronograma` };
+    reg = { campo: "status", antes: t.status?.status || "", depois: nome };
+    gravar = () => (nome.toLowerCase() === reg.antes.toLowerCase() ? null : cu.put(`/task/${v.tarefa}`, { status: nome }));
+    conferir = x => String(x.status?.status || "").toLowerCase() === nome.toLowerCase();
+  } else {
+    const def = ((await cu.get(`/list/${v.lista}/field`)).fields || []).map(campoDef).find(c => c.id === op.campo);
+    if (!def) return { status: 400, erro: "campo inexistente neste cronograma" };
+    if (!campoEditavel(def, env)) return { status: 403, erro: `o campo "${def.nome}" não pode ser alterado pelo aplicativo` };
+    const novo = valorParaClickUp(def, op.valor);
+    if (novo.erro) return { status: 400, erro: `${def.nome}: ${novo.erro}` };
+    const lido = x => textoDoCampo(def, (x.custom_fields || []).find(c => c.id === def.id)?.value);
+    reg = { campo: "c:" + def.id, nome: def.nome, antes: lido(t), depois: novo.texto };
+    gravar = () => (lido(t) === novo.texto ? null : cu.campoLivre(v.tarefa, def.id, novo.valor, { semHorario: !!novo.semHorario }));
+    conferir = x => lido(x) === novo.texto;
+  }
+
+  let erro = null;
+  try { await gravar(); } catch (e) { erro = String(e.message || e).slice(0, 300); }
+  const fresca = await cu.get(`/task/${v.tarefa}`);
+  const ok = !erro && conferir(fresca);
+  if (db) await db.prepare("INSERT INTO alteracoes (lote, em, email, lista, tarefa, nome, campo, antes, depois, motivo, ok, erro) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(crypto.randomUUID(), new Date().toISOString(), email, v.lista, v.tarefa, t.name, reg.campo, reg.antes ?? null, reg.depois ?? null, "direta", ok ? 1 : 0, erro).run();
+  await apagarCache("lista-v2-" + v.lista);
+  return { status: ok ? 200 : 502, ok, erro: ok ? undefined : erro || "o ClickUp não confirmou a alteração", tarefa: tarefaApp(fresca), registro: { ...reg, ok } };
+}
+
+/* ---------- comentários ---------- */
+
+/* o comentário é gravado pelo token da GPI; a primeira linha guarda quem escreveu pelo aplicativo */
+const MARCA = /^✍️ (.{1,80}?) · pela área da GPI\n/;
+export const textoComentario = (nome, texto) => `✍️ ${String(nome).replace(/\n/g, " ").slice(0, 80)} · pela área da GPI\n${texto}`;
+
+export function comentarioApp(c) {
+  const bruto = String(c.comment_text ?? "").replace(/\r/g, "");
+  const m = bruto.match(MARCA), u = c.user || {};
+  return {
+    id: String(c.id), em: c.date ? Number(c.date) : null, texto: m ? bruto.slice(m[0].length) : bruto, peloApp: !!m,
+    autor: m ? { nome: m[1], iniciais: "", cor: null, foto: null } : { nome: u.username || u.email || "—", iniciais: u.initials || "", cor: u.color || null, foto: u.profilePicture || null },
+    respostas: Number(c.reply_count || 0),
+  };
+}
+
+/** Comentários de uma tarefa (do mais recente ao mais antigo, como o ClickUp devolve). */
+export async function comentarios(tarefa, { cliente }) {
+  const d = await cliente.get(`/task/${tarefa}/comment`);
+  return (d.comments || []).map(comentarioApp);
+}
+
+export function validarComentario(b) {
+  if (!b || typeof b !== "object") return { erro: "corpo inválido" };
+  const lista = String(b.lista || ""), tarefa = String(b.tarefa || ""), texto = String(b.texto || "").replace(/\r/g, "").trim();
+  if (!/^\d+$/.test(lista)) return { erro: "lista inválida" };
+  if (!/^[a-z0-9]+$/.test(tarefa)) return { erro: "ID de tarefa inválido" };
+  if (!texto) return { erro: "escreva o comentário" };
+  if (texto.length > 4000) return { erro: "comentário longo demais (máximo de 4.000 caracteres)" };
+  return { lista, tarefa, texto };
+}
+
+export async function comentar(env, v, email, nome, { cliente, db = env.DB } = {}) {
+  const t = await cliente.get(`/task/${v.tarefa}`);
+  if (String(t.list?.id || "") !== v.lista) return { status: 400, erro: "tarefa fora deste cronograma" };
+  await cliente.comentar(v.tarefa, textoComentario(nome || email.split("@")[0], v.texto));
+  if (db) await db.prepare("INSERT INTO alteracoes (lote, em, email, lista, tarefa, nome, campo, antes, depois, motivo, ok, erro) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(crypto.randomUUID(), new Date().toISOString(), email, v.lista, v.tarefa, t.name, "comentario", null, v.texto.slice(0, 500), "direta", 1, null).run();
+  return { status: 201, comentarios: await comentarios(v.tarefa, { cliente }) };
 }

@@ -2,14 +2,19 @@
    Escritas permitidas, e só estas (o próprio cliente recusa o resto):
    - criação de tarefas nas listas "Registro de Alteração de Prazos" (fila de registros de desvio);
    - datas de início e término e status de uma tarefa (Gantt do aplicativo; a lista é conferida antes, em app.js);
-   - o campo "🔗 Predecessoras" e o campo de texto "⏱️ Duração (GPI)" de uma tarefa.
-     Nenhum outro campo personalizado (LB, código etc.) é gravável. */
+   - o campo "🔗 Predecessoras" e o campo de texto "⏱️ Duração (GPI)" de uma tarefa;
+   - edição geral do aplicativo (lista conferida antes, em app.js): etiquetas, responsáveis, comentários e
+     campos personalizados de tipos simples. Os campos de LB, código, "Classes datas Marco", BASELINE_* e os
+     mantidos pela rotina (predecessoras de leitura, data da semana passada) são recusados aqui mesmo. */
 
-import { CHAMADAS_POR_MINUTO, CAMPOS, TIPO_ETAPA } from "./config.js";
+import { CHAMADAS_POR_MINUTO, CAMPOS, TIPO_ETAPA, CAMPOS_PROIBIDOS } from "./config.js";
 import { diaDeMs } from "./motor.js";
 
 const BASE = "https://api.clickup.com/api/v2";
 const espera = ms => new Promise(r => setTimeout(r, ms));
+/* campos que nenhuma edição do aplicativo grava (além dos proibidos pelo nome, conferidos em app.js) */
+export const CAMPOS_TRAVADOS = new Set([...CAMPOS_PROIBIDOS, CAMPOS.predecessorasLeitura, CAMPOS.semanaPassada]);
+const ID_TAREFA = /^[a-z0-9]+$/;
 
 /**
  * Cliente com limite de ritmo (janela deslizante de 60 s) e nova tentativa no HTTP 429.
@@ -43,9 +48,13 @@ export class ClickUp {
   /** Datas e status de uma tarefa. Só start_date / due_date (e os indicadores de horário) e status. */
   async put(caminho, corpo) {
     if (!/^\/task\/[a-z0-9]+$/.test(caminho)) throw new Error("escrita não permitida: " + caminho);
-    const ok = ["start_date", "due_date", "start_date_time", "due_date_time", "status"];
+    const ok = ["start_date", "due_date", "start_date_time", "due_date_time", "status", "assignees"];
     const fora = Object.keys(corpo || {}).filter(k => !ok.includes(k));
     if (corpo && "status" in corpo && (typeof corpo.status !== "string" || !corpo.status.trim() || corpo.status.length > 60)) throw new Error("status inválido");
+    if (corpo && "assignees" in corpo) {
+      const a = corpo.assignees, ids = x => Array.isArray(x) && x.every(n => Number.isInteger(n) && n > 0);
+      if (!a || typeof a !== "object" || Object.keys(a).some(k => !["add", "rem"].includes(k)) || !ids(a.add || []) || !ids(a.rem || [])) throw new Error("responsáveis inválidos");
+    }
     if (fora.length || !Object.keys(corpo || {}).length) throw new Error("alteração não permitida: " + (fora.join(", ") || "vazia"));
     return this.req("PUT", `${this.base}${caminho}`, caminho, corpo);
   }
@@ -55,6 +64,28 @@ export class ClickUp {
     if (!/^[a-z0-9]+$/.test(tarefa) || typeof valor !== "string") throw new Error("alteração de campo inválida");
     const caminho = `/task/${tarefa}/field/${campoId}`;
     return this.req("POST", `${this.base}${caminho}`, caminho, { value: valor });
+  }
+  /** Campo personalizado da edição geral: valor já no formato do ClickUp; null apaga o campo; datas vão sem horário. */
+  async campoLivre(tarefa, campoId, valor, { semHorario = false } = {}) {
+    if (CAMPOS_TRAVADOS.has(campoId) || this.camposGravaveis.has(campoId)) throw new Error("campo não permitido: " + campoId);
+    if (!ID_TAREFA.test(tarefa) || !/^[\w-]{6,64}$/.test(campoId)) throw new Error("alteração de campo inválida");
+    const caminho = `/task/${tarefa}/field/${campoId}`;
+    if (valor === null) return this.req("DELETE", `${this.base}${caminho}`, caminho);
+    const tipoOk = ["string", "number", "boolean"].includes(typeof valor) || (Array.isArray(valor) && valor.every(x => typeof x === "string"));
+    if (!tipoOk) throw new Error("valor de campo inválido");
+    return this.req("POST", `${this.base}${caminho}`, caminho, { value: valor, ...(semHorario ? { value_options: { time: false } } : {}) });
+  }
+  /** Etiqueta (já existente no espaço) colocada ou tirada de uma tarefa. */
+  async etiqueta(tarefa, nome, colocar) {
+    if (!ID_TAREFA.test(tarefa) || typeof nome !== "string" || !nome.trim() || nome.length > 60) throw new Error("etiqueta inválida");
+    const caminho = `/task/${tarefa}/tag/${encodeURIComponent(nome)}`;
+    return this.req(colocar ? "POST" : "DELETE", `${this.base}${caminho}`, caminho);
+  }
+  /** Comentário numa tarefa (sem notificar todos). */
+  async comentar(tarefa, texto) {
+    if (!ID_TAREFA.test(tarefa) || typeof texto !== "string" || !texto.trim() || texto.length > 5000) throw new Error("comentário inválido");
+    const caminho = `/task/${tarefa}/comment`;
+    return this.req("POST", `${this.base}${caminho}`, caminho, { comment_text: texto, notify_all: false });
   }
   async req(metodo, url, caminho, corpo) {
     for (let tentativa = 0; ; tentativa++) {

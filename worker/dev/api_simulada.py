@@ -35,6 +35,12 @@ CAMPOS = [
     {"id": "76d8f7b4-c8c8-406c-94b0-0abd9933143f", "name": "🗓️ Marco", "type": "checkbox", "type_config": {}},
     {"id": "a0175d30-acb0-431e-a633-19a527dcf051", "name": "⏱️ Duração (GPI)", "type": "short_text", "type_config": {}},
     {"id": "42b257b5-ddac-48b6-a109-5b8e6d024f26", "name": "🗓️ ️ Duração", "type": "formula", "type_config": {}},
+    {"id": "5c1f0e2a-7d1b-4c55-9a3e-1f2b3c4d5e01", "name": "Observação", "type": "text", "type_config": {}},
+    {"id": "5c1f0e2a-7d1b-4c55-9a3e-1f2b3c4d5e02", "name": "Área (m²)", "type": "number", "type_config": {}},
+    {"id": "5c1f0e2a-7d1b-4c55-9a3e-1f2b3c4d5e03", "name": "Protocolo em", "type": "date", "type_config": {}},
+    {"id": "5c1f0e2a-7d1b-4c55-9a3e-1f2b3c4d5e04", "name": "Link do processo", "type": "url", "type_config": {}},
+    {"id": "5c1f0e2a-7d1b-4c55-9a3e-1f2b3c4d5e05", "name": "Pendências", "type": "labels",
+     "type_config": {"options": [{"id": "p-doc", "label": "documentação", "color": "#e5484d"}, {"id": "p-ass", "label": "assinatura", "color": "#0091ff"}, {"id": "p-pag", "label": "pagamento", "color": "#30a46c"}]}},
     {"id": "1a4d1964-1f3b-44c9-83ed-92a31741656e", "name": "🗓️ Código tarefa", "type": "labels",
      "type_config": {"options": [{"id": "4bb81bb6-53ea-48a0-9be7-92aec9c74643", "label": "leg001", "color": "#FF7FAB"},
                                  {"id": "10e0c8b1-d975-4353-af0a-cfe935608793", "label": "inc001", "color": "#7C4DFF"},
@@ -42,6 +48,8 @@ CAMPOS = [
 ]
 PESSOAS = [{"id": 1, "username": "Lidia Lhose", "initials": "LL", "color": "#7b68ee"}, {"id": 2, "username": "Isabela Raizel", "initials": "IR", "color": "#e5484d"},
            {"id": 3, "username": "Eduardo Rosa", "initials": "ER", "color": "#ff9100"}, {"id": 4, "username": "Nathalia Rodrigues", "initials": "NR", "color": "#30a46c"}]
+TAGS = [{"name": "inc - " + n.lower(), "tag_bg": c, "tag_fg": "#ffffff"} for _, n, c in SETOR] + [{"name": "inc - geral", "tag_bg": "#7b68ee", "tag_fg": "#ffffff"}, {"name": "prioridade", "tag_bg": "#e5484d", "tag_fg": "#ffffff"}]
+COMENTARIOS = {}  # id -> [{id, comment_text, user, date}]
 PASTAS = {"901316256175": ["DUE | Container"], "901316256189": ["EP | Arena", "EP | Fundação", "ALV | Quadratto (Leilão)", "LIB | Now (Matsu I)"],
           "901318303880": ["GAD | Martim Afonso", "GAD | Guadalupe"]}
 
@@ -92,12 +100,15 @@ def tarefas():
             t["custom_fields"] += [{"id": i, "value": v} for i, v in alt["campos"].items() if i not in ja]
         t["status"] = {**t["status"], "color": COR_STATUS.get(t["status"]["status"], "#87909e")}
         t["assignees"] = [PESSOAS[k % 4]] + ([PESSOAS[(k + 1) % 4]] if k % 3 == 0 else [])
+        if "assignees" in alt: t["assignees"] = [p for p in PESSOAS if p["id"] in alt["assignees"]]
         setor = next((c["value"] for c in t["custom_fields"] if c["id"].startswith("3ae0bace")), None)
         nome = next((n for i, n, _ in SETOR if i == setor), "")
         t["tags"] = [{"name": ("inc - " + nome.lower()) if nome else "inc - geral", "tag_bg": "#7b68ee", "tag_fg": "#ffffff"}]
+        if "tags" in alt: t["tags"] = [g for g in TAGS if g["name"] in alt["tags"]]
         t["text_content"] = "Descrição de exemplo da tarefa " + t["name"] if k % 4 == 0 else ""
         t["date_created"] = "1761661182187"
         t.setdefault("date_updated", "1761661182187")
+        t["list"] = {"id": "901321778134"}
         out.append(t)
     return out
 
@@ -112,7 +123,17 @@ class H(BaseHTTPRequestHandler):
             nomes = PASTAS.get(m[1], [])
             return self.responde({"lists": [{"id": str(900000000000 + zlib.crc32(n.encode()) % 99999), "name": n, "task_count": 30} for n in nomes]})
         if m := re.fullmatch(r"/list/(\d+)", p):
-            return self.responde({"id": m[1], "name": "Cronograma para testes PMO" if m[1] == "901321778134" else "EP | Arena (simulada)", "statuses": STATUSES})
+            return self.responde({"id": m[1], "name": "Cronograma para testes PMO" if m[1] == "901321778134" else "EP | Arena (simulada)", "statuses": STATUSES, "space": {"id": "90130000"}})
+        if re.fullmatch(r"/list/\d+/member", p):
+            return self.responde({"members": PESSOAS + [{"id": 5, "username": "Rafael Pinheiro", "initials": "RP", "color": "#0091ff"}]})
+        if re.fullmatch(r"/space/\d+/tag", p):
+            return self.responde({"tags": TAGS})
+        if m := re.fullmatch(r"/task/(\w+)/comment", p):
+            base = [{"id": "c0", "comment_text": "Protocolo enviado à prefeitura, aguardando retorno.", "user": PESSOAS[0], "date": str(int(time.time() * 1000) - 3 * 86400000), "reply_count": 0}]
+            return self.responde({"comments": COMENTARIOS.get(m[1], []) + base})
+        if m := re.fullmatch(r"/task/(\w+)", p):
+            t = next((x for x in tarefas() if x["id"] == m[1]), None)
+            return self.responde(t) if t else self.responde({"err": "tarefa não encontrada"}, 404)
         if re.fullmatch(r"/list/\d+/field", p):
             return self.responde({"fields": CAMPOS})
         if re.fullmatch(r"/list/\d+/task", p):
@@ -129,6 +150,9 @@ class H(BaseHTTPRequestHandler):
             for c in ("start_date", "due_date"):
                 if c in b: alt[c] = str(b[c])
             if "status" in b: alt["status"] = b["status"]
+            if "assignees" in b:
+                atual = [p["id"] for p in next(x for x in tarefas() if x["id"] == m[1])["assignees"]]
+                alt["assignees"] = [i for i in atual if i not in b["assignees"].get("rem", [])] + [i for i in b["assignees"].get("add", []) if i not in atual]
             alt["date_updated"] = str(int(time.time() * 1000))
             return self.responde({"id": m[1]})
         self.responde({"err": "rota não simulada " + p}, 404)
@@ -137,6 +161,28 @@ class H(BaseHTTPRequestHandler):
         if m := re.fullmatch(r"/task/(\w+)/field/([\w-]+)", p):
             alt = ALTERADAS.setdefault(m[1], {})
             alt.setdefault("campos", {})[m[2]] = self.corpo().get("value")
+            alt["date_updated"] = str(int(time.time() * 1000))
+            return self.responde({})
+        if m := re.fullmatch(r"/task/(\w+)/tag/(.+)", p):
+            return self.etiqueta(m[1], m[2], True)
+        if m := re.fullmatch(r"/task/(\w+)/comment", p):
+            b = self.corpo()
+            COMENTARIOS.setdefault(m[1], []).insert(0, {"id": "c%d" % time.time_ns(), "comment_text": b.get("comment_text", ""), "user": {"id": 99, "username": "GPI (token)", "initials": "GP", "color": "#555"}, "date": str(int(time.time() * 1000)), "reply_count": 0})
+            return self.responde({"id": "ok"})
+        self.responde({"err": "rota não simulada " + p}, 404)
+    def etiqueta(self, tid, nome, colocar):
+        from urllib.parse import unquote
+        nome, alt = unquote(nome), ALTERADAS.setdefault(tid, {})
+        atual = [g["name"] for g in next(x for x in tarefas() if x["id"] == tid)["tags"]]
+        alt["tags"] = [g for g in atual if g != nome] + ([nome] if colocar else [])
+        return self.responde({})
+    def do_DELETE(self):
+        p = self.path.split("?")[0].removeprefix("/api/v2")
+        if m := re.fullmatch(r"/task/(\w+)/tag/(.+)", p):
+            return self.etiqueta(m[1], m[2], False)
+        if m := re.fullmatch(r"/task/(\w+)/field/([\w-]+)", p):
+            alt = ALTERADAS.setdefault(m[1], {})
+            alt.setdefault("campos", {})[m[2]] = None
             alt["date_updated"] = str(int(time.time() * 1000))
             return self.responde({})
         self.responde({"err": "rota não simulada " + p}, 404)
