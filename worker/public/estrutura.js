@@ -3,6 +3,7 @@
 import { esc, curto } from "./campos.js";
 import { S, navegar, secaoAtual, ultimaLista } from "./aplicativo.js";
 import * as M from "./motor.js";
+import { docsParaBusca } from "./documentos.js";
 
 const $ = s => document.querySelector(s);
 const ler = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -139,7 +140,12 @@ function gInicio() {
     ${rec.length ? `<div class="gv-fn">Abertos recentemente</div>${rec.map(l => `<a class="gv-it" href="#/l/${l.id}" data-l="${l.id}">${esc(l.curto)}</a>`).join("")}` : ""}
     <div class="gv-fn">Links úteis</div>${LINKS.map(l => `<a class="gv-it" href="${l.url}" target="_blank" rel="noopener">${esc(l.nome)}<span class="fs">↗</span></a>`).join("")}`;
 }
-function gDocs() { return `<p class="gv-nota">Documentos da equipe, atas e relatórios semanais de IA. Esta seção chega no pacote de Documentos.</p><a class="gv-it" href="#/docs">Visão geral</a>`; }
+function gDocs() {
+  const rec = ler("app-docs-recentes", []);
+  return `<a class="gv-it" href="#/docs">Todos os documentos</a><a class="gv-it" href="#/docs/f/nota">Anotações</a><a class="gv-it" href="#/docs/f/ata">Atas</a>
+    <a class="gv-it" href="#/docs/f/ia">Relatórios de IA</a><a class="gv-it" href="#/docs/f/clickup">Docs do ClickUp</a>
+    ${rec.length ? `<div class="gv-fn">Abertos recentemente</div>${rec.map(r => `<a class="gv-it" href="${esc(r.h)}">${esc(r.nome)}</a>`).join("")}` : ""}`;
+}
 function gConfig() { return CONFIG.map(c => `<a class="gv-it" href="#/config/${c.id}">${esc(c.nome)}</a>`).join(""); }
 
 export const CONFIG = [
@@ -180,6 +186,7 @@ function resultados(q) {
       out.push({ g: "Etapas e tarefas · " + S.lista.lista.curto, nome: curto(t.nome), sub: pai ? "em " + curto(pai.nome) : "Etapa", href: `#/l/${S.lista.lista.id}${S.visAtual && S.visAtual !== "padrao" ? "/v/" + S.visAtual : ""}/t/${t.id}`, st: t.status?.cor });
     }
   }
+  for (const d of docsParaBusca()) if (tem(d.texto)) out.push({ g: "Documentos", nome: d.nome, sub: d.sub, href: d.href, doc: true });
   for (const pg of PAGINAS) if (tem(pg.nome)) out.push({ g: "Páginas", nome: pg.nome, sub: pg.sub || "", href: pg.href });
   return out.slice(0, 40);
 }

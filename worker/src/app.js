@@ -25,7 +25,7 @@ const agora = () => new Date().toISOString();
 export const nomeCurto = n => String(n || "").split("|").pop().trim();
 
 /* cache do Cloudflare (por data center) para não gastar a cota do ClickUp a cada clique */
-async function emCache(chave, segundos, fresco, gerar) {
+export async function emCache(chave, segundos, fresco, gerar) {
   const cache = typeof caches !== "undefined" ? caches.default : null;
   const req = new Request("https://cache.gpi.interno/" + encodeURIComponent(chave));
   if (cache && !fresco) { const r = await cache.match(req); if (r) return r.json(); }
@@ -34,7 +34,7 @@ async function emCache(chave, segundos, fresco, gerar) {
   return dados;
 }
 
-async function apagarCache(chave) {
+export async function apagarCache(chave) {
   if (typeof caches === "undefined") return;
   await caches.default.delete(new Request("https://cache.gpi.interno/" + encodeURIComponent(chave))).catch(() => {});
 }

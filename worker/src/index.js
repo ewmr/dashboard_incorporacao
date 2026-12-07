@@ -8,6 +8,7 @@ import { listasPermitidas } from "./config.js";
 import { buscarFeriados, compararComCadastro } from "./feriadosapi.js";
 import { enfileirar, estados, reenviar, processarFila } from "./registros.js";
 import * as App from "./app.js";
+import * as Docs from "./documentos.js";
 
 const PAGES = "https://ewmr.github.io/dashboard_incorporacao";
 import { ehDia, diaDeMs, somaDias, diaDaSemana } from "./motor.js";
@@ -135,6 +136,38 @@ async function rotear(request, url, env, ctx, email) {
       const nome = (await App.perfil(env.DB, email))?.nome;
       const { status, ...corpo } = await App.comentar(env, v, email, nome, { cliente: cu() });
       return resp(corpo, status);
+    }
+    /* documentos: anotações e atas (D1), Docs do ClickUp e relatórios de IA (só leitura) */
+    if (m === "GET" && p === "/api/app/documentos") {
+      const lista = url.searchParams.get("lista");
+      if (lista && !/^\d+$/.test(lista)) return erro(400, "cronograma inválido");
+      return resp(await Docs.documentos(env.DB, { lista }));
+    }
+    const listaDoDoc = async l => !l || !!App.listaNaEstrutura(await App.estrutura(env, { cliente: cu() }), l);
+    if (m === "POST" && p === "/api/app/documentos") {
+      const v = Docs.validarDocumento(await request.json().catch(() => null), { novo: true });
+      if (v.erro) return erro(400, v.erro);
+      if (!(await listaDoDoc(v.lista))) return erro(400, "cronograma fora da estrutura do aplicativo");
+      return resp(await Docs.criarDocumento(env.DB, v, email), 201);
+    }
+    const md = p.match(/^\/api\/app\/documentos\/(\d+)$/);
+    if (md && m === "GET") { const d = await Docs.documento(env.DB, +md[1]); return d ? resp(d) : erro(404, "documento não encontrado"); }
+    if (md && m === "PUT") {
+      const v = Docs.validarDocumento(await request.json().catch(() => null));
+      if (v.erro) return erro(400, v.erro);
+      if ("lista" in v && !(await listaDoDoc(v.lista))) return erro(400, "cronograma fora da estrutura do aplicativo");
+      const { status, ...corpo } = await Docs.salvarDocumento(env.DB, +md[1], v, email);
+      return resp(corpo, status);
+    }
+    if (md && m === "DELETE") return (await Docs.apagarDocumento(env.DB, +md[1], email)) ? resp({ ok: true }) : erro(404, "documento não encontrado");
+    if (m === "GET" && p === "/api/app/clickup-docs") return resp(await Docs.docsClickUp(env, { cliente: cu(), fresco }));
+    const mcd = p.match(/^\/api\/app\/clickup-docs\/([\w-]+)$/);
+    if (m === "GET" && mcd) { const d = await Docs.paginasDoc(env, mcd[1], { cliente: cu(), fresco }); return d ? resp(d) : erro(404, "Doc fora do espaço da GPI"); }
+    const mr = p.match(/^\/api\/app\/lista\/(\d+)\/relatorios$/);
+    if (m === "GET" && mr) {
+      const info = App.listaNaEstrutura(await App.estrutura(env, { cliente: cu() }), mr[1]);
+      if (!info) return erro(404, "cronograma fora da estrutura do aplicativo");
+      return resp(await Docs.relatorios(env, info, { cliente: cu(), fresco }));
     }
     if (m === "GET" && p === "/api/app/alteracoes") {
       const tarefa = url.searchParams.get("tarefa"), lista = url.searchParams.get("lista");
