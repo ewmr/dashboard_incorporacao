@@ -7,6 +7,7 @@ import { abrirDetalhe, fecharDetalhe } from "./detalhe.js";
 import { renderGantt, configGantt, rascunhoAtivo, descartarRascunho, nPendentes } from "./cronograma.js";
 import { renderQuadro, configQuadro } from "./quadro.js";
 import { renderVinculos, configVinculos } from "./vinculos.js";
+import { renderRelatorios, paginaDocs, salvarPendente, esquecerRelatorios } from "./documentos.js";
 
 const $ = s => document.querySelector(s);
 export const S = { gEditando: false, eu: null, usuarios: [], est: null, emp: [], lista: null, vis: [], visAtual: "padrao", cfg: null, cfgBase: null, tarefa: null };
@@ -75,6 +76,7 @@ async function aplicarRota() {
     descartarRascunho();
   }
   hashAnterior = location.hash;
+  salvarPendente();
   document.documentElement.dataset.sec = sec;
   renderTrilho(); atualizarGaveta();
   if (sec !== "cronogramas") { if (S.tarefa) fecharDetalhe(); renderPagina(sec, partes().slice(1)); marcarGaveta(); return; }
@@ -99,7 +101,7 @@ const VISOES = {
   vinculos: { padrao: () => configVinculos(), render: () => renderVinculos(), aba: "vinculos", nome: "Meus vínculos" },
 };
 const tipoDaAba = id => Object.keys(VISOES).find(k => VISOES[k].aba === id);
-export function renderVisao() { const t = S.cfg?.tipo; (VISOES[t]?.render || (() => emBreve(t)))(); }
+export function renderVisao() { const t = S.cfg?.tipo; (VISOES[t]?.render || FIXAS[t] || (() => {}))(); }
 /* depois de gravar: a lista relida do ClickUp vira a lista da tela */
 export function aplicarListaNova(d) { const info = S.lista.info; S.lista = { ...d, info }; S.lista.m = modelo(d); renderTopo(); renderVisao(); if (S.tarefa) abrirDetalhe(S.tarefa, true); }
 addEventListener("beforeunload", ev => { if (rascunhoAtivo()) { ev.preventDefault(); ev.returnValue = ""; } });
@@ -130,12 +132,12 @@ async function carregarLista(id, fresco = false) {
   }
 }
 export async function recarregar() { const id = S.lista?.lista.id; if (!id) return;
-  if (rascunhoAtivo()) { if (!confirm("Ler de novo descarta as alterações pendentes do Gantt. Continuar?")) return; descartarRascunho(); } const vis = S.visAtual; await carregarLista(id, true); escolherVisualizacao(vis); renderTopo(); renderVisao(); if (S.tarefa) abrirDetalhe(S.tarefa, true); toast("Dados lidos agora do ClickUp."); }
+  if (rascunhoAtivo()) { if (!confirm("Ler de novo descarta as alterações pendentes do Gantt. Continuar?")) return; descartarRascunho(); } esquecerRelatorios(); const vis = S.visAtual; await carregarLista(id, true); escolherVisualizacao(vis); renderTopo(); renderVisao(); if (S.tarefa) abrirDetalhe(S.tarefa, true); toast("Dados lidos agora do ClickUp."); }
 
 /* ---------- visualizações (salvas e compartilhadas) ---------- */
 export function escolherVisualizacao(id) {
   const v = S.vis.find(x => String(x.id) === String(id));
-  if (!v && EM_BREVE[id]) { S.visAtual = id; S.cfg = { tipo: id }; S.cfgBase = JSON.stringify(S.cfg); return; }
+  if (!v && FIXAS[id]) { S.visAtual = id; S.cfg = { tipo: id }; S.cfgBase = JSON.stringify(S.cfg); return; }
   const tipo = v ? (VISOES[v.tipo] ? v.tipo : "lista") : tipoDaAba(id) || "lista";
   S.visAtual = v ? String(v.id) : VISOES[tipo].aba;
   const padrao = VISOES[tipo].padrao(S.lista.m);
@@ -209,14 +211,8 @@ async function novaVisualizacao(tipo) {
     toast(`Visualização "${v.nome}" criada. Ajuste e clique em Salvar para todos.`); navegar({ vis: String(v.id) });
   } catch (e) { toast("Não foi possível criar: " + e.message); }
 }
-/* abas que chegam nos próximos pacotes */
-const EM_BREVE = {
-  relatorios: ["Relatórios", "Relatório semanal feito pela IA para este empreendimento e anotações da equipe sobre o cronograma.", "pacote de Documentos e Relatórios"],
-};
-function emBreve(t) {
-  const [nome, txt, pac] = EM_BREVE[t] || ["", "", ""];
-  $("#conteudo").innerHTML = `<div class="pag"><div class="vazio-card"><span class="vz-i">${ICO_V[t] || ""}</span><h2>${esc(nome)}</h2><p>${esc(txt)}</p><p class="cap">Chega no ${esc(pac)}.</p></div></div>`;
-}
+/* abas fixas que não são visualizações salvas */
+const FIXAS = { relatorios: () => renderRelatorios() };
 const ICO_V = {
   lista: '<svg viewBox="0 0 16 16" class="iv"><path d="M3 4h10M3 8h10M3 12h7"/></svg>',
   gantt: '<svg viewBox="0 0 16 16" class="iv"><path d="M3 4h5M5.5 8h6M8 12h5"/></svg>',
@@ -274,6 +270,7 @@ $("#atualizar").onclick = async () => {
   try {
     if (sec === "cronogramas") await recarregar();
     else if (sec === "registro") $("#regFrame")?.contentWindow.location.reload();
+    else if (sec === "docs") { await paginaDocs(partes().slice(1), { fresco: true }); toast("Documentos lidos agora."); }
     else { S.emp = await api("/empreendimentos?fresco=1").catch(() => S.emp); renderPagina(sec, partes().slice(1)); toast("Atualizado."); }
   } finally { setTimeout(() => b.classList.remove("girando"), 500); }
 };
@@ -287,7 +284,7 @@ function renderPagina(sec, resto) {
   document.documentElement.dataset.co = "makeit";
   if (sec === "registro") return paginaRegistro(resto);
   if (sec === "inicio") return paginaInicio();
-  if (sec === "docs") { cabecalho("Documentos"); $("#conteudo").innerHTML = `<div class="pag"><div class="vazio-card"><span class="vz-i">${ICO_V.relatorios}</span><h2>Documentos</h2><p>Anotações e atas da equipe, guardadas no próprio aplicativo, documentos do ClickUp ligados aos cronogramas e os relatórios semanais de IA de cada empreendimento.</p><p class="cap">Chega no pacote de Documentos e Relatórios.</p></div></div>`; return; }
+  if (sec === "docs") return paginaDocs(resto);
   if (sec === "config") return paginaConfig(resto[0] || "usuarios");
 }
 function paginaInicio() {

@@ -53,6 +53,58 @@ COMENTARIOS = {}  # id -> [{id, comment_text, user, date}]
 PASTAS = {"901316256175": ["DUE | Container"], "901316256189": ["EP | Arena", "EP | Fundação", "ALV | Quadratto (Leilão)", "LIB | Now (Matsu I)"],
           "901318303880": ["GAD | Martim Afonso", "GAD | Guadalupe"]}
 
+
+# Docs do ClickUp (API v3), só leitura: espaço INC | Gestão de Projetos Inc. e um Doc de outro espaço (deve ser ignorado)
+ESPACO_DOCS = "90131662261"
+PASTAS_DOCS = [{"id": "901318216614", "name": "Documentos"}, {"id": "1400450000005193", "name": "Make it - Comitê de Gestão de Projetos de Incorporação"}]
+def _ms(dias): return int(time.time() * 1000) - dias * 86400000
+def _rel(semana, atraso, destaque):
+    return f"""Cronograma: https://app.clickup.com/9013344143/v/li/901321778134
+
+## Resumo da semana
+O cronograma tem **{atraso} Etapas em atraso** em relação à linha de base. {destaque}
+
+## Pontos de atenção
+- **Registro de Incorporação**: término passou de 28/11 para 12/12 (+14 d). A Etapa define o início da Comercialização.
+- **Projeto Legal**: 3 subtarefas vencidas sem atualização há mais de 10 dias.
+- Etapa *Aprovação Ambiental* com datas fora das subtarefas (a mãe termina 2 dias antes da última filha).
+
+## Caminho crítico
+| Etapa | Término | Δ LB |
+|---|---|---|
+| Registro de Incorporação | 12/12/2026 | +14 d |
+| Lançamento | 20/02/2027 | +9 d |
+
+## Sugestões para a reunião de terça
+- [ ] Confirmar com o Jurídico a nova data do Registro
+- [ ] Atualizar as subtarefas vencidas do Projeto Legal
+- [x] Conferir a LB do Lançamento
+
+> Relatório gerado pela rotina semanal do Claude em {semana}. Leia com crítica: confira os números no cronograma.
+"""
+DOC_PAGINAS = {
+    "ia-001": [
+        {"id": "ia-p1", "name": "Cronograma para testes PMO", "content": "Cronograma: https://app.clickup.com/9013344143/v/li/901321778134\n\nRelatórios semanais deste empreendimento.", "date_created": _ms(30), "date_updated": _ms(1),
+         "pages": [{"id": "ia-p1-%d" % i, "name": d, "content": _rel(d, a, x), "date_created": _ms(1 + 7 * i), "date_updated": _ms(1 + 7 * i), "pages": []}
+                   for i, (d, a, x) in enumerate([("07/12/2026", 4, "Duas Etapas entraram em atraso nesta semana."), ("30/11/2026", 2, "Semana estável, sem novas mudanças de término."), ("23/11/2026", 2, "O Projeto Legal foi concluído com 3 dias de atraso.")])]},
+        {"id": "ia-p2", "name": "Arena", "content": "Relatórios do Arena.", "date_created": _ms(30), "date_updated": _ms(1), "pages": []},
+    ],
+    "8cktdwf-54133": [
+        {"id": "pg-a", "name": "Anotações reuniões", "content": "Índice das anotações de reuniões da GPI.", "date_created": _ms(200), "date_updated": _ms(20), "pages": [
+            {"id": "pg-a1", "name": "Sala de guerra - Arbo 07/10", "content": "# Sala de guerra – Arbo\n\n**Participantes:** Eduardo, Lidia, Isabela\n\n## Decisões\n1. Antecipar o protocolo na prefeitura\n2. Revisar o fluxo do Registro\n\n## Encaminhamentos\n- [ ] Lidia: atualizar o cronograma até 10/10\n- [x] Isabela: enviar a minuta", "date_created": _ms(60), "date_updated": _ms(58), "pages": []},
+            {"id": "pg-a2", "name": "Reuniões Engenharia", "content": "Pauta fixa: entregas das obras.", "date_created": _ms(150), "date_updated": _ms(40), "pages": [
+                {"id": "pg-a21", "name": "Bravo - Entrega 24/06/26", "content": "Entrega com **12 pendências** de vistoria.\n\n- Fachada\n- Elevadores\n  - Laudo do elevador 2", "date_created": _ms(160), "date_updated": _ms(160), "pages": []}]},
+        ]}],
+    "8cktdwf-109193": [{"id": "pg-c", "name": "17/11/2026 - Comitê de Gestão de Projetos de Incorporação - Make It", "content": "## Pauta\n- Cronogramas em atraso\n- Lançamentos de 2027\n\nVer o [Painel de Controle](https://ewmr.github.io/dashboard_incorporacao/).", "date_created": _ms(20), "date_updated": _ms(19), "pages": []}],
+    "wiki-1": [{"id": "pg-w", "name": "Sumário", "content": "Wiki", "date_created": _ms(300), "date_updated": _ms(300), "pages": []}],
+}
+DOCS = [
+    {"id": "ia-001", "name": "Relatórios semanais da GPI (IA)", "parent": {"id": "901318216614", "type": 5}, "date_created": _ms(30), "date_updated": _ms(1), "deleted": False, "archived": False},
+    {"id": "8cktdwf-54133", "name": "Anotações de reuniões", "parent": {"id": "901318216614", "type": 5}, "date_created": _ms(200), "date_updated": _ms(20), "deleted": False, "archived": False},
+    {"id": "8cktdwf-109193", "name": "17/11/2026 - Comitê de Gestão de Projetos de Incorporação - Make It", "parent": {"id": "1400450000005193", "type": 5}, "date_created": _ms(20), "date_updated": _ms(19), "deleted": False, "archived": False},
+    {"id": "wiki-1", "name": "Wiki ClickUp Grupo Gadens", "parent": {"id": "901315333476", "type": 5}, "date_created": _ms(300), "date_updated": _ms(2), "deleted": False, "archived": False},
+]
+
 PRED = "8930bf39-a9af-4c94-9a12-0e416f6f8a93"
 
 def vinculos_exemplo():
@@ -118,7 +170,17 @@ class H(BaseHTTPRequestHandler):
         b = json.dumps(dados, ensure_ascii=False).encode()
         self.send_response(status); self.send_header("content-type", "application/json"); self.send_header("content-length", str(len(b))); self.end_headers(); self.wfile.write(b)
     def do_GET(self):
-        p = self.path.split("?")[0].removeprefix("/api/v2")
+        p = self.path.split("?")[0]
+        if p.startswith("/api/v3/"):
+            p = p.removeprefix("/api/v3")
+            if re.fullmatch(r"/workspaces/\d+/docs", p):
+                return self.responde({"docs": DOCS, "next_cursor": None})
+            if m := re.fullmatch(r"/workspaces/\d+/docs/([\w-]+)/pages", p):
+                return self.responde(DOC_PAGINAS[m[1]]) if m[1] in DOC_PAGINAS else self.responde({"err": "doc não encontrado"}, 404)
+            return self.responde({"err": "rota v3 não simulada " + p}, 404)
+        p = p.removeprefix("/api/v2")
+        if p == "/space/%s/folder" % ESPACO_DOCS:
+            return self.responde({"folders": PASTAS_DOCS})
         if m := re.fullmatch(r"/folder/(\d+)/list", p):
             nomes = PASTAS.get(m[1], [])
             return self.responde({"lists": [{"id": str(900000000000 + zlib.crc32(n.encode()) % 99999), "name": n, "task_count": 30} for n in nomes]})

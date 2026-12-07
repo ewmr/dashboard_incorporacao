@@ -24,7 +24,7 @@ export class ClickUp {
   constructor(token, { fetchFn = fetch, porMinuto = CHAMADAS_POR_MINUTO, agora = () => Date.now(), dormir = espera, base = BASE, camposGravaveis = [] } = {}) {
     if (!token) throw new Error("CLICKUP_TOKEN ausente");
     // fetch não pode ser chamado como método de outro objeto no runtime da Cloudflare ("Illegal invocation")
-    this.base = base; this.token = token; this.fetch = (...a) => fetchFn(...a); this.porMinuto = porMinuto; this.agora = agora; this.dormir = dormir;
+    this.base = base; this.base3 = base.replace(/\/api\/v2\/?$/, "") + "/api/v3"; this.token = token; this.fetch = (...a) => fetchFn(...a); this.porMinuto = porMinuto; this.agora = agora; this.dormir = dormir;
     this.janela = []; this.chamadas = 0;
     this.camposGravaveis = new Set([CAMPOS.predecessoras, ...camposGravaveis.filter(Boolean)]);
   }
@@ -39,6 +39,11 @@ export class ClickUp {
   async get(caminho, params = {}) {
     const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null).map(([k, v]) => [k, String(v)]));
     return this.req("GET", `${this.base}${caminho}${q.toString() ? "?" + q : ""}`, caminho);
+  }
+  /** Leitura na API v3 (Docs). */
+  async get3(caminho, params = {}) {
+    const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null).map(([k, v]) => [k, String(v)]));
+    return this.req("GET", `${this.base3}${caminho}${q.toString() ? "?" + q : ""}`, "v3" + caminho);
   }
   /** Criação de tarefa. Só usada pela fila de registros de desvio (listas "Registro de Alteração de Prazos"). */
   async post(caminho, corpo) {
