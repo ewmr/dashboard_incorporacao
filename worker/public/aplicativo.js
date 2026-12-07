@@ -5,6 +5,8 @@ import { metaDe, renderTrilho, aplicarFixa, atualizarGaveta, marcarGaveta, ligar
 import { renderLista, configPadrao } from "./lista.js";
 import { abrirDetalhe, fecharDetalhe } from "./detalhe.js";
 import { renderGantt, configGantt, rascunhoAtivo, descartarRascunho, nPendentes } from "./cronograma.js";
+import { renderQuadro, configQuadro } from "./quadro.js";
+import { renderVinculos, configVinculos } from "./vinculos.js";
 
 const $ = s => document.querySelector(s);
 export const S = { gEditando: false, eu: null, usuarios: [], est: null, emp: [], lista: null, vis: [], visAtual: "padrao", cfg: null, cfgBase: null, tarefa: null };
@@ -89,7 +91,15 @@ const todasListas = () => S.est.empresas.flatMap(e => e.pastas.flatMap(p => p.li
 const listaExiste = id => id && todasListas().some(l => l.id === id);
 const primeiraLista = () => todasListas()[0]?.id;
 
-export function renderVisao() { const t = S.cfg?.tipo; (t === "gantt" ? renderGantt : t === "lista" ? renderLista : () => emBreve(t))(); }
+/* tipos de visualização: configuração padrão, desenho, aba fixa e nome sugerido ao salvar */
+const VISOES = {
+  lista: { padrao: m => configPadrao(m), render: () => renderLista(), aba: "padrao", nome: "Minha lista" },
+  gantt: { padrao: m => configGantt(m), render: () => renderGantt(), aba: "gantt", nome: "Meu Gantt" },
+  quadro: { padrao: m => configQuadro(m), render: () => renderQuadro(), aba: "quadro", nome: "Meu quadro" },
+  vinculos: { padrao: () => configVinculos(), render: () => renderVinculos(), aba: "vinculos", nome: "Meus vínculos" },
+};
+const tipoDaAba = id => Object.keys(VISOES).find(k => VISOES[k].aba === id);
+export function renderVisao() { const t = S.cfg?.tipo; (VISOES[t]?.render || (() => emBreve(t)))(); }
 /* depois de gravar: a lista relida do ClickUp vira a lista da tela */
 export function aplicarListaNova(d) { const info = S.lista.info; S.lista = { ...d, info }; S.lista.m = modelo(d); renderTopo(); renderVisao(); if (S.tarefa) abrirDetalhe(S.tarefa, true); }
 addEventListener("beforeunload", ev => { if (rascunhoAtivo()) { ev.preventDefault(); ev.returnValue = ""; } });
@@ -126,22 +136,22 @@ export async function recarregar() { const id = S.lista?.lista.id; if (!id) retu
 export function escolherVisualizacao(id) {
   const v = S.vis.find(x => String(x.id) === String(id));
   if (!v && EM_BREVE[id]) { S.visAtual = id; S.cfg = { tipo: id }; S.cfgBase = JSON.stringify(S.cfg); return; }
-  S.visAtual = v ? String(v.id) : id === "gantt" ? "gantt" : "padrao";
-  const gantt = v ? v.tipo === "gantt" : id === "gantt";
-  const padrao = gantt ? configGantt(S.lista.m) : configPadrao(S.lista.m);
+  const tipo = v ? (VISOES[v.tipo] ? v.tipo : "lista") : tipoDaAba(id) || "lista";
+  S.visAtual = v ? String(v.id) : VISOES[tipo].aba;
+  const padrao = VISOES[tipo].padrao(S.lista.m);
   S.cfg = structuredClone(v ? { ...padrao, ...v.config, tipo: padrao.tipo } : padrao);
   S.cfgBase = JSON.stringify(S.cfg);
 }
-/* busca e Etapas expandidas mudam a toda hora: não contam como mudança da visualização */
-const estavel = c => JSON.stringify({ ...c, busca: "", expandidos: [] });
+/* busca, Etapas expandidas e a Etapa aberta nos Vínculos mudam a toda hora: não contam como mudança da visualização */
+const estavel = c => JSON.stringify({ ...c, busca: "", expandidos: [], ...(c.tipo === "vinculos" ? { escopo: "etapas" } : {}) });
 export const modificada = () => S.cfgBase != null && estavel(S.cfg) !== estavel(JSON.parse(S.cfgBase));
 export function mudouConfig() { renderTopo(); renderVisao(); }
 
 async function salvarVisualizacao(nova) {
   const atual = S.vis.find(x => String(x.id) === S.visAtual);
   let nome = atual?.nome;
-  if (nova || !atual) { nome = prompt("Nome da nova visualização (fica visível para toda a equipe):", atual ? atual.nome + " (cópia)" : S.cfg.tipo === "gantt" ? "Meu Gantt" : "Minha lista"); if (!nome) return; }
-  const corpo = JSON.stringify({ nome, lista: S.lista.lista.id, tipo: S.cfg.tipo === "gantt" ? "gantt" : "lista", config: { ...S.cfg, busca: "" } });
+  if (nova || !atual) { nome = prompt("Nome da nova visualização (fica visível para toda a equipe):", atual ? atual.nome + " (cópia)" : VISOES[S.cfg.tipo]?.nome || "Minha visualização"); if (!nome) return; }
+  const corpo = JSON.stringify({ nome, lista: S.lista.lista.id, tipo: VISOES[S.cfg.tipo] ? S.cfg.tipo : "lista", config: { ...S.cfg, busca: "" } });
   try {
     const v = nova || !atual ? await api("/visualizacoes", { method: "POST", body: corpo }) : await api("/visualizacoes/" + atual.id, { method: "PUT", body: corpo });
     S.vis = await api(`/visualizacoes?lista=${S.lista.lista.id}`);
@@ -150,7 +160,7 @@ async function salvarVisualizacao(nova) {
 }
 async function excluirVisualizacao() {
   const v = S.vis.find(x => String(x.id) === S.visAtual); if (!v || !confirm(`Excluir a visualização "${v.nome}" para todos?`)) return;
-  try { await api("/visualizacoes/" + v.id, { method: "DELETE" }); S.vis = S.vis.filter(x => x !== v); navegar({ vis: v.tipo === "gantt" ? "gantt" : null }); toast("Visualização excluída."); } catch (e) { toast(e.message); }
+  try { await api("/visualizacoes/" + v.id, { method: "DELETE" }); S.vis = S.vis.filter(x => x !== v); navegar({ vis: VISOES[v.tipo] && v.tipo !== "lista" ? VISOES[v.tipo].aba : null }); toast("Visualização excluída."); } catch (e) { toast(e.message); }
 }
 
 /* ---------- cabeçalho do cronograma: empreendimento + abas de visualização ---------- */
@@ -181,6 +191,7 @@ function renderTopo() {
   $("#topo").querySelectorAll(".aba[data-v]").forEach(b => b.onclick = () => navegar({ vis: b.dataset.v === "padrao" ? null : b.dataset.v }));
   $("#novaVis").onclick = ev => menu(ev.currentTarget, `<h5>Nova visualização</h5>
       <button class="mi" data-t="lista">${ICO_V.lista}Lista</button><button class="mi" data-t="gantt">${ICO_V.gantt}Gantt</button>
+      <button class="mi" data-t="quadro">${ICO_V.quadro}Quadro</button><button class="mi" data-t="vinculos">${ICO_V.vinculos}Vínculos</button>
       <hr><p class="cap" style="margin:4px 8px 6px">Começa com a configuração padrão. Ajuste agrupamento, colunas e filtros e salve: fica disponível para toda a equipe.</p>`,
     m => m.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { fecharMenu(); novaVisualizacao(b.dataset.t); }));
   $("#salvar")?.addEventListener("click", () => salvarVisualizacao(false));
@@ -190,8 +201,8 @@ function renderTopo() {
   pintarAtualizar();
 }
 async function novaVisualizacao(tipo) {
-  const nome = prompt("Nome da nova visualização (fica visível para toda a equipe):", tipo === "gantt" ? "Meu Gantt" : "Minha lista"); if (!nome) return;
-  S.cfg = tipo === "gantt" ? configGantt(S.lista.m) : configPadrao(S.lista.m);
+  const nome = prompt("Nome da nova visualização (fica visível para toda a equipe):", VISOES[tipo].nome); if (!nome) return;
+  S.cfg = VISOES[tipo].padrao(S.lista.m);
   try {
     const v = await api("/visualizacoes", { method: "POST", body: JSON.stringify({ nome, lista: S.lista.lista.id, tipo, config: { ...S.cfg, busca: "" } }) });
     S.vis = await api(`/visualizacoes?lista=${S.lista.lista.id}`); S.visAtual = null;
@@ -201,8 +212,6 @@ async function novaVisualizacao(tipo) {
 /* abas que chegam nos próximos pacotes */
 const EM_BREVE = {
   relatorios: ["Relatórios", "Relatório semanal feito pela IA para este empreendimento e anotações da equipe sobre o cronograma.", "pacote de Documentos e Relatórios"],
-  quadro: ["Quadro", "Etapas em colunas por status (estilo Kanban), com datas, responsáveis e desvios em cada cartão.", "pacote de Quadro e Vínculos"],
-  vinculos: ["Vínculos", "Rede de vínculos entre as tarefas: quem depende de quem e qual vínculo define cada data.", "pacote de Quadro e Vínculos"],
 };
 function emBreve(t) {
   const [nome, txt, pac] = EM_BREVE[t] || ["", "", ""];

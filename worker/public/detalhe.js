@@ -21,7 +21,7 @@ const vazio = '<span class="muted">—</span>';
 
 /* ---------- desvios do Registro (mesmos arquivos que o registro.html lê) ---------- */
 const REG = {};
-function registros(co) {
+export function registros(co) {
   return (REG[co] ||= fetch(`/registro/dados-${co}.json?t=${Math.floor(Date.now() / 6e4)}`, { cache: "no-store" })
     .then(r => (r.ok ? r.json() : null)).catch(() => null));
 }

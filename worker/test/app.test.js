@@ -96,7 +96,7 @@ test("validarPerfil exige nome e aceita só foto em data URL pequena", () => {
 test("validarVisualizacao confere nome, lista, tipo e tamanho", () => {
   assert.ok(App.validarVisualizacao({ lista: "1" }).erro);
   assert.ok(App.validarVisualizacao({ nome: "X", lista: "abc" }).erro);
-  assert.deepEqual(App.validarVisualizacao({ nome: " Por setor ", lista: "901321778134", tipo: "quadro", config: { agrupar: "status" } }),
+  assert.deepEqual(App.validarVisualizacao({ nome: " Por setor ", lista: "901321778134", tipo: "outro", config: { agrupar: "status" } }),
     { nome: "Por setor", lista: "901321778134", tipo: "lista", config: '{"agrupar":"status"}' });
   assert.equal(App.validarVisualizacao({ nome: "Todas", lista: "*", tipo: "gantt" }).tipo, "gantt");
   assert.ok(App.validarVisualizacao({ nome: "X", lista: "1", config: { a: "x".repeat(20001) } }).erro);
@@ -388,4 +388,9 @@ test("cliente do ClickUp: edição geral recusa campos travados e responsáveis 
   assert.match(chamadas.at(-1).url, /\/task\/abc\/tag\/inc%20-%20jur%C3%ADdico$/);
   await cu.comentar("abc", "oi");
   assert.equal(JSON.parse(chamadas.at(-1).op.body).notify_all, false);
+});
+
+test("visualizações salvas aceitam Quadro e Vínculos", () => {
+  for (const tipo of ["lista", "gantt", "quadro", "vinculos"]) assert.equal(App.validarVisualizacao({ nome: "x", lista: "1", tipo, config: {} }).tipo, tipo);
+  assert.equal(App.validarVisualizacao({ nome: "x", lista: "1", tipo: "outro", config: {} }).tipo, "lista");
 });

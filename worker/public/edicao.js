@@ -38,6 +38,7 @@ let gravando = false;
 /** Grava uma edição; devolve a tarefa atualizada ou null. */
 export async function editar(t, op) {
   if (gravando) { toast("Aguarde a gravação anterior."); return null; }
+  if (op.tipo === "status" && rascunhoAtivo()) { toast("Há alterações pendentes no Gantt: grave ou descarte antes de mudar o status por aqui."); return null; }
   gravando = true; document.documentElement.classList.add("gravando");
   try {
     const r = await api("/edicao", { method: "POST", body: JSON.stringify({ lista: S.lista.lista.id, tarefa: t.id, base: t.atualizada, op }) });
