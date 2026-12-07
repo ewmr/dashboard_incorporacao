@@ -46,7 +46,7 @@ export function configGantt(m) {
 let FER = null, ferPromessa = null;
 function calendario() {
   if (FER === null && !ferPromessa) ferPromessa = fetch("/api/feriados", { cache: "no-store" }).then(r => (r.ok ? r.json() : [])).catch(() => [])
-    .then(f => { FER = f; if (S.cfg?.tipo === "gantt") renderGantt(); });
+    .then(f => { FER = f; if (S.cfg?.tipo === "gantt") renderGantt(); else if (S.cfg?.tipo === "vinculos") window.dispatchEvent(new Event("gpi-feriados")); });
   return new M.Calendario(FER || [], S.lista.info.empresa === "gadens" ? "gadens" : "makeit");
 }
 
@@ -79,6 +79,8 @@ function motorTarefas(m, comRascunho) {
 /* cálculo: base (ClickUp como está) e simulação (com o rascunho). Só entra como alteração o que o rascunho mudou;
    o que o motor já mudaria sem o rascunho aparece à parte, como aviso. */
 let CALC = null;
+/** cálculo atual (com o rascunho do Gantt, se houver), usado também pela aba Vínculos */
+export const calculoAtual = () => calcular();
 function calcular() {
   const m = S.lista.m, chave = S.lista.lidoEm + "|" + JSON.stringify([[...R.datas], [...R.pred], [...R.status], [...R.dur]]) + (FER ? FER.length : "-");
   if (CALC?.chave === chave) return CALC;
@@ -123,7 +125,7 @@ function situacao(t, m) {
 const folhas = (id, m) => { const f = m.filhos.get(id) || []; return f.length ? f.flatMap(x => folhas(x, m)) : [id]; };
 
 /* ---------- caminho crítico: do maior término para trás, pelo vínculo que manda ou pela subtarefa dona do término ---------- */
-function critico(m, K, raizes) {
+export function critico(m, K, raizes) {
   const ids = new Set(); let fim = null, cur = null;
   for (const t of raizes) { const d = K.data(t.id); if (d.fim && (!fim || d.fim > fim)) { fim = d.fim; cur = t.id; } }
   for (let g = 0; cur && g < 300 && !ids.has(cur); g++) {
@@ -292,7 +294,7 @@ export function renderGantt() {
   ligar(m, cfg, K, X, px, d0, LW);
 }
 const segunda = d => M.somaDias(d, -((M.diaDaSemana(d) + 6) % 7));
-const DESC = {
+export const DESC = {
   TI: "Término → Início: a sucessora começa depois que a predecessora termina.",
   II: "Início → Início: a sucessora começa junto (ou depois) do início da predecessora.",
   TT: "Término → Término: a sucessora termina junto (ou depois) do término da predecessora.",

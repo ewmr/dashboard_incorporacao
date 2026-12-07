@@ -134,7 +134,7 @@ export async function usuarios(db) {
 
 /* ---------- visualizações salvas (compartilhadas) ---------- */
 
-const TIPOS_VIS = ["lista", "gantt"];
+const TIPOS_VIS = ["lista", "gantt", "quadro", "vinculos"];
 export function validarVisualizacao(b) {
   if (!b || typeof b !== "object") return { erro: "corpo inválido" };
   const nome = String(b.nome || "").trim().slice(0, 60);
