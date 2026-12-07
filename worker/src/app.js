@@ -128,7 +128,7 @@ export async function salvarPerfil(db, email, p) {
   return perfil(db, email);
 }
 export async function usuarios(db) {
-  const { results } = await db.prepare("SELECT email, nome, cargo, cor, foto FROM usuarios ORDER BY nome").all();
+  const { results } = await db.prepare("SELECT email, nome, cargo, cor, foto, admin, criado_em FROM usuarios ORDER BY nome").all();
   return results;
 }
 

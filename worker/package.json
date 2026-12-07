@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Área da GPI: Worker da Cloudflare (interface, API e rotina) e motor de cronograma",
   "scripts": {
-    "test": "node --test test/motor.test.js test/worker.test.js test/app.test.js test/documentos.test.js",
+    "test": "node --test test/motor.test.js test/worker.test.js test/app.test.js test/documentos.test.js test/gestao.test.js",
     "test:integracao": "npm run db:local && node --test test/integracao.test.js",
     "db:local": "wrangler d1 migrations apply gpi --local",
     "prepara": "cp src/motor.js public/motor.js && cp ../app.css public/painel.css && mkdir -p public/vendor/fonts && cp ../vendor/fonts/*.woff2 public/vendor/fonts/ && cp ../registro.html public/registro.html && cp ../auth.js public/auth.js && mkdir -p public/marcas && cp ../assets/logo-makeit.svg ../assets/logo-gadens.svg public/marcas/",
