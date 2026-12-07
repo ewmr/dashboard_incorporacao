@@ -1,0 +1,23 @@
+[
+  { "versao": "PR 6", "data": "2026-12-07", "titulo": "Página inicial e Configurações", "itens": [
+    "Página inicial com números gerais, o que precisa de atenção e os desvios das últimas reuniões",
+    "Notificações: términos de Etapas que mudaram, alterações feitas pelo app, anotações, atas e relatórios de IA",
+    "Configurações: administradores, cadastro complementar dos empreendimentos, links úteis, dias não úteis, rotinas e este histórico",
+    "Dias não úteis passam a ser editados só aqui; a página antiga redireciona" ] },
+  { "versao": "PR 5", "data": "2026-12-07", "titulo": "Documentos e Relatórios", "itens": [
+    "Anotações e atas com editor de texto formatado e gravação automática",
+    "Aviso quando duas pessoas editam o mesmo documento",
+    "Leitura dos Docs do ClickUp e aba Relatórios com o relatório semanal de IA" ] },
+  { "versao": "PR 4", "data": "2026-12-07", "titulo": "Quadro e Vínculos", "itens": [
+    "Visualização em Quadro por status, com arrastar para mudar o status",
+    "Visualização de Vínculos (predecessoras) com a rede de dependências" ] },
+  { "versao": "PR 3", "data": "2026-12-06", "titulo": "Edição geral", "itens": [
+    "Editar status, responsáveis, etiquetas, campos e comentários pelo app",
+    "Cada alteração é conferida no ClickUp e fica no histórico da tarefa" ] },
+  { "versao": "PR 2", "data": "2026-12-05", "titulo": "Gantt redesenhado", "itens": [
+    "Gantt novo com o modo Editar datas, cascata pelo motor e gravação conferida" ] },
+  { "versao": "PR 1", "data": "2026-12-05", "titulo": "Nova navegação", "itens": [
+    "Barra lateral no estilo ClickUp, busca geral, calendário e visualizações compartilhadas" ] },
+  { "versao": "Início", "data": "2026-12-04", "titulo": "Primeira versão do aplicativo", "itens": [
+    "Lista dos cronogramas, detalhe da tarefa e o primeiro Gantt" ] }
+]

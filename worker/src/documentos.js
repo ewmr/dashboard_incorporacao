@@ -138,3 +138,15 @@ export async function relatorios(env, lista, { cliente, fresco = false } = {}) {
     .sort((a, b) => (b.data || "").localeCompare(a.data || "") || (b.atualizado || 0) - (a.atualizado || 0));
   return { doc, pagina: { id: pag.id, nome: pag.nome, url: urlDoc(doc.id, pag.id) }, semanas };
 }
+
+/** Semanas de relatório de IA escritas desde `desde` (para as notificações). */
+export async function relatoriosRecentes(env, desde, { cliente } = {}) {
+  const { docs } = await docsClickUp(env, { cliente });
+  const doc = docs.find(d => d.ia);
+  if (!doc) return [];
+  const { paginas } = await paginasDoc(env, doc.id, { cliente });
+  const ms = Date.parse(desde), out = [];
+  for (const p of paginas) for (const s of p.paginas) if (s.atualizado && s.atualizado > ms)
+    out.push({ id: `r:${s.id}:${s.atualizado}`, tipo: "ia", em: new Date(s.atualizado).toISOString(), titulo: `${p.nome} · ${s.nome}`, doc: doc.id, pagina: s.id });
+  return out;
+}

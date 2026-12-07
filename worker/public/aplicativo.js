@@ -1,20 +1,23 @@
 /* Aplicativo da área da GPI: rotas, páginas, perfil e visualizações salvas. Leitura dos cronogramas do ClickUp.
    A estrutura (trilho de ícones, gaveta, busca geral, calendário) fica em estrutura.js. */
 import { esc, tip, avatar, br } from "./campos.js";
-import { metaDe, renderTrilho, aplicarFixa, atualizarGaveta, marcarGaveta, ligarBusca, ligarCalendario, LOGO, LINKS, CONFIG, feriados } from "./estrutura.js";
+import { metaDe, renderTrilho, aplicarFixa, atualizarGaveta, marcarGaveta, ligarBusca, ligarCalendario, LOGO } from "./estrutura.js";
 import { renderLista, configPadrao } from "./lista.js";
 import { abrirDetalhe, fecharDetalhe } from "./detalhe.js";
 import { renderGantt, configGantt, rascunhoAtivo, descartarRascunho, nPendentes } from "./cronograma.js";
 import { renderQuadro, configQuadro } from "./quadro.js";
 import { renderVinculos, configVinculos } from "./vinculos.js";
 import { renderRelatorios, paginaDocs, salvarPendente, esquecerRelatorios } from "./documentos.js";
+import { paginaInicio, lerLinks } from "./home.js";
+import { paginaConfig } from "./config.js";
+import { ligarNotificacoes, atualizarNotificacoes } from "./notificacoes.js";
 
 const $ = s => document.querySelector(s);
 export const S = { gEditando: false, eu: null, usuarios: [], est: null, emp: [], lista: null, vis: [], visAtual: "padrao", cfg: null, cfgBase: null, tarefa: null };
 
 /* ---------- utilidades ---------- */
-export async function api(caminho, op = {}) {
-  const r = await fetch("/api/app" + caminho, { ...op, headers: { ...(op.body ? { "content-type": "application/json" } : {}), ...(op.method && op.method !== "GET" ? { "X-GPI": "1" } : {}) } });
+export async function api(caminho, op = {}, base = "/api/app") {
+  const r = await fetch(base + caminho, { ...op, headers: { ...(op.body ? { "content-type": "application/json" } : {}), ...(op.method && op.method !== "GET" ? { "X-GPI": "1" } : {}) } });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { const e = new Error(j.erro || "HTTP " + r.status); e.status = r.status; e.dados = j; throw e; }
   return j;
@@ -271,6 +274,7 @@ $("#atualizar").onclick = async () => {
     if (sec === "cronogramas") await recarregar();
     else if (sec === "registro") $("#regFrame")?.contentWindow.location.reload();
     else if (sec === "docs") { await paginaDocs(partes().slice(1), { fresco: true }); toast("Documentos lidos agora."); }
+    else if (sec === "inicio") { await paginaInicio({ fresco: true }); atualizarNotificacoes(); toast("Números lidos agora."); }
     else { S.emp = await api("/empreendimentos?fresco=1").catch(() => S.emp); renderPagina(sec, partes().slice(1)); toast("Atualizado."); }
   } finally { setTimeout(() => b.classList.remove("girando"), 500); }
 };
@@ -287,17 +291,6 @@ function renderPagina(sec, resto) {
   if (sec === "docs") return paginaDocs(resto);
   if (sec === "config") return paginaConfig(resto[0] || "usuarios");
 }
-function paginaInicio() {
-  const h = new Date().getHours(), nome = (S.eu.perfil?.nome || "").split(" ")[0];
-  cabecalho(`${h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"}${nome ? ", " + nome : ""}`, new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }));
-  const todas = S.est.empresas.flatMap(e => e.pastas.flatMap(p => p.listas));
-  const rec = (() => { try { return JSON.parse(localStorage.getItem("app-recentes") || "[]"); } catch { return []; } })().map(id => todas.find(l => l.id === id)).filter(Boolean).slice(0, 6);
-  $("#conteudo").innerHTML = `<div class="pag">
-    ${rec.length ? `<section><h3 class="pg-t">Abertos recentemente</h3><div class="cards">${rec.map(l => { const m = metaDe(l); return `<a class="card-l" href="#/l/${l.id}">${m ? `<img src="${LOGO[m.empresa]}" alt="">` : ""}<span><b>${esc(m?.nome || l.curto)}</b><small>${esc([m?.cidade, m?.linha].filter(Boolean).join(" · ") || "Cronograma")}</small></span></a>`; }).join("")}</div></section>` : ""}
-    <section><h3 class="pg-t">Links úteis</h3><div class="cards">${LINKS.map(l => `<a class="card-l" href="${l.url}" target="_blank" rel="noopener"><span class="li${l.co ? " " + l.co : ""}">${l.sig}</span><span><b>${esc(l.nome)}</b><small>${esc(l.d)}</small></span></a>`).join("")}</div></section>
-    <div class="vazio-card baixo"><p>Painéis com os números gerais dos cronogramas e do Registro de Desvios, análises rápidas (por exemplo, Etapas com datas fora das subtarefas) e notificações chegam no pacote da página inicial.</p></div>
-  </div>`;
-}
 function paginaRegistro([co, lista, etapa]) {
   $("#topo").innerHTML = "";
   const q = new URLSearchParams(); if (co) q.set("co", co); if (lista) q.set("lista", lista); if (etapa) q.set("etapa", etapa);
@@ -305,30 +298,14 @@ function paginaRegistro([co, lista, etapa]) {
   if (f) { if (co || lista) f.contentWindow.postMessage({ gpi: "registro", co, lista, etapa }, location.origin); return; }
   $("#conteudo").innerHTML = `<iframe id="regFrame" class="reg-frame" title="Registro de Desvios" src="/registro?${q}"></iframe>`;
 }
-async function paginaConfig(sub) {
-  const c = CONFIG.find(x => x.id === sub) || CONFIG[0];
-  cabecalho("Configurações", c.nome);
-  const el = $("#conteudo"); el.innerHTML = `<div class="pag"><nav class="seg-cfg">${CONFIG.map(x => `<a href="#/config/${x.id}" aria-current="${x.id === c.id}">${esc(x.nome)}</a>`).join("")}</nav><div id="cfgCorpo"></div></div>`;
-  const corpo = el.querySelector("#cfgCorpo");
-  if (c.id === "usuarios") {
-    corpo.innerHTML = `<p class="cap">Pessoas que já entraram no aplicativo pelo Cloudflare Access.</p><div class="tabela-s"><table class="fl"><thead><tr><th>Nome</th><th>Cargo ou área</th><th>E-mail</th><th>Desde</th></tr></thead><tbody>${S.usuarios.map(u => `<tr><td><span style="display:inline-flex;align-items:center;gap:8px">${avatar(u)}${esc(u.nome)}</span></td><td>${esc(u.cargo || "—")}</td><td class="muted">${esc(u.email)}</td><td class="muted">${u.criado_em ? br(u.criado_em.slice(0, 10)) : "—"}</td></tr>`).join("")}</tbody></table></div>`;
-  } else if (c.id === "empreendimentos") {
-    corpo.innerHTML = `<p class="cap">Dados lidos do Painel de Controle (cidade, linha e unidades da viabilidade vigente; o bairro vem do endereço). A edição aqui chega no pacote de Configurações.</p><div class="tabela-s"><table class="fl"><thead><tr><th>Empreendimento</th><th>Incorporadora</th><th>Fase</th><th>Cidade</th><th>Bairro</th><th>Linha</th><th>UH</th></tr></thead><tbody>${S.emp.slice().sort((a, b) => a.nome.localeCompare(b.nome, "pt")).map(e => `<tr><td><a href="#/l/${e.lista}">${esc(e.nome)}</a></td><td>${e.empresa === "gadens" ? "Gadens" : "Make It"}</td><td>${esc(e.faseNome || "—")}</td><td>${esc(e.cidade || "—")}</td><td>${e.bairro ? esc(e.bairro) : '<span class="muted">—</span>'}</td><td>${esc(e.linha || "—")}</td><td>${e.uh ?? "—"}</td></tr>`).join("")}</tbody></table></div>`;
-  } else if (c.id === "dias") {
-    const fer = await feriados();
-    corpo.innerHTML = `<p class="cap">Feriados e dias não úteis usados pelo motor do cronograma (sábados e domingos já contam). Para incluir ou importar da API de feriados, use por enquanto <a href="/analise.html#calendario">a página de dias não úteis</a>.</p><div class="tabela-s"><table class="fl"><thead><tr><th>Data</th><th>Nome</th><th>Vale para</th><th>Origem</th></tr></thead><tbody>${fer.map(f => `<tr><td>${br(f.ini)}${f.fim && f.fim !== f.ini ? " a " + br(f.fim) : ""}</td><td>${esc(f.nome || "")}</td><td>${({ ambas: "Make It e Gadens", makeit: "Make It", gadens: "Gadens" })[f.abrangencia] || esc(f.abrangencia || "")}</td><td class="muted">${esc(f.origem || "manual")}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Nenhum dia cadastrado.</td></tr>`}</tbody></table></div>`;
-  } else {
-    corpo.innerHTML = `<div class="vazio-card"><h2>${esc(c.nome)}</h2><p>${c.id === "rotinas" ? "Como funcionam a rotina diária, os snapshots semanais e a fila do Registro de Desvios, com a lista de snapshots guardados." : "O que mudou em cada versão do aplicativo."}</p><p class="cap">Chega no pacote de Configurações.</p></div>`;
-  }
-}
-
 /* ---------- início ---------- */
 $("#eu").onclick = () => editarPerfil(false);
 (async () => {
   try { [S.eu, S.usuarios, S.est] = await Promise.all([api("/perfil"), api("/usuarios"), api("/estrutura")]); }
   catch (e) { $("#conteudo").innerHTML = `<p class="msg err" style="margin:22px">${e.status === 401 ? "Acesso não autorizado: entre pelo Cloudflare Access com um e-mail autorizado." : "Não foi possível abrir o aplicativo: " + esc(e.message)}</p>`; return; }
   S.emp = await api("/empreendimentos").catch(() => []);
-  renderEu(); aplicarFixa(); ligarBusca(); ligarCalendario();
+  S.eu.admin = !!S.eu.admin; renderEu(); aplicarFixa(); ligarBusca(); ligarCalendario(); ligarNotificacoes();
+  lerLinks().then(() => atualizarGaveta());
   if (!S.eu.perfil) editarPerfil(true);
   aplicarRota();
 })();

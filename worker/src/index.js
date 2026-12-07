@@ -9,6 +9,7 @@ import { buscarFeriados, compararComCadastro } from "./feriadosapi.js";
 import { enfileirar, estados, reenviar, processarFila } from "./registros.js";
 import * as App from "./app.js";
 import * as Docs from "./documentos.js";
+import * as G from "./gestao.js";
 
 const PAGES = "https://ewmr.github.io/dashboard_incorporacao";
 import { ehDia, diaDeMs, somaDias, diaDaSemana } from "./motor.js";
@@ -65,7 +66,10 @@ async function rotear(request, url, env, ctx, email) {
     const cu = () => App.clienteApp(env, local);
     if (m === "GET" && p === "/api/app/estrutura") return resp(await App.estrutura(env, { cliente: cu(), fresco }));
     if (m === "GET" && p === "/api/app/empreendimentos") {
-      try { return resp(await App.empreendimentos(env.PAINEL_URL || PAGES, { fresco })); } catch (e) { return resp([]); }
+      const painel = await App.empreendimentos(env.PAINEL_URL || PAGES, { fresco }).catch(() => []);
+      const est = await App.estrutura(env, { cliente: cu() }).catch(() => null);
+      const plana = est ? est.empresas.flatMap(e => e.pastas.flatMap(pa => pa.listas.map(l => ({ id: l.id, curto: l.curto, empresa: e.empresa })))) : [];
+      return resp(G.juntarEmpreendimentos(painel, await G.cadastros(env.DB), plana));
     }
     const ml = p.match(/^\/api\/app\/lista\/(\d+)$/);
     if (m === "GET" && ml) {
@@ -74,13 +78,13 @@ async function rotear(request, url, env, ctx, email) {
       if (!info) return erro(404, "cronograma fora da estrutura do aplicativo");
       return resp({ ...(await App.lista(env, ml[1], { cliente: cu(), fresco })), info: { ...info, gravavel: listaOk(ml[1]) } });
     }
-    if (m === "GET" && p === "/api/app/perfil") return resp({ email, perfil: await App.perfil(env.DB, email) });
+    if (m === "GET" && p === "/api/app/perfil") return resp({ email, perfil: await App.perfil(env.DB, email), admin: await G.ehAdmin(env, email) });
     if (m === "PUT" && p === "/api/app/perfil") {
       const v = App.validarPerfil(await request.json().catch(() => null));
       if (v.erro) return erro(400, v.erro);
       return resp({ email, perfil: await App.salvarPerfil(env.DB, email, v) });
     }
-    if (m === "GET" && p === "/api/app/usuarios") return resp(await App.usuarios(env.DB));
+    if (m === "GET" && p === "/api/app/usuarios") return resp(G.marcarAdmins(env, await App.usuarios(env.DB)));
     if (m === "GET" && p === "/api/app/visualizacoes") {
       const lista = url.searchParams.get("lista") || "*";
       return resp(await App.visualizacoes(env.DB, lista));
@@ -169,6 +173,53 @@ async function rotear(request, url, env, ctx, email) {
       if (!info) return erro(404, "cronograma fora da estrutura do aplicativo");
       return resp(await Docs.relatorios(env, info, { cliente: cu(), fresco }));
     }
+    /* Home e Configurações: links, cadastros, administradores, notificações, rotinas */
+    const soAdmin = async () => (await G.ehAdmin(env, email)) ? null : erro(403, "só administradores podem alterar esta configuração");
+    if (m === "GET" && p === "/api/app/links") return resp(await G.links(env.DB));
+    if (m === "POST" && p === "/api/app/links") {
+      const neg = await soAdmin(); if (neg) return neg;
+      const v = G.validarLink(await request.json().catch(() => null));
+      return v.erro ? erro(400, v.erro) : resp(await G.criarLink(env.DB, v, email), 201);
+    }
+    if (m === "PUT" && p === "/api/app/links/ordem") {
+      const neg = await soAdmin(); if (neg) return neg;
+      return (await G.ordenarLinks(env.DB, (await request.json().catch(() => null))?.ids, email)) ? resp({ ok: true }) : erro(400, "ordem inválida");
+    }
+    const mk = p.match(/^\/api\/app\/links\/(\d+)$/);
+    if (mk && (m === "PUT" || m === "DELETE")) {
+      const neg = await soAdmin(); if (neg) return neg;
+      if (m === "DELETE") return (await G.excluirLink(env.DB, +mk[1], email)) ? resp({ ok: true }) : erro(404, "link não encontrado");
+      const v = G.validarLink(await request.json().catch(() => null));
+      if (v.erro) return erro(400, v.erro);
+      const r = await G.alterarLink(env.DB, +mk[1], v, email);
+      return r ? resp(r) : erro(404, "link não encontrado");
+    }
+    const mcad = p.match(/^\/api\/app\/cadastros\/(\d+)$/);
+    if (mcad && m === "PUT") {
+      const neg = await soAdmin(); if (neg) return neg;
+      // vale para cronogramas da estrutura e para empreendimentos do Painel de Controle
+      const est = await App.estrutura(env, { cliente: cu() }).catch(() => null), naEstrutura = est && App.listaNaEstrutura(est, mcad[1]);
+      if (!naEstrutura && !(await App.empreendimentos(env.PAINEL_URL || PAGES).catch(() => [])).some(e => e.lista === mcad[1])) return erro(404, "empreendimento não encontrado");
+      const v = G.validarCadastro(await request.json().catch(() => null));
+      return v.erro ? erro(400, v.erro) : resp(await G.salvarCadastro(env.DB, mcad[1], v, email));
+    }
+    const mad = p.match(/^\/api\/app\/usuarios\/([^/]+)\/admin$/);
+    if (mad && m === "PUT") {
+      const neg = await soAdmin(); if (neg) return neg;
+      const b = await request.json().catch(() => null);
+      if (typeof b?.admin !== "boolean") return erro(400, "informe admin: true ou false");
+      const { status, ...corpo } = await G.definirAdmin(env, decodeURIComponent(mad[1]).toLowerCase(), b.admin, email);
+      return resp(corpo, status);
+    }
+    if (m === "GET" && p === "/api/app/config/historico") return resp(await G.historicoConfig(env.DB));
+    if (m === "GET" && p === "/api/app/notificacoes") {
+      return resp(await G.notificacoes(env, email, { fonte: env.PAINEL_URL || PAGES, relatoriosIA: desde => Docs.relatoriosRecentes(env, desde, { cliente: cu() }) }));
+    }
+    if (m === "POST" && p === "/api/app/notificacoes/vistas") { await G.marcarVistas(env.DB, email); return resp({ ok: true }); }
+    if (m === "GET" && p === "/api/app/rotinas") {
+      const [execucoes, retratos] = await Promise.all([store.execucoes(30), G.retratos({ fresco }).catch(e => ({ erro: e.message, itens: [] }))]);
+      return resp({ execucoes, retratos, listas: Object.entries(listas).map(([id, l]) => ({ id, ...l })) });
+    }
     if (m === "GET" && p === "/api/app/alteracoes") {
       const tarefa = url.searchParams.get("tarefa"), lista = url.searchParams.get("lista");
       if (!tarefa && !lista) return erro(400, "informe a tarefa ou a lista");
@@ -246,6 +297,7 @@ async function rotear(request, url, env, ctx, email) {
     try { sug = await buscarFeriados(ano, env.FERIADOS_API_KEY); } catch (e) { return erro(502, e.message); }
     return resp({ ano, fonte: "feriadosapi.com", itens: compararComCadastro(sug, await store.feriados()) });
   }
+  if (p.startsWith("/api/feriados") && m !== "GET" && !(await G.ehAdmin(env, email))) return erro(403, "só administradores podem alterar os dias não úteis");
   if (p === "/api/feriados/importar" && m === "POST") {
     // grava só os itens confirmados na tela
     const b = await request.json().catch(() => null), itens = Array.isArray(b?.itens) ? b.itens.slice(0, 200) : null;

@@ -4,6 +4,7 @@ import { esc, curto } from "./campos.js";
 import { S, navegar, secaoAtual, ultimaLista } from "./aplicativo.js";
 import * as M from "./motor.js";
 import { docsParaBusca } from "./documentos.js";
+import { linksUteis } from "./home.js";
 
 const $ = s => document.querySelector(s);
 const ler = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -138,7 +139,7 @@ function gInicio() {
   const rec = ler("app-recentes", []).map(id => S.est.empresas.flatMap(e => e.pastas.flatMap(p => p.listas)).find(l => l.id === id)).filter(Boolean).slice(0, 6);
   return `<a class="gv-it" href="#/inicio">Visão geral</a>
     ${rec.length ? `<div class="gv-fn">Abertos recentemente</div>${rec.map(l => `<a class="gv-it" href="#/l/${l.id}" data-l="${l.id}">${esc(l.curto)}</a>`).join("")}` : ""}
-    <div class="gv-fn">Links úteis</div>${LINKS.map(l => `<a class="gv-it" href="${l.url}" target="_blank" rel="noopener">${esc(l.nome)}<span class="fs">↗</span></a>`).join("")}`;
+    <div class="gv-fn">Links úteis</div>${(linksUteis() || []).map(l => `<a class="gv-it" href="${l.url}" target="_blank" rel="noopener">${esc(l.nome)}<span class="fs">↗</span></a>`).join("")}`;
 }
 function gDocs() {
   const rec = ler("app-docs-recentes", []);
@@ -152,17 +153,10 @@ export const CONFIG = [
   { id: "usuarios", nome: "Usuários" },
   { id: "empreendimentos", nome: "Empreendimentos" },
   { id: "dias", nome: "Dias não úteis" },
+  { id: "links", nome: "Links úteis" },
   { id: "rotinas", nome: "Rotinas e snapshots" },
   { id: "versoes", nome: "Histórico de versões" },
-];
-export const LINKS = [
-  { nome: "Painel de Controle", url: "https://ewmr.github.io/dashboard_incorporacao/", sig: "PC", d: "Visão gerencial dos empreendimentos" },
-  { nome: "BI Explorer", url: "https://grupogadens.reportload.com", sig: "BI", d: "grupogadens.reportload.com" },
-  { nome: "BI Engenharia", url: "https://app.powerbi.com/view?r=eyJrIjoiMWNkNWViYWQtMjk3ZS00ZTI0LWE0ZDYtMWIxNTVmNDY5ZWE4IiwidCI6ImUxMWE5NmU1LTZmMWUtNDZkZC1hNzMzLWEyMjlhYjAyMzkwZSJ9", sig: "EN", d: "Power BI" },
-  { nome: "Viabil", url: "https://viabil.autosky.cloud", sig: "VI", d: "viabil.autosky.cloud" },
-  { nome: "CV Make It", url: "https://makeitconstrutora.cvcrm.com.br", sig: "CV", co: "makeit", d: "makeitconstrutora.cvcrm.com.br" },
-  { nome: "CV Gadens", url: "https://gadens.cvcrm.com.br", sig: "CV", co: "gadens", d: "gadens.cvcrm.com.br" },
-  { nome: "ClickUp", url: "https://app.clickup.com/9013344143/home", sig: "CU", d: "app.clickup.com" },
+  { id: "historico", nome: "Registro de alterações" },
 ];
 
 /* ---------- busca geral ---------- */
@@ -188,6 +182,7 @@ function resultados(q) {
   }
   for (const d of docsParaBusca()) if (tem(d.texto)) out.push({ g: "Documentos", nome: d.nome, sub: d.sub, href: d.href, doc: true });
   for (const pg of PAGINAS) if (tem(pg.nome)) out.push({ g: "Páginas", nome: pg.nome, sub: pg.sub || "", href: pg.href });
+  for (const l of linksUteis() || []) if (tem(l.nome) || tem(l.descricao || "")) out.push({ g: "Links úteis", nome: l.nome, sub: l.descricao || "", href: l.url });
   return out.slice(0, 40);
 }
 function pintarBusca() {
@@ -199,12 +194,12 @@ function pintarBusca() {
   let g = null, h = "";
   rs.forEach((r, i) => {
     if (r.g !== g) { g = r.g; h += `<div class="bp-g">${esc(g)}</div>`; }
-    h += `<a class="bp-i${i === selBusca ? " sel" : ""}" href="${r.href}" data-i="${i}">${r.co ? marca(r.co) : r.st ? `<i class="bp-st" style="--c:${r.st}"></i>` : `<i class="bp-pg"></i>`}<span><b>${esc(r.nome)}</b>${r.sub ? `<small>${esc(r.sub)}</small>` : ""}</span></a>`;
+    h += `<a class="bp-i${i === selBusca ? " sel" : ""}" href="${esc(r.href)}" data-i="${i}">${r.co ? marca(r.co) : r.st ? `<i class="bp-st" style="--c:${r.st}"></i>` : `<i class="bp-pg"></i>`}<span><b>${esc(r.nome)}</b>${r.sub ? `<small>${esc(r.sub)}</small>` : ""}</span></a>`;
   });
   pop.innerHTML = h || `<p class="bp-v">Nada encontrado para “${esc(q)}”.${S.lista ? "" : " Abra um cronograma para buscar também nas tarefas dele."}</p>`;
   pop.querySelectorAll(".bp-i").forEach(a => a.onmousedown = ev => { ev.preventDefault(); irBusca(a.getAttribute("href")); });
 }
-function irBusca(href) { $("#buscaGi").value = ""; $("#buscaPop")?.remove(); $("#buscaGi").blur(); location.hash = href; }
+function irBusca(href) { if (/^https?:/.test(href)) { open(href, "_blank", "noopener"); $("#buscaGi").value = ""; $("#buscaPop")?.remove(); return; } $("#buscaGi").value = ""; $("#buscaPop")?.remove(); $("#buscaGi").blur(); location.hash = href; }
 export function ligarBusca() {
   const i = $("#buscaGi");
   i.oninput = () => { selBusca = 0; pintarBusca(); };
@@ -224,6 +219,7 @@ const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julh
 const SEM = ["D", "S", "T", "Q", "Q", "S", "S"];
 export const hojeISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 let FER = null;
+export async function recarregarFeriados() { FER = null; return feriados(); }
 export async function feriados() { if (FER) return FER; try { const r = await fetch("/api/feriados", { cache: "no-store" }); FER = r.ok ? await r.json() : []; } catch { FER = []; } return FER; }
 export function pintarHoje() {
   const d = new Date();
