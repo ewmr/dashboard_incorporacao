@@ -1,9 +1,9 @@
 {
- "gerado_em": "2026-12-06T14:57-03:00",
+ "gerado_em": "2026-12-07T19:58-03:00",
  "fontes": {
-  "cronogramas": "Cronogramas do ClickUp em 2026-12-06",
+  "cronogramas": "Cronogramas do ClickUp em 2026-12-07",
   "viabilidades": "ClickUp · lista Controle de Viabilidades",
-  "variacoes": "2026-11-30 → 2026-12-06",
+  "variacoes": "2026-12-01 → 2026-12-07",
   "rotina": "rotina diária do GitHub (API do ClickUp)"
  },
  "marco_nome": {
@@ -108,7 +108,7 @@
      "ok": 0
     },
     "arq003": {
-     "data": "2026-12-11",
+     "data": "2027-01-08",
      "ok": 0
     },
     "arq003i": {
@@ -196,7 +196,7 @@
      "ok": 0
     },
     "cef003": {
-     "data": "2027-11-24",
+     "data": "2028-01-10",
      "ok": 0
     },
     "inc002": {
@@ -204,19 +204,19 @@
      "ok": 0
     },
     "leg010": {
-     "data": "2027-08-19",
+     "data": "2027-10-05",
      "ok": 0
     },
     "leg009": {
-     "data": "2027-06-18",
+     "data": "2027-08-04",
      "ok": 0
     },
     "leg008": {
-     "data": "2027-02-04",
+     "data": "2027-03-23",
      "ok": 0
     },
     "nov002": {
-     "data": "2027-05-04",
+     "data": "2027-06-18",
      "ok": 0
     },
     "nov001": {
@@ -224,7 +224,7 @@
      "ok": 1
     },
     "arq006": {
-     "data": "2028-02-10",
+     "data": "2028-03-28",
      "ok": 0
     },
     "inc001": {
@@ -244,15 +244,15 @@
      "ok": 0
     },
     "arq005": {
-     "data": "2027-06-22",
+     "data": "2027-08-06",
      "ok": 0
     },
     "arq004": {
-     "data": "2026-12-17",
+     "data": "2027-02-02",
      "ok": 0
     },
     "arq003": {
-     "data": "2026-12-15",
+     "data": "2027-01-22",
      "ok": 0
     },
     "arq003i": {
@@ -260,7 +260,7 @@
      "ok": 1
     },
     "orcV4": {
-     "data": "2027-11-25",
+     "data": "2028-01-11",
      "ok": 0
     }
    },
@@ -336,11 +336,11 @@
      "ok": 0
     },
     "cef004": {
-     "data": "2027-09-15",
+     "data": "2027-10-15",
      "ok": 0
     },
     "cef003": {
-     "data": "2027-07-07",
+     "data": "2027-08-06",
      "ok": 0
     },
     "inc002": {
@@ -348,11 +348,11 @@
      "ok": 0
     },
     "leg010": {
-     "data": "2027-03-29",
+     "data": "2027-04-28",
      "ok": 0
     },
     "leg009": {
-     "data": "2027-01-21",
+     "data": "2027-02-22",
      "ok": 0
     },
     "leg008": {
@@ -360,7 +360,7 @@
      "ok": 1
     },
     "nov002": {
-     "data": "2027-02-08",
+     "data": "2027-02-16",
      "ok": 0
     },
     "nov001": {
@@ -558,7 +558,7 @@
      ]
     }
    ],
-   "foto": "img/emp/ARB.webp?v=1796579726",
+   "foto": "img/emp/ARB.webp?v=1796684138",
    "pos": [
     -25.4410477,
     -49.1746432
@@ -585,11 +585,11 @@
      "ok": 0
     },
     "cef004": {
-     "data": "2028-01-25",
+     "data": "2028-01-26",
      "ok": 0
     },
     "cef003": {
-     "data": "2027-11-19",
+     "data": "2027-11-22",
      "ok": 0
     },
     "inc002": {
@@ -597,11 +597,11 @@
      "ok": 0
     },
     "leg010": {
-     "data": "2027-08-27",
+     "data": "2027-08-30",
      "ok": 0
     },
     "leg009": {
-     "data": "2027-06-16",
+     "data": "2027-06-17",
      "ok": 0
     },
     "leg008": {
@@ -609,7 +609,7 @@
      "ok": 0
     },
     "nov002": {
-     "data": "2027-05-03",
+     "data": "2027-05-04",
      "ok": 0
     },
     "nov001": {
@@ -637,15 +637,15 @@
      "ok": 0
     },
     "arq005": {
-     "data": "2027-03-23",
+     "data": "2027-03-24",
      "ok": 0
     },
     "arq004": {
-     "data": "2027-01-26",
+     "data": "2027-01-27",
      "ok": 0
     },
     "arq003": {
-     "data": "2026-12-14",
+     "data": "2026-12-15",
      "ok": 0
     },
     "arq003i": {
@@ -732,11 +732,11 @@
      "ok": 0
     },
     "cef004": {
-     "data": "2027-08-18",
+     "data": "2027-08-24",
      "ok": 0
     },
     "cef003": {
-     "data": "2027-06-23",
+     "data": "2027-06-29",
      "ok": 0
     },
     "inc002": {
@@ -744,11 +744,11 @@
      "ok": 0
     },
     "leg010": {
-     "data": "2027-03-22",
+     "data": "2027-03-26",
      "ok": 0
     },
     "leg009": {
-     "data": "2027-01-05",
+     "data": "2027-01-11",
      "ok": 0
     },
     "leg008": {
@@ -756,7 +756,7 @@
      "ok": 1
     },
     "nov002": {
-     "data": "2027-01-06",
+     "data": "2027-01-12",
      "ok": 0
     },
     "nov001": {
@@ -951,7 +951,7 @@
      ]
     }
    ],
-   "foto": "img/emp/BRA.webp?v=1796579726",
+   "foto": "img/emp/BRA.webp?v=1796684138",
    "pos": [
     -25.4354881,
     -49.1536968
@@ -1175,7 +1175,7 @@
      ]
     }
    ],
-   "foto": "img/emp/EDG.webp?v=1796579726",
+   "foto": "img/emp/EDG.webp?v=1796684138",
    "pos": [
     -25.5142276,
     -49.1998346
@@ -1344,7 +1344,7 @@
      ]
     }
    ],
-   "foto": "img/emp/ESS.webp?v=1796579726",
+   "foto": "img/emp/ESS.webp?v=1796684138",
    "pos": [
     -25.4953495,
     -49.3036737
@@ -1371,11 +1371,11 @@
      "ok": 0
     },
     "cef004": {
-     "data": "2027-03-15",
+     "data": "2027-02-15",
      "ok": 0
     },
     "cef003": {
-     "data": "2027-01-10",
+     "data": "2026-12-13",
      "ok": 0
     },
     "inc002": {
@@ -1411,15 +1411,15 @@
      "ok": 1
     },
     "mar001": {
-     "data": "2029-07-11",
+     "data": "2029-11-09",
      "ok": 0
     },
     "leg011": {
-     "data": "2029-06-29",
+     "data": "2029-07-30",
      "ok": 0
     },
     "eng002": {
-     "data": "2029-05-11",
+     "data": "2029-06-11",
      "ok": 0
     },
     "arq005": {
@@ -1509,7 +1509,7 @@
      ]
     }
    ],
-   "foto": "img/emp/FLO.webp?v=1796579726",
+   "foto": "img/emp/FLO.webp?v=1796684138",
    "pos": [
     -25.5489358,
     -49.40128
@@ -1596,7 +1596,7 @@
      "ok": 0
     },
     "arq003": {
-     "data": "2026-12-11",
+     "data": "2026-12-17",
      "ok": 0
     },
     "arq003i": {
@@ -1851,7 +1851,7 @@
      ]
     }
    ],
-   "foto": "img/emp/HOR.webp?v=1796579726",
+   "foto": "img/emp/HOR.webp?v=1796684138",
    "pos": [
     -25.4329207,
     -49.1546814
@@ -1970,7 +1970,7 @@
      ]
     }
    ],
-   "foto": "img/emp/LUM.webp?v=1796579726",
+   "foto": "img/emp/LUM.webp?v=1796684138",
    "pos": [
     -25.3984744,
     -49.1925418
@@ -2139,7 +2139,7 @@
      ]
     }
    ],
-   "foto": "img/emp/NOW.webp?v=1796579726",
+   "foto": "img/emp/NOW.webp?v=1796684138",
    "pos": [
     -25.5489358,
     -49.40128
@@ -2190,7 +2190,7 @@
      "ok": 1
     },
     "arq006": {
-     "data": "2027-06-03",
+     "data": "2027-05-05",
      "ok": 0
     },
     "mar001": {
@@ -2206,7 +2206,7 @@
      "ok": 0
     },
     "arq005": {
-     "data": "2026-12-09",
+     "data": "2026-12-11",
      "ok": 0
     },
     "arq004": {
@@ -2222,7 +2222,7 @@
      "ok": 1
     },
     "orcV4": {
-     "data": "2026-12-31",
+     "data": "2026-12-22",
      "ok": 0
     }
    },
@@ -2278,11 +2278,11 @@
      "ok": 0
     },
     "cef004": {
-     "data": "2028-04-27",
+     "data": "2028-06-05",
      "ok": 0
     },
     "cef003": {
-     "data": "2028-02-07",
+     "data": "2028-03-15",
      "ok": 0
     },
     "inc002": {
@@ -2290,27 +2290,27 @@
      "ok": 0
     },
     "leg010": {
-     "data": "2027-12-07",
+     "data": "2028-01-13",
      "ok": 0
     },
     "leg009": {
-     "data": "2027-09-07",
+     "data": "2027-10-14",
      "ok": 0
     },
     "leg008": {
-     "data": "2027-04-30",
+     "data": "2027-06-08",
      "ok": 0
     },
     "nov002": {
-     "data": "2027-07-22",
-     "ok": 0
+     "data": "2027-08-30",
+     "ok": 1
     },
     "nov001": {
      "data": "2026-09-04",
      "ok": 1
     },
     "arq006": {
-     "data": "2028-03-16",
+     "data": "2028-04-24",
      "ok": 0
     },
     "inc001": {
@@ -2330,15 +2330,15 @@
      "ok": 0
     },
     "arq005": {
-     "data": "2027-08-09",
+     "data": "2027-09-15",
      "ok": 0
     },
     "arq004": {
-     "data": "2027-04-23",
+     "data": "2027-06-01",
      "ok": 0
     },
     "arq003": {
-     "data": "2027-03-22",
+     "data": "2027-04-29",
      "ok": 0
     },
     "arq003i": {
@@ -2501,7 +2501,7 @@
      ]
     }
    ],
-   "foto": "img/emp/UNI.webp?v=1796579726",
+   "foto": "img/emp/UNI.webp?v=1796684138",
    "pos": [
     -25.4323214,
     -49.1570482
@@ -2528,11 +2528,11 @@
      "ok": 0
     },
     "cef004": {
-     "data": "2027-12-15",
+     "data": "2027-12-22",
      "ok": 0
     },
     "cef003": {
-     "data": "2027-10-14",
+     "data": "2027-10-21",
      "ok": 0
     },
     "inc002": {
@@ -2540,11 +2540,11 @@
      "ok": 0
     },
     "leg010": {
-     "data": "2027-07-22",
+     "data": "2027-07-29",
      "ok": 0
     },
     "leg009": {
-     "data": "2027-05-14",
+     "data": "2027-05-21",
      "ok": 0
     },
     "leg008": {
@@ -2552,7 +2552,7 @@
      "ok": 1
     },
     "nov002": {
-     "data": "2027-03-31",
+     "data": "2027-04-07",
      "ok": 0
     },
     "nov001": {
@@ -2580,7 +2580,7 @@
      "ok": 0
     },
     "arq005": {
-     "data": "2027-01-26",
+     "data": "2027-02-02",
      "ok": 0
     },
     "arq004": {
@@ -2697,11 +2697,11 @@
      "ok": 0
     },
     "cef004": {
-     "data": "2028-02-09",
+     "data": "2028-02-16",
      "ok": 0
     },
     "cef003": {
-     "data": "2027-12-08",
+     "data": "2027-12-15",
      "ok": 0
     },
     "inc002": {
@@ -2709,19 +2709,19 @@
      "ok": 0
     },
     "leg010": {
-     "data": "2027-09-16",
+     "data": "2027-09-23",
      "ok": 0
     },
     "leg009": {
-     "data": "2027-07-06",
+     "data": "2027-07-13",
      "ok": 0
     },
     "leg008": {
-     "data": "2027-03-04",
+     "data": "2027-03-11",
      "ok": 0
     },
     "nov002": {
-     "data": "2027-07-15",
+     "data": "2027-07-22",
      "ok": 0
     },
     "nov001": {
@@ -2753,11 +2753,11 @@
      "ok": 0
     },
     "arq004": {
-     "data": "2027-01-18",
+     "data": "2027-02-01",
      "ok": 0
     },
     "arq003": {
-     "data": "2026-12-04",
+     "data": "2026-12-18",
      "ok": 0
     },
     "arq003i": {
@@ -2916,7 +2916,7 @@
      ]
     }
    ],
-   "foto": "img/emp/TUO.webp?v=1796579726",
+   "foto": "img/emp/TUO.webp?v=1796684138",
    "pos": [
     -25.4425723,
     -49.1753849
@@ -3004,7 +3004,7 @@
      ]
     }
    ],
-   "foto": "img/emp/LAV.webp?v=1796579726",
+   "foto": "img/emp/LAV.webp?v=1796684138",
    "pos": [
     -25.4497453,
     -49.1729818
@@ -3266,7 +3266,7 @@
      ]
     }
    ],
-   "foto": "img/emp/EVO.webp?v=1796579726",
+   "foto": "img/emp/EVO.webp?v=1796684138",
    "pos": [
     -25.4357511,
     -49.2643965
@@ -3393,13 +3393,58 @@
    "cidade": "Curitiba",
    "incorporadora": "Gadens",
    "ex_nome": "",
-   "lista_id": null,
-   "lista": null,
-   "fase": null,
+   "lista_id": "1400450000017244",
+   "lista": "PE | Lens Alto da Glória (General Carneiro)",
+   "fase": "LIB",
    "legado": false,
    "fase_manual": false,
-   "elaboracao": true,
-   "marcos": {},
+   "elaboracao": false,
+   "marcos": {
+    "eng001": {
+     "data": "2027-03-01",
+     "ok": 0
+    },
+    "cef004": {
+     "data": "2027-04-05",
+     "ok": 0
+    },
+    "cef003": {
+     "data": "2027-01-21",
+     "ok": 0
+    },
+    "inc002": {
+     "data": "2026-09-29",
+     "ok": 1
+    },
+    "leg010": {
+     "data": "2026-09-21",
+     "ok": 1
+    },
+    "leg009": {
+     "data": "2026-08-14",
+     "ok": 1
+    },
+    "nov001": {
+     "data": "2026-04-23",
+     "ok": 1
+    },
+    "arq006": {
+     "data": "2027-08-09",
+     "ok": 0
+    },
+    "leg011": {
+     "data": "2029-07-31",
+     "ok": 0
+    },
+    "eng002": {
+     "data": "2029-07-02",
+     "ok": 0
+    },
+    "arq005": {
+     "data": "2026-11-16",
+     "ok": 1
+    }
+   },
    "viabilidades": [
     {
      "versao": "V4",
@@ -3425,7 +3470,7 @@
      ]
     }
    ],
-   "foto": "img/emp/LAG.webp?v=1796579726",
+   "foto": "img/emp/LAG.webp?v=1796684138",
    "pos": [
     -25.4290514,
     -49.2604248
@@ -3440,13 +3485,66 @@
    "cidade": "Curitiba",
    "incorporadora": "Gadens",
    "ex_nome": "",
-   "lista_id": null,
-   "lista": null,
-   "fase": null,
+   "lista_id": "1400450000014662",
+   "lista": "PE | Lens Barigui (Padre Agostinho)",
+   "fase": "LAN",
    "legado": false,
    "fase_manual": false,
-   "elaboracao": true,
-   "marcos": {},
+   "elaboracao": false,
+   "marcos": {
+    "eng001": {
+     "data": "2027-10-04",
+     "ok": 0
+    },
+    "cef004": {
+     "data": "2027-11-18",
+     "ok": 0
+    },
+    "cef003": {
+     "data": "2027-09-07",
+     "ok": 0
+    },
+    "inc002": {
+     "data": "2027-02-22",
+     "ok": 0
+    },
+    "leg010": {
+     "data": "2027-03-12",
+     "ok": 0
+    },
+    "leg009": {
+     "data": "2026-11-03",
+     "ok": 1
+    },
+    "arq006": {
+     "data": "2027-11-18",
+     "ok": 0
+    },
+    "mar001": {
+     "data": "2029-12-03",
+     "ok": 0
+    },
+    "leg011": {
+     "data": "2029-10-29",
+     "ok": 0
+    },
+    "eng002": {
+     "data": "2029-09-28",
+     "ok": 0
+    },
+    "arq005": {
+     "data": "2027-01-11",
+     "ok": 0
+    },
+    "arq003": {
+     "data": "2026-01-12",
+     "ok": 1
+    },
+    "arq003i": {
+     "data": "2025-03-21",
+     "ok": 1
+    }
+   },
    "viabilidades": [
     {
      "versao": "V3",
@@ -3472,7 +3570,7 @@
      ]
     }
    ],
-   "foto": "img/emp/LBA.webp?v=1796579726",
+   "foto": "img/emp/LBA.webp?v=1796684138",
    "pos": [
     -25.4323799,
     -49.3009102
@@ -3519,7 +3617,7 @@
      ]
     }
    ],
-   "foto": "img/emp/ARS.webp?v=1796579726",
+   "foto": "img/emp/ARS.webp?v=1796684138",
    "pos": [
     -25.4177013,
     -49.2538417
@@ -3566,7 +3664,7 @@
      ]
     }
    ],
-   "foto": "img/emp/MOR.webp?v=1796579726",
+   "foto": "img/emp/MOR.webp?v=1796684138",
    "pos": [
     -25.4342993,
     -49.2677559
@@ -3613,7 +3711,7 @@
      ]
     }
    ],
-   "foto": "img/emp/CFV.webp?v=1796579726",
+   "foto": "img/emp/CFV.webp?v=1796684138",
    "pos": [
     -25.4326781,
     -49.2595769
@@ -3660,7 +3758,7 @@
      ]
     }
    ],
-   "foto": "img/emp/CPL.webp?v=1796579726",
+   "foto": "img/emp/CPL.webp?v=1796684138",
    "pos": [
     -25.4343232,
     -49.2682051
@@ -3707,7 +3805,7 @@
      ]
     }
    ],
-   "foto": "img/emp/CSJ.webp?v=1796579726",
+   "foto": "img/emp/CSJ.webp?v=1796684138",
    "pos": [
     -25.4407366,
     -49.2713291
@@ -3718,6 +3816,42 @@
  ],
  "variacoes": [
   {
+   "empreendimento": "Rafitec",
+   "sigla": "RAF",
+   "codigo": "cef004",
+   "marco": "Demanda Mínima",
+   "anterior": "2028-04-25",
+   "atual": "2028-06-05",
+   "dias": 41
+  },
+  {
+   "empreendimento": "Aura",
+   "sigla": "AUR",
+   "codigo": "cef004",
+   "marco": "Demanda Mínima",
+   "anterior": "2027-07-30",
+   "atual": "2027-08-24",
+   "dias": 25
+  },
+  {
+   "empreendimento": "Flow",
+   "sigla": "FLO",
+   "codigo": "cef004",
+   "marco": "Demanda Mínima",
+   "anterior": "2027-03-12",
+   "atual": "2027-02-15",
+   "dias": -25
+  },
+  {
+   "empreendimento": "Alba",
+   "sigla": "ALB",
+   "codigo": "cef004",
+   "marco": "Demanda Mínima",
+   "anterior": "2027-09-15",
+   "atual": "2027-10-15",
+   "dias": 30
+  },
+  {
    "empreendimento": "Guadalupe",
    "sigla": "GUA",
    "codigo": "cef004",
@@ -3725,6 +3859,87 @@
    "anterior": "2028-03-22",
    "atual": "2028-04-11",
    "dias": 20
+  },
+  {
+   "empreendimento": "Rafitec",
+   "sigla": "RAF",
+   "codigo": "cef003",
+   "marco": "Contrato PJ",
+   "anterior": "2028-02-03",
+   "atual": "2028-03-15",
+   "dias": 41
+  },
+  {
+   "empreendimento": "Al Nasser 2",
+   "sigla": "AN2",
+   "codigo": "cef003",
+   "marco": "Contrato PJ",
+   "anterior": "2027-11-24",
+   "atual": "2028-01-10",
+   "dias": 47
+  },
+  {
+   "empreendimento": "Aura",
+   "sigla": "AUR",
+   "codigo": "cef003",
+   "marco": "Contrato PJ",
+   "anterior": "2027-06-04",
+   "atual": "2027-06-29",
+   "dias": 25
+  },
+  {
+   "empreendimento": "Flow",
+   "sigla": "FLO",
+   "codigo": "cef003",
+   "marco": "Contrato PJ",
+   "anterior": "2027-01-08",
+   "atual": "2026-12-13",
+   "dias": -26
+  },
+  {
+   "empreendimento": "Alba",
+   "sigla": "ALB",
+   "codigo": "cef003",
+   "marco": "Contrato PJ",
+   "anterior": "2027-07-07",
+   "atual": "2027-08-06",
+   "dias": 30
+  },
+  {
+   "empreendimento": "Rafitec",
+   "sigla": "RAF",
+   "codigo": "leg010",
+   "marco": "Registro de Incorporação",
+   "anterior": "2027-12-03",
+   "atual": "2028-01-13",
+   "dias": 41
+  },
+  {
+   "empreendimento": "Al Nasser 2",
+   "sigla": "AN2",
+   "codigo": "leg010",
+   "marco": "Registro de Incorporação",
+   "anterior": "2027-08-19",
+   "atual": "2027-10-05",
+   "dias": 47
+  },
+  {
+   "empreendimento": "Aura",
+   "sigla": "AUR",
+   "codigo": "leg010",
+   "marco": "Registro de Incorporação",
+   "anterior": "2027-03-03",
+   "atual": "2027-03-26",
+   "dias": 23
+  },
+  {
+   "empreendimento": "Alba",
+   "sigla": "ALB",
+   "codigo": "leg010",
+   "marco": "Registro de Incorporação",
+   "anterior": "2027-03-29",
+   "atual": "2027-04-28",
+   "dias": 30
   },
   {
    "empreendimento": "Guadalupe",
@@ -3736,6 +3951,51 @@
    "dias": 20
   },
   {
+   "empreendimento": "Rafitec",
+   "sigla": "RAF",
+   "codigo": "leg009",
+   "marco": "Emissão de Alvará",
+   "anterior": "2027-09-03",
+   "atual": "2027-10-14",
+   "dias": 41
+  },
+  {
+   "empreendimento": "Al Nasser 2",
+   "sigla": "AN2",
+   "codigo": "leg009",
+   "marco": "Emissão de Alvará",
+   "anterior": "2027-06-18",
+   "atual": "2027-08-04",
+   "dias": 47
+  },
+  {
+   "empreendimento": "Alba",
+   "sigla": "ALB",
+   "codigo": "leg009",
+   "marco": "Emissão de Alvará",
+   "anterior": "2027-01-21",
+   "atual": "2027-02-22",
+   "dias": 32
+  },
+  {
+   "empreendimento": "Rafitec",
+   "sigla": "RAF",
+   "codigo": "leg008",
+   "marco": "Protocolo de Alvará",
+   "anterior": "2027-04-28",
+   "atual": "2027-06-08",
+   "dias": 41
+  },
+  {
+   "empreendimento": "Al Nasser 2",
+   "sigla": "AN2",
+   "codigo": "leg008",
+   "marco": "Protocolo de Alvará",
+   "anterior": "2027-02-04",
+   "atual": "2027-03-23",
+   "dias": 47
+  },
+  {
    "empreendimento": "Guadalupe",
    "sigla": "GUA",
    "codigo": "leg008",
@@ -3743,6 +4003,51 @@
    "anterior": "2027-03-10",
    "atual": "2027-03-30",
    "dias": 20
+  },
+  {
+   "empreendimento": "Rafitec",
+   "sigla": "RAF",
+   "codigo": "nov002",
+   "marco": "Escritura Assinada",
+   "anterior": "2027-07-20",
+   "atual": "2027-08-30",
+   "dias": 41
+  },
+  {
+   "empreendimento": "Al Nasser 2",
+   "sigla": "AN2",
+   "codigo": "nov002",
+   "marco": "Escritura Assinada",
+   "anterior": "2027-05-04",
+   "atual": "2027-06-18",
+   "dias": 45
+  },
+  {
+   "empreendimento": "Rafitec",
+   "sigla": "RAF",
+   "codigo": "arq006",
+   "marco": "Projetos Executivos 100%",
+   "anterior": "2028-03-14",
+   "atual": "2028-04-24",
+   "dias": 41
+  },
+  {
+   "empreendimento": "Quadratto",
+   "sigla": "QUA",
+   "codigo": "arq006",
+   "marco": "Projetos Executivos 100%",
+   "anterior": "2027-06-17",
+   "atual": "2027-05-05",
+   "dias": -43
+  },
+  {
+   "empreendimento": "Al Nasser 2",
+   "sigla": "AN2",
+   "codigo": "arq006",
+   "marco": "Projetos Executivos 100%",
+   "anterior": "2028-02-10",
+   "atual": "2028-03-28",
+   "dias": 47
   },
   {
    "empreendimento": "Guadalupe",
@@ -3754,6 +4059,51 @@
    "dias": 20
   },
   {
+   "empreendimento": "Flow",
+   "sigla": "FLO",
+   "codigo": "mar001",
+   "marco": "Entrega de Chaves",
+   "anterior": "2029-07-11",
+   "atual": "2029-11-09",
+   "dias": 121
+  },
+  {
+   "empreendimento": "Flow",
+   "sigla": "FLO",
+   "codigo": "leg011",
+   "marco": "Registro de CVCO",
+   "anterior": "2029-06-29",
+   "atual": "2029-07-30",
+   "dias": 31
+  },
+  {
+   "empreendimento": "Flow",
+   "sigla": "FLO",
+   "codigo": "eng002",
+   "marco": "Término de Obra",
+   "anterior": "2029-05-11",
+   "atual": "2029-06-11",
+   "dias": 31
+  },
+  {
+   "empreendimento": "Rafitec",
+   "sigla": "RAF",
+   "codigo": "arq005",
+   "marco": "Anteprojeto",
+   "anterior": "2027-08-05",
+   "atual": "2027-09-15",
+   "dias": 41
+  },
+  {
+   "empreendimento": "Al Nasser 2",
+   "sigla": "AN2",
+   "codigo": "arq005",
+   "marco": "Anteprojeto",
+   "anterior": "2027-06-22",
+   "atual": "2027-08-06",
+   "dias": 45
+  },
+  {
    "empreendimento": "Guadalupe",
    "sigla": "GUA",
    "codigo": "arq005",
@@ -3763,6 +4113,60 @@
    "dias": 20
   },
   {
+   "empreendimento": "Rafitec",
+   "sigla": "RAF",
+   "codigo": "arq004",
+   "marco": "1º Protocolo PL Prefeitura",
+   "anterior": "2027-04-21",
+   "atual": "2027-06-01",
+   "dias": 41
+  },
+  {
+   "empreendimento": "Zago",
+   "sigla": "ZAG",
+   "codigo": "arq004",
+   "marco": "1º Protocolo PL Prefeitura",
+   "anterior": "2027-01-04",
+   "atual": "2027-02-01",
+   "dias": 28
+  },
+  {
+   "empreendimento": "Al Nasser 2",
+   "sigla": "AN2",
+   "codigo": "arq004",
+   "marco": "1º Protocolo PL Prefeitura",
+   "anterior": "2026-12-17",
+   "atual": "2027-02-02",
+   "dias": 47
+  },
+  {
+   "empreendimento": "Rafitec",
+   "sigla": "RAF",
+   "codigo": "arq003",
+   "marco": "Estudo Preliminar",
+   "anterior": "2027-03-18",
+   "atual": "2027-04-29",
+   "dias": 42
+  },
+  {
+   "empreendimento": "Al Nasser 2",
+   "sigla": "AN2",
+   "codigo": "arq003",
+   "marco": "Estudo Preliminar",
+   "anterior": "2026-12-15",
+   "atual": "2027-01-22",
+   "dias": 38
+  },
+  {
+   "empreendimento": "Al Nasser 1",
+   "sigla": "AN1",
+   "codigo": "arq003",
+   "marco": "Estudo Preliminar",
+   "anterior": "2026-12-11",
+   "atual": "2027-01-08",
+   "dias": 28
+  },
+  {
    "empreendimento": "Guadalupe",
    "sigla": "GUA",
    "codigo": "arq003",
@@ -3770,11 +4174,29 @@
    "anterior": "2027-03-09",
    "atual": "2027-03-29",
    "dias": 20
+  },
+  {
+   "empreendimento": "Quadratto",
+   "sigla": "QUA",
+   "codigo": "orcV4",
+   "marco": "Orçamento V4",
+   "anterior": "2027-01-19",
+   "atual": "2026-12-22",
+   "dias": -28
+  },
+  {
+   "empreendimento": "Al Nasser 2",
+   "sigla": "AN2",
+   "codigo": "orcV4",
+   "marco": "Orçamento V4",
+   "anterior": "2027-11-25",
+   "atual": "2028-01-11",
+   "dias": 47
   }
  ],
  "listas_sem_cadastro": [],
  "terrenos": {
-  "lido": "2026-12-06",
+  "lido": "2026-12-07",
   "itens": [
    {
     "nome": "Revolução (Cassol)",
