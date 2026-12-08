@@ -11,6 +11,7 @@ import * as App from "./app.js";
 import * as Docs from "./documentos.js";
 import * as G from "./gestao.js";
 import * as Rasc from "./rascunho.js";
+import * as Cmt from "./comite.js";
 
 const PAGES = "https://ewmr.github.io/dashboard_incorporacao";
 import { ehDia, diaDeMs, somaDias, diaDaSemana } from "./motor.js";
@@ -71,6 +72,41 @@ async function rotear(request, url, env, ctx, email) {
       const est = await App.estrutura(env, { cliente: cu() }).catch(() => null);
       const plana = est ? est.empresas.flatMap(e => e.pastas.flatMap(pa => pa.listas.map(l => ({ id: l.id, curto: l.curto, empresa: e.empresa })))) : [];
       return resp(G.juntarEmpreendimentos(painel, await G.cadastros(env.DB), plana));
+    }
+    /* levantamento do comitê: GET lista os meses; GET /<mês> traz o preenchimento, o anterior e os dados automáticos */
+    const mcom = p.match(/^\/api\/app\/comite\/(makeit|gadens)(?:\/(\d{4}-\d{2}))?$/);
+    if (mcom) {
+      const [, co, mes] = mcom;
+      if (!mes) { if (m === "GET") return resp(await Cmt.listar(env.DB, co)); return erro(405, "método não permitido"); }
+      if (!Cmt.RE_MES.test(mes)) return erro(400, "mês inválido");
+      if (m === "GET") {
+        const fonte = env.PAINEL_URL || PAGES;
+        const lerJson = (u, ttl = 300) => fetch(u, { cf: { cacheTtl: ttl } }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+        const [salvo, ant, painel, reg, cads] = await Promise.all([Cmt.ler(env.DB, co, mes), Cmt.anterior(env.DB, co, mes),
+          lerJson(fonte + "/dados.json"), lerJson(`${fonte}/registro/dados-${co}.json`, 60), G.cadastros(env.DB)]);
+        const [y, mm] = mes.split("-").map(Number), mesDados = mm === 1 ? `${y - 1}-12` : `${y}-${String(mm - 1).padStart(2, "0")}`;
+        return resp({ mes, salvo, anterior: ant, auto: { lido: painel?.gerado_em || null, emps: Cmt.autoDoPainel(painel, co, cads), desvios: Cmt.desviosDoMes(reg, mesDados) } });
+      }
+      if (m === "PUT") {
+        const b = await request.json().catch(() => null);
+        if (!b || typeof b.estado !== "object" || !b.estado) return erro(400, "corpo inválido");
+        const r = await Cmt.gravar(env.DB, co, mes, b.estado, Number(b.versao) || 0, email);
+        return r.erro ? erro(r.status, r.erro) : resp(r);
+      }
+      if (m === "DELETE") {
+        if (!(await G.ehAdmin(env, email))) return erro(403, "só administradores apagam um levantamento");
+        await Cmt.excluir(env.DB, co, mes); return resp({ ok: true });
+      }
+      return erro(405, "método não permitido");
+    }
+    if (m === "GET" && p === "/api/app/comite-retrato") {
+      const dia = url.searchParams.get("dia") || "";
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) return erro(400, "dia inválido");
+      const lista = await G.retratos().catch(() => ({ itens: [] }));
+      const d = Cmt.escolherRetrato(lista.itens.filter(i => i.tipo === "marcos").map(i => i.dia), dia);
+      if (!d) return resp({ dia: null, marcos: {} });
+      const ret = await fetch(`${env.PAINEL_URL || PAGES}/historico/marcos-${d}.json`, { cf: { cacheTtl: 3600 } }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+      return resp({ dia: d, marcos: Cmt.marcosDoRetrato(ret) });
     }
     const ml = p.match(/^\/api\/app\/lista\/(\d+)$/);
     if (m === "GET" && ml) {

@@ -15,6 +15,7 @@ const I = {
   inicio: '<svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z"/></svg>',
   cronogramas: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h4M10 17.2h6"/></svg>',
   registro: '<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg>',
+  comite: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16.5" rx="2.5"/><path d="M8 15.5v-3M12 15.5V9M16 15.5v-5"/></svg>',
   docs: '<svg viewBox="0 0 24 24"><path d="M6.5 3.5h7.5l4.5 4.5v11a1.5 1.5 0 0 1-1.5 1.5h-10.5A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M13.5 3.5V8.5h5M8.5 12.5h7M8.5 16h7"/></svg>',
   config: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M21.2 12h-2.4M5.2 12H2.8M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7M18.5 18.5l-1.7-1.7M7.2 7.2 5.5 5.5"/></svg>',
 };
@@ -23,6 +24,7 @@ export const SECOES = [
   { id: "cronogramas", nome: "Cronogramas" },
   { id: "registro", nome: "Registro de Desvios", rota: "#/registro" },
   { id: "docs", nome: "Documentos", rota: "#/docs" },
+  { id: "comite", nome: "Comitê", rota: "#/comite" },
   { id: "config", nome: "Configurações", rota: "#/config", pe: true },
 ];
 export const LOGO = { makeit: "/marcas/logo-makeit.svg", gadens: "/marcas/logo-gadens.svg" };
@@ -67,7 +69,7 @@ gav.addEventListener("click", ev => { if (ev.target.closest("a[href]") && !fixa(
 function pintarGaveta(sec) {
   gavetaSec = sec;
   const s = SECOES.find(x => x.id === sec); if (!s) return;
-  const corpo = { inicio: gInicio, cronogramas: gCronogramas, registro: gRegistro, docs: gDocs, config: gConfig }[sec]();
+  const corpo = { inicio: gInicio, cronogramas: gCronogramas, registro: gRegistro, docs: gDocs, comite: gComite, config: gConfig }[sec]();
   gav.innerHTML = `<div class="gv-h"><b>${s.nome}</b></div><div class="gv-b">${corpo}</div>`;
   marcarGaveta();
   gav.querySelector(".gv-busca input")?.addEventListener("input", ev => {
@@ -148,6 +150,10 @@ function gDocs() {
     <a class="gv-it" href="#/docs/f/ia">Relatórios de IA</a><a class="gv-it" href="#/docs/f/clickup">Docs do ClickUp</a>
     ${rec.length ? `<div class="gv-fn">Abertos recentemente</div>${rec.map(r => `<a class="gv-it" href="${esc(r.h)}">${esc(r.nome)}</a>`).join("")}` : ""}`;
 }
+function gComite() {
+  const mes = co => ler("cmt-mes-" + co, null) || (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; })();
+  return `<div class="gv-fn">Levantamento mensal</div><a class="gv-it" href="#/comite/makeit/${mes("makeit")}" data-l="1">Make It</a><a class="gv-it" href="#/comite/gadens/${mes("gadens")}" data-l="1">Gadens</a>`;
+}
 function gConfig() { return CONFIG.map(c => `<a class="gv-it" href="#/config/${c.id}">${esc(c.nome)}</a>`).join(""); }
 
 export const CONFIG = [
@@ -162,7 +168,7 @@ export const CONFIG = [
 
 /* ---------- busca geral ---------- */
 const PAGINAS = [
-  { nome: "Início", href: "#/inicio" }, { nome: "Registro de Desvios", href: "#/registro" }, { nome: "Documentos", href: "#/docs" },
+  { nome: "Início", href: "#/inicio" }, { nome: "Registro de Desvios", href: "#/registro" }, { nome: "Documentos", href: "#/docs" }, { nome: "Levantamento do comitê", href: "#/comite" },
   ...CONFIG.map(c => ({ nome: c.nome, href: "#/config/" + c.id, sub: "Configurações" })),
 ];
 let selBusca = 0;
