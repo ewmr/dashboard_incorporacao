@@ -51,7 +51,7 @@ PESSOAS = [{"id": 1, "username": "Lidia Lhose", "initials": "LL", "color": "#7b6
 TAGS = [{"name": "inc - " + n.lower(), "tag_bg": c, "tag_fg": "#ffffff"} for _, n, c in SETOR] + [{"name": "inc - geral", "tag_bg": "#7b68ee", "tag_fg": "#ffffff"}, {"name": "prioridade", "tag_bg": "#e5484d", "tag_fg": "#ffffff"}]
 COMENTARIOS = {}  # id -> [{id, comment_text, user, date}]
 PASTAS = {"901316256175": ["DUE | Container"], "901316256189": ["EP | Arena", "EP | Fundação", "ALV | Quadratto (Leilão)", "LIB | Now (Matsu I)"],
-          "901318303880": ["GAD | Martim Afonso", "GAD | Guadalupe"]}
+          "901318303880": ["GAD | Martim Afonso", "GAD | Guadalupe"], "901317865156": ["EP | R05 | Cronograma Padrão Make It CWB"]}
 
 
 # Docs do ClickUp (API v3), só leitura: espaço INC | Gestão de Projetos Inc. e um Doc de outro espaço (deve ser ignorado)

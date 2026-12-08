@@ -777,3 +777,21 @@ table.fl td.num,table.fl th.num{text-align:right;font-variant-numeric:tabular-nu
 .cfg-imp{max-height:50vh}
 .sit-n{color:var(--accent)}.sit-c{color:var(--green-ink)}.sit-o{color:var(--yellow-ink)}
 .btn.perigo{background:var(--red);color:#fff;box-shadow:none}
+
+/* ---------- cronogramas padrão em rascunho ---------- */
+.rasc-faixa{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 2px;padding:8px 12px;border-radius:var(--r-md);background:var(--yellow-tint);font-size:.8rem;color:var(--label-2)}
+.rasc-faixa b{color:var(--label);font-weight:700}
+.rasc-faixa .sp{flex:1}
+.rasc-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}
+.pill.rasc{background:var(--yellow-tint);color:var(--label)}
+.btn.perigo{color:var(--red-ink)}
+.rasc-form{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 14px;margin:14px 0 6px}
+.rasc-form label,.rasc-form .wide{display:flex;flex-direction:column;gap:5px;font-size:.75rem;font-weight:600;color:var(--label-2)}
+.rasc-form .wide{grid-column:1/-1}
+.rasc-form .lbl-t{font-size:.75rem;font-weight:600;color:var(--label-2)}
+.rasc-form input,.rasc-form select{font:inherit;font-size:.85rem;font-weight:400;color:var(--label);padding:7px 9px;border:1px solid var(--sep);border-radius:8px;background:var(--win)}
+.rasc-vinc{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) minmax(0,1fr);gap:8px}
+.rasc-form input,.rasc-form select{min-width:0}
+.rasc-etq{display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow:auto;padding:4px 0}
+.rasc-form .tg-op{display:inline-flex;flex-direction:row;align-items:center;gap:4px;cursor:pointer}
+.rasc-form .tg-op input{margin:0;padding:0}

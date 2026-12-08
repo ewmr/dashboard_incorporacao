@@ -55,7 +55,11 @@ test("estrutura lê as pastas, exclui cópias e testes e acrescenta a lista de t
   const cliente = { get: async caminho => { pedidos.push(caminho); return { lists: [
     { id: "1", name: "EP | Arena", task_count: 40 }, { id: "2", name: "EP | Arena - cópia", task_count: 1 }, { id: "3", name: "Teste Gantt", task_count: 2 }] }; } };
   const est = await App.estrutura({}, { cliente });
-  assert.equal(pedidos.length, App.ESTRUTURA.flatMap(e => e.pastas).length);
+  assert.equal(pedidos.length, App.ESTRUTURA.flatMap(e => e.pastas).length + App.PASTAS_PADRAO.length);
+  // cronogramas padrão: abertos em rascunho, com a empresa da pasta
+  const padrao = est.empresas.find(e => e.empresa === "padrao");
+  assert.equal(padrao.pastas.length, 2);
+  assert.ok(est.empresas.flatMap(e => e.pastas).find(p => p.id === App.PASTAS_PADRAO[1].id));
   const primeira = est.empresas[0].pastas[0].listas;
   assert.deepEqual(primeira.map(l => l.id), ["1"]);
   assert.equal(primeira[0].curto, "Arena");

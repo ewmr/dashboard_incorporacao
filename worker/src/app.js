@@ -17,6 +17,11 @@ export const ESTRUTURA = [
   ] },
   { empresa: "gadens", nome: "Gadens", pastas: [{ id: "901318303880", nome: "Incorporação" }] },
 ];
+/* cronogramas padrão (espaço da GPI): abertos em modo rascunho, as edições ficam só no aplicativo (src/rascunho.js) */
+export const PASTAS_PADRAO = [
+  { id: "901317865156", nome: "Make It", empresa: "makeit" },
+  { id: "901317865215", nome: "Gadens", empresa: "gadens" },
+];
 export const LISTA_TESTE = { id: "901321778134", nome: "Cronograma para testes PMO", empresa: "makeit" };
 const EXCLUI = /\(c[oó]pia\)|c[oó]pia|teste|tempor[aá]rio/i;
 const agora = () => new Date().toISOString();
@@ -40,7 +45,7 @@ export async function apagarCache(chave) {
 }
 
 export async function estrutura(env, { cliente = null, fresco = false } = {}) {
-  return emCache("estrutura-v1", 600, fresco, async () => {
+  return emCache("estrutura-v2", 600, fresco, async () => {
     const cu = cliente;
     const out = [];
     for (const e of ESTRUTURA) {
@@ -53,6 +58,12 @@ export async function estrutura(env, { cliente = null, fresco = false } = {}) {
       }
       out.push({ empresa: e.empresa, nome: e.nome, pastas });
     }
+    const padrao = [];
+    for (const p of PASTAS_PADRAO) {
+      const d = await cu.get(`/folder/${p.id}/list`, { archived: false }).catch(() => ({ lists: [] }));
+      padrao.push({ ...p, listas: (d.lists || []).map(l => ({ id: l.id, nome: l.name, curto: nomeCurto(l.name), tarefas: l.task_count ?? null })) });
+    }
+    out.push({ empresa: "padrao", nome: "Cronogramas padrão", pastas: padrao });
     out.push({ empresa: "teste", nome: "Testes", pastas: [{ id: "teste", nome: "Lista de teste", listas: [{ ...LISTA_TESTE, curto: LISTA_TESTE.nome, tarefas: null }] }] });
     return { lidoEm: agora(), empresas: out };
   });
@@ -60,7 +71,7 @@ export async function estrutura(env, { cliente = null, fresco = false } = {}) {
 
 /* a lista precisa estar na estrutura (cronogramas reais ou a lista de teste) */
 export function listaNaEstrutura(est, id) {
-  for (const e of est.empresas) for (const p of e.pastas) for (const l of p.listas) if (l.id === id) return { ...l, empresa: e.empresa === "teste" ? "makeit" : e.empresa, pasta: p.nome, grupo: e.nome };
+  for (const e of est.empresas) for (const p of e.pastas) for (const l of p.listas) if (l.id === id) return { ...l, empresa: e.empresa === "teste" ? "makeit" : e.empresa === "padrao" ? p.empresa : e.empresa, pasta: p.nome, grupo: e.nome, rascunho: e.empresa === "padrao" };
   return null;
 }
 
