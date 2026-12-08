@@ -5,7 +5,7 @@
 
 import * as App from "./app.js";
 import { CAMPOS } from "./config.js";
-import { ehDia, lerPredecessoras, lerDuracao, formataVinculo } from "./motor.js";
+import { ehDia, lerPredecessoras, lerDuracao, formataVinculo, formataPredecessoras, difDias } from "./motor.js";
 
 const agora = () => new Date().toISOString();
 const ID = /^[a-z0-9]+$/;
@@ -18,8 +18,29 @@ export async function linhas(db, lista) {
   return results;
 }
 
+/**
+ * Vínculos nativos do ClickUp ("aguardando") convertidos para o formato do aplicativo, nas tarefas que ainda não
+ * têm o campo "🔗 Predecessoras": todos Término → Início, com a defasagem em dias corridos que reproduz as datas
+ * atuais (sucessora começa em término da predecessora + 1 + defasagem). Ficam só no rascunho, nada vai ao ClickUp.
+ * Ignora predecessoras fora da lista e vínculos entre a tarefa e a própria mãe/avó ou subtarefas (o motor recusa).
+ */
+export function converterNativos(tarefas) {
+  const por = new Map(tarefas.map(t => [t.id, t]));
+  const ancestrais = t => { const out = new Set(); let x = t; while (x?.pai && !out.has(x.pai)) { out.add(x.pai); x = por.get(x.pai); } return out; };
+  return tarefas.map(t => {
+    if ((t.campos?.[CAMPOS.predecessoras] || "").trim()) return t;
+    const anc = ancestrais(t);
+    const preds = [...new Set((t.dependencias || []).filter(d => d.tarefa === t.id && d.dependeDe !== t.id).map(d => d.dependeDe))]
+      .map(id => por.get(id)).filter(p => p && !anc.has(p.id) && !ancestrais(p).has(t.id));
+    if (!preds.length) return t;
+    const vs = preds.map(p => ({ id: p.id, tipo: "TI", def: { n: p.fim && t.ini ? difDias(p.fim, t.ini) - 1 : 0, unidade: "corridos" } }));
+    return { ...t, campos: { ...t.campos, [CAMPOS.predecessoras]: formataPredecessoras(vs) }, vinculosNativos: preds.length };
+  });
+}
+
 /** Aplica o rascunho sobre a lista lida do ClickUp (função pura, testada em Node). */
 export function mesclar(base, rows) {
+  base = { ...base, tarefas: converterNativos(base.tarefas) };
   const por = new Map(rows.map(r => [r.id, r]));
   const apagadas = new Set(rows.filter(r => r.apagada).map(r => r.id));
   const tarefas = [];

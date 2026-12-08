@@ -82,7 +82,7 @@ export async function processarFila(env, { cliente = null, fetchFn = fetch, limi
   // pega o que está na fila, erros antigos (até 5 tentativas) e envios interrompidos há mais de 10 minutos
   const corte = new Date(Date.now() - 10 * 60e3).toISOString();
   const { results } = await db.prepare(`SELECT rid, reg, item, tentativas, quem FROM registros_envio
-      WHERE status = 'na_fila' OR (status = 'erro' AND tentativas < 5 AND atualizado_em < ?) OR (status = 'enviando' AND atualizado_em < ?)
+      WHERE status = 'na_fila' OR (status = 'erro' AND (tentativas < 5 OR erro LIKE '%ITEM_246%') AND atualizado_em < ?) OR (status = 'enviando' AND atualizado_em < ?)
       ORDER BY criado_em LIMIT ?`).bind(corte, corte, limite).all();
   if (!results.length) return { enviados: 0, erros: 0 };
   let cu;
@@ -106,7 +106,15 @@ export async function processarFila(env, { cliente = null, fetchFn = fetch, limi
           const f = await cu.get(`/list/${r.reg}/field`);
           tipos[r.reg] = Object.fromEntries((f.fields || []).map(c => [c.id, c.type]));
         }
-        const t = await cu.post(`/list/${r.reg}/task`, corpoTarefa(item, tipos[r.reg]));
+        const corpo = corpoTarefa(item, tipos[r.reg]);
+        let t;
+        try { t = await cu.post(`/list/${r.reg}/task`, corpo); }
+        catch (e) {
+          // plano do ClickUp sem cota de tipos de tarefa personalizados (ITEM_246): cria como tarefa comum
+          if (!/ITEM_246|custom task types/i.test(String(e.message))) throw e;
+          try { t = await cu.post(`/list/${r.reg}/task`, { ...corpo, custom_item_id: null }); }
+          catch (e2) { if (!/ITEM_246|custom task types/i.test(String(e2.message))) throw e2; t = await cu.post(`/list/${r.reg}/task`, { ...corpo, custom_item_id: 0 }); }
+        }
         taskId = t.id;
         await db.prepare("INSERT INTO auditoria (quando, quem, tarefa, campo, antes, depois, origem) VALUES (?, ?, ?, ?, ?, ?, ?)")
           .bind(agora(), r.quem || "registro", taskId, "criação (registro de desvio)", null, JSON.stringify({ lista: r.reg, etapa: item.etapa, rid: r.rid }), "registro_desvio").run();
