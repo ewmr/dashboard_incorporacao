@@ -116,7 +116,7 @@ export async function salvarCadastro(db, listaId, v, email) {
  */
 export function juntarEmpreendimentos(painel, cads, estr = []) {
   const porLista = new Map(painel.map(e => [e.lista, { ...e, origem: "painel" }]));
-  for (const l of estr) if (!porLista.has(l.id) && l.empresa !== "teste") porLista.set(l.id, { lista: l.id, nome: l.curto, empresa: l.empresa, cidade: null, bairro: null, linha: null, uh: null, fase: null, faseNome: null, grupo: null, origem: "estrutura" });
+  for (const l of estr) if (!porLista.has(l.id) && l.empresa !== "teste" && l.empresa !== "padrao") porLista.set(l.id, { lista: l.id, nome: l.curto, empresa: l.empresa, cidade: null, bairro: null, linha: null, uh: null, fase: null, faseNome: null, grupo: null, origem: "estrutura" });
   for (const c of cads) {
     const e = porLista.get(c.lista); if (!e) continue;
     const cad = {};

@@ -79,6 +79,7 @@ function motorTarefas(m, comRascunho) {
 /* cálculo: base (ClickUp como está) e simulação (com o rascunho). Só entra como alteração o que o rascunho mudou;
    o que o motor já mudaria sem o rascunho aparece à parte, como aviso. */
 let CALC = null;
+export const invalidarCalculo = () => { CALC = null; };
 /** cálculo atual (com o rascunho do Gantt, se houver), usado também pela aba Vínculos */
 export const calculoAtual = () => calcular();
 function calcular() {
@@ -260,7 +261,7 @@ export function renderGantt() {
       <button class="btn icon${nFiltros(cfg) ? " on" : ""}" id="bFil" data-tip="Filtros${nFiltros(cfg) ? " · " + nFiltros(cfg) + " ativo(s)" : ""}">${IC.filtro}${nFiltros(cfg) ? `<i class="nb">${nFiltros(cfg)}</i>` : ""}</button>
       <span class="sp"></span>
       ${K.pendentesMotor.length ? `<span class="chip mute" data-tip="${tip("Sem nenhuma alteração sua, o motor já ajustaria " + K.pendentesMotor.length + " data(s) deste cronograma pelos vínculos:", ...K.pendentesMotor.slice(0, 12).map(x => "• " + curto(x.nome) + ": " + (x.campo === "ini" ? "início " : "término ") + brc(x.antes) + " → " + brc(x.depois)), K.pendentesMotor.length > 12 ? "…" : "", "Essas datas não entram nas suas alterações.")}">⚠ ${K.pendentesMotor.length} ajuste(s) do motor</span>` : ""}
-      ${editando ? `<span class="lbl" data-tip="${gravavel ? "As alterações deste cronograma podem ser gravadas no ClickUp, sempre com confirmação." : "Este cronograma ainda não está liberado para gravação. Editar serve para simular; nada vai para o ClickUp."}">${gravavel ? "Gravação liberada" : "Somente simulação"}</span>` : ""}
+      ${editando && S.lista.info.rascunho ? `<span class="lbl" data-tip="As alterações vão para o rascunho do aplicativo, não para o ClickUp.">Rascunho</span>` : editando ? `<span class="lbl" data-tip="${gravavel ? "As alterações deste cronograma podem ser gravadas no ClickUp, sempre com confirmação." : "Este cronograma ainda não está liberado para gravação. Editar serve para simular; nada vai para o ClickUp."}">${gravavel ? "Gravação liberada" : "Somente simulação"}</span>` : ""}
       <button class="btn${editando ? " edit" : ""}" id="bTrava" data-tip="${editando ? "Sair do modo de edição (as alterações pendentes continuam guardadas)" : "Editar datas, durações, status e vínculos"}">${editando ? IC.editar + "Editando" : IC.cadeado + "Editar datas"}</button>
       <label class="busca">${IC.busca}<input id="bBusca" placeholder="Buscar" value="${esc(cfg.busca || "")}" autocomplete="off"></label>
     </div>
@@ -327,7 +328,7 @@ function pendentes(K, gravavel) {
   return `<div class="pend" role="region" aria-label="Alterações pendentes">
     <b>${n} tarefa(s) alterada(s)</b><span class="cap">${dir} por você, ${n - dir} em cascata pelos vínculos e blocos</span>
     <button class="btn" id="pVer">Ver alterações</button><button class="btn" id="pDesf" ${R.pilha.length ? "" : "disabled"}>Desfazer</button><button class="btn" id="pDesc">Descartar</button>
-    ${gravavel ? `<button class="btn primary" id="pAplica">Gravar no ClickUp</button>` : `<span class="cap" data-tip="Este cronograma ainda não está liberado para gravação.">Só simulação</span>`}</div>`;
+    ${S.lista.info.rascunho ? `<button class="btn primary" id="pAplica">Salvar no rascunho</button>` : gravavel ? `<button class="btn primary" id="pAplica">Gravar no ClickUp</button>` : `<span class="cap" data-tip="Este cronograma ainda não está liberado para gravação.">Só simulação</span>`}</div>`;
 }
 
 /* ---------- interações ---------- */
@@ -685,12 +686,13 @@ function verAlteracoes(K, gravar) {
   const gravavel = !!S.lista.info.gravavel;
   const extra = a => [a.status ? `Status: <s>${esc(a.status.antes)}</s> → <b>${esc(a.status.depois)}</b>` : "", a.dur ? `Duração: <s>${esc(a.dur.antes || "—")}</s> → <b>${esc(a.dur.depois || "—")}</b>` : "",
     a.pred ? `Predecessoras: <s>${esc(predLegivel(a.pred.antes) || "—")}</s> → <b>${esc(predLegivel(a.pred.depois) || "—")}</b>` : ""].filter(Boolean).map(x => `<div class="cap">${x}</div>`).join("");
-  folha(`<h2>${gravar ? "Gravar no ClickUp" : "Alterações pendentes"}</h2>
-    <p class="cap" style="margin:0">${lst.length} tarefa(s). ${gravavel ? "Antes de gravar, o ClickUp é relido: se alguém tiver mudado alguma destas tarefas depois da sua leitura, nada é gravado. Depois, tudo é relido e conferido." : "Este cronograma está em simulação: nada será gravado."}</p>
+  const rasc = !!S.lista.info.rascunho;
+  folha(`<h2>${gravar ? (rasc ? "Salvar no rascunho" : "Gravar no ClickUp") : "Alterações pendentes"}</h2>
+    <p class="cap" style="margin:0">${lst.length} tarefa(s). ${rasc ? "Vai para o rascunho deste cronograma padrão, no aplicativo. Nada é gravado no ClickUp." : gravavel ? "Antes de gravar, o ClickUp é relido: se alguém tiver mudado alguma destas tarefas depois da sua leitura, nada é gravado. Depois, tudo é relido e conferido." : "Este cronograma está em simulação: nada será gravado."}</p>
     <div class="alt-l"><table class="subs"><thead><tr><th>Tarefa</th><th>Início</th><th>Término</th><th>Origem</th></tr></thead><tbody>
     ${lst.map(a => `<tr><td class="nm">${esc(curto(a.nome))}${extra(a)}</td><td>${dt(a.antes.ini, a.depois.ini)}</td><td>${dt(a.antes.fim, a.depois.fim)}</td><td class="cap">${MOT[a.motivo]}</td></tr>`).join("")}
     </tbody></table></div>
-    <div class="acts"><button class="btn" id="aFecha">Fechar</button>${gravavel ? `<button class="btn primary" id="aGrava">Gravar ${lst.length} tarefa(s) no ClickUp</button>` : ""}</div>`, f => {
+    <div class="acts"><button class="btn" id="aFecha">Fechar</button>${gravavel ? `<button class="btn primary" id="aGrava">${rasc ? `Salvar ${lst.length} tarefa(s) no rascunho` : `Gravar ${lst.length} tarefa(s) no ClickUp`}</button>` : ""}</div>`, f => {
     f.style.width = "min(860px, calc(100% - 32px))";
     f.querySelector("#aFecha").onclick = fecharFolha;
     f.querySelector("#aGrava")?.addEventListener("click", () => gravarAlteracoes(lst, f));
@@ -710,7 +712,7 @@ async function gravarAlteracoes(lst, f) {
     .filter(a => a.ini || a.fim || a.predecessoras !== undefined || a.status || a.duracao !== undefined);
   const base = Object.fromEntries(alteracoes.map(a => [a.id, m.porId.get(a.id).atualizada]));
   const seg = Math.ceil((alteracoes.length * 1.5 + 8) / 30 * 60);
-  b.disabled = true; b.textContent = `Gravando e conferindo… ${seg > 20 ? `(até ${Math.ceil(seg / 60)} min pelo limite do ClickUp)` : ""}`;
+  b.disabled = true; b.textContent = S.lista.info.rascunho ? "Salvando…" : `Gravando e conferindo… ${seg > 20 ? `(até ${Math.ceil(seg / 60)} min pelo limite do ClickUp)` : ""}`;
   try {
     const r = await api("/alteracoes", { method: "POST", body: JSON.stringify({ lista: S.lista.lista.id, base, alteracoes }) });
     descartarRascunho();
@@ -720,7 +722,7 @@ async function gravarAlteracoes(lst, f) {
       folha(`<h2>Gravação com problemas</h2><p class="msg err">${r.gravadas} campo(s) conferido(s); ${r.falhas.length} não conferem com o ClickUp:</p>
         <div class="alt-l">${r.falhas.map(x => `<div class="reg" style="--c:var(--red)"><b>${esc(curto(x.nome))}</b><span class="cap">${NOME[x.campo] || x.campo}: pedido ${esc(x.depois)}, no ClickUp ${esc(x.lido ?? "—")}${x.erro ? " · " + esc(x.erro) : ""}</span></div>`).join("")}</div>
         <div class="acts"><button class="btn primary" id="okF">Entendi</button></div>`, g => g.querySelector("#okF").onclick = fecharFolha);
-    } else { fecharFolha(); toast(`${new Set(r.registros.map(x => x.tarefa)).size} tarefa(s) gravada(s) no ClickUp e conferida(s) relendo o cronograma.`); }
+    } else { fecharFolha(); toast(S.lista.info.rascunho ? `${new Set(r.registros.map(x => x.tarefa)).size} tarefa(s) salva(s) no rascunho.` : `${new Set(r.registros.map(x => x.tarefa)).size} tarefa(s) gravada(s) no ClickUp e conferida(s) relendo o cronograma.`); }
   } catch (e) {
     b.disabled = false; b.textContent = "Tentar de novo";
     const quem = (e.dados?.conflitos || []).map(x => curto(x.nome)).join("; ");

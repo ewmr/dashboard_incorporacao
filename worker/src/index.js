@@ -10,6 +10,7 @@ import { enfileirar, estados, reenviar, processarFila } from "./registros.js";
 import * as App from "./app.js";
 import * as Docs from "./documentos.js";
 import * as G from "./gestao.js";
+import * as Rasc from "./rascunho.js";
 
 const PAGES = "https://ewmr.github.io/dashboard_incorporacao";
 import { ehDia, diaDeMs, somaDias, diaDaSemana } from "./motor.js";
@@ -76,7 +77,28 @@ async function rotear(request, url, env, ctx, email) {
       const est = await App.estrutura(env, { cliente: cu() });
       const info = App.listaNaEstrutura(est, ml[1]);
       if (!info) return erro(404, "cronograma fora da estrutura do aplicativo");
+      if (info.rascunho) return resp({ ...(await Rasc.lista(env, ml[1], { cliente: cu(), fresco })), info: { ...info, gravavel: true } });
       return resp({ ...(await App.lista(env, ml[1], { cliente: cu(), fresco })), info: { ...info, gravavel: listaOk(ml[1]) } });
+    }
+    /* cronogramas padrão em rascunho: nada vai para o ClickUp */
+    const ehRascunho = async id => !!App.listaNaEstrutura(await App.estrutura(env, { cliente: cu() }), id)?.rascunho;
+    if (m === "POST" && p === "/api/app/rascunho/tarefa") {
+      const v = Rasc.validarCriacao(await request.json().catch(() => null));
+      if (v.erro) return erro(400, v.erro);
+      if (!(await ehRascunho(v.lista))) return erro(403, "só os cronogramas padrão aceitam tarefas novas pelo aplicativo");
+      const { status, ...corpo } = await Rasc.criar(env, v, email, { cliente: cu() });
+      return resp(corpo, status);
+    }
+    const mrasc = p.match(/^\/api\/app\/rascunho\/(\d+)\/(exportar|descartar)$/);
+    if (mrasc && m === "GET" && mrasc[2] === "exportar") {
+      if (!(await ehRascunho(mrasc[1]))) return erro(404, "cronograma sem rascunho");
+      const l = await Rasc.lista(env, mrasc[1], { cliente: cu() });
+      return new Response(Rasc.csv(l, env), { headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="rascunho-${mrasc[1]}.csv"` } });
+    }
+    if (mrasc && m === "POST" && mrasc[2] === "descartar") {
+      if (!(await ehRascunho(mrasc[1]))) return erro(404, "cronograma sem rascunho");
+      if (!(await G.ehAdmin(env, email))) return erro(403, "só administradores podem descartar o rascunho inteiro");
+      return resp(await Rasc.descartar(env, mrasc[1], email));
     }
     if (m === "GET" && p === "/api/app/perfil") return resp({ email, perfil: await App.perfil(env.DB, email), admin: await G.ehAdmin(env, email) });
     if (m === "PUT" && p === "/api/app/perfil") {
@@ -106,6 +128,7 @@ async function rotear(request, url, env, ctx, email) {
     if (m === "POST" && p === "/api/app/alteracoes") {
       const v = App.validarAlteracoes(await request.json().catch(() => null));
       if (v.erro) return erro(400, v.erro);
+      if (await ehRascunho(v.lista)) { const { status, ...corpo } = await Rasc.aplicarAlteracoes(env, v, email, { cliente: cu() }); return resp(corpo, status); }
       if (!listaOk(v.lista)) return erro(403, "este cronograma ainda não está liberado para gravação; use a simulação");
       const r = await App.aplicarAlteracoes(env, v, email, { cliente: cu() });
       const { status, ...corpo } = r;
@@ -119,7 +142,14 @@ async function rotear(request, url, env, ctx, email) {
     }
     /* edição geral (etiquetas, responsáveis, status, campos), só nas listas liberadas */
     if (m === "POST" && p === "/api/app/edicao") {
-      const v = App.validarEdicao(await request.json().catch(() => null));
+      const b = await request.json().catch(() => null);
+      if (b && /^\d+$/.test(String(b.lista || "")) && await ehRascunho(String(b.lista))) {
+        const v = Rasc.validarEdicao(b);
+        if (v.erro) return erro(400, v.erro);
+        const { status, ...corpo } = await Rasc.aplicarEdicao(env, v, email, { cliente: cu() });
+        return resp(corpo, status);
+      }
+      const v = App.validarEdicao(b);
       if (v.erro) return erro(400, v.erro);
       if (!listaOk(v.lista)) return erro(403, "este cronograma ainda não está liberado para gravação");
       const { status, ...corpo } = await App.aplicarEdicao(env, v, email, { cliente: cu() });

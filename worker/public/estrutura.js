@@ -97,20 +97,21 @@ export const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, ""
 export function cronogramasAgrupados() {
   const out = [];
   for (const e of S.est.empresas) {
-    const listas = e.pastas.flatMap(p => p.listas.map(l => ({ ...l, pasta: p.nome, meta: e.empresa === "teste" ? null : metaDe(l) })));
+    const semMeta = e.empresa === "teste" || e.empresa === "padrao";
+    const listas = e.pastas.flatMap(p => p.listas.map(l => ({ ...l, pasta: p.nome, meta: semMeta ? null : metaDe(l) })));
     const grupos = new Map();
     for (const l of listas) {
-      const g = e.empresa === "teste" ? "TESTE" : l.meta?.grupo || (/due/i.test(l.pasta) ? "DUE" : "OUT");
+      const g = e.empresa === "teste" ? "TESTE" : e.empresa === "padrao" ? "P:" + l.pasta : l.meta?.grupo || (/due/i.test(l.pasta) ? "DUE" : "OUT");
       if (!grupos.has(g)) grupos.set(g, []); grupos.get(g).push(l);
     }
-    const ordem = [...FASE_GRUPO.map(([k]) => k), "OUT", "TESTE"];
+    const ordem = [...FASE_GRUPO.map(([k]) => k), "OUT", "TESTE", "P:Make It", "P:Gadens"];
     out.push({ empresa: e.empresa, nome: e.nome, grupos: [...grupos].sort((a, b) => ordem.indexOf(a[0]) - ordem.indexOf(b[0])).map(([k, ls]) => ({
-      k, nome: Object.fromEntries(FASE_GRUPO)[k] || (k === "TESTE" ? "Lista de teste" : "Outros"), listas: ls.sort((a, b) => a.curto.localeCompare(b.curto, "pt")),
+      k, nome: Object.fromEntries(FASE_GRUPO)[k] || (k === "TESTE" ? "Lista de teste" : k.startsWith("P:") ? k.slice(2) : "Outros"), listas: ls.sort((a, b) => a.curto.localeCompare(b.curto, "pt")),
     })) });
   }
   return out;
 }
-const marca = co => LOGO[co] ? `<img class="mc" src="${LOGO[co]}" alt="">` : `<span class="mc tst">T</span>`;
+const marca = co => LOGO[co] ? `<img class="mc" src="${LOGO[co]}" alt="">` : `<span class="mc tst">${co === "padrao" ? "P" : "T"}</span>`;
 function gCronogramas() { return listaEmpresas(l => `#/l/${l.id}`, true); }
 function gRegistro() {
   return `<p class="gv-nota">Pauta das reuniões de terça. Escolha o empreendimento para registrar desvios.</p>` +
@@ -120,7 +121,7 @@ function listaEmpresas(href, comTeste, soReais) {
   const ab = ler("app-gav-co", {});
   let h = `<label class="gv-busca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input placeholder="Filtrar" autocomplete="off"></label>`;
   for (const e of cronogramasAgrupados()) {
-    if (e.empresa === "teste" && (!comTeste || soReais)) continue;
+    if ((e.empresa === "teste" || e.empresa === "padrao") && (!comTeste || soReais)) continue;
     const k = e.empresa, aberto = ab[k] !== false;
     h += `<button class="gv-co" data-k="${k}" aria-expanded="${aberto}">${marca(e.empresa)}<b>${esc(e.nome)}</b><svg class="cv" viewBox="0 0 12 12"><path d="M4.3 2.1 8.2 6l-3.9 3.9"/></svg></button>`;
     if (!aberto) continue;
@@ -170,7 +171,7 @@ function resultados(q) {
   const tem = s => norm(s).includes(n);
   const out = [];
   for (const e of S.est.empresas) for (const p of e.pastas) for (const l of p.listas) {
-    const m = e.empresa === "teste" ? null : metaDe(l);
+    const m = e.empresa === "teste" || e.empresa === "padrao" ? null : metaDe(l);
     if (tem(l.curto) || tem(l.nome) || (m && (tem(m.cidade) || tem(m.bairro) || tem(m.linha))))
       out.push({ g: "Cronogramas", nome: l.curto, sub: [m?.cidade, m?.bairro, m?.linha].filter(Boolean).join(" · ") || p.nome, href: `#/l/${l.id}`, co: e.empresa });
   }

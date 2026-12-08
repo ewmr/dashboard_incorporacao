@@ -4,6 +4,7 @@ import { S, navegar, api, nomeDe, toast } from "./aplicativo.js";
 import { editavel, abrirEditor, nomeCampoHist, podeEditar } from "./edicao.js";
 import { esc, br, brc, sig, tip, curto, fechada, avatares, avatar, valorCampo, C, lbDe, hoje } from "./campos.js";
 import { lerPredecessoras, difDias, diaDeMs } from "./motor.js";
+import { acoesDetalhe, ligarDetalhe, emRascunho } from "./rascunho.js";
 
 const $ = s => document.querySelector(s);
 const ICO = {
@@ -57,7 +58,7 @@ export function abrirDetalhe(id, manterAba) {
         <button class="btn icon" id="dAnt" ${ant ? "" : "disabled"} data-tip="Etapa anterior">↑</button>
         <button class="btn icon" id="dProx" ${prox ? "" : "disabled"} data-tip="Próxima Etapa">↓</button>
         <button class="btn" id="dCopia" data-tip="Copiar o ID da tarefa">${esc(t.id)}</button>
-        <a class="btn" href="${esc(t.url)}" target="_blank" rel="noopener">Abrir no ClickUp ↗</a>
+        ${t.nova ? "" : `<a class="btn" href="${esc(t.url)}" target="_blank" rel="noopener">Abrir no ClickUp ↗</a>`}
         <button class="btn icon" id="dFecha" aria-label="Fechar" data-tip="Fechar (Esc)">✕</button>
       </span>
     </header>
@@ -78,6 +79,7 @@ export function abrirDetalhe(id, manterAba) {
   el.querySelector("#dProx").onclick = () => prox && navegar({ tarefa: prox });
   el.querySelector("#dCopia").onclick = ev => { navigator.clipboard?.writeText(t.id); ev.currentTarget.textContent = "Copiado"; setTimeout(() => { const b = $("#dCopia"); if (b) b.textContent = t.id; }, 1200); };
   el.querySelectorAll("[data-ir]").forEach(a => a.onclick = ev => { ev.preventDefault(); navegar({ tarefa: a.dataset.ir }); });
+  ligarDetalhe(el, t);
   el.querySelectorAll("[data-ed]").forEach(x => {
     x.onclick = ev => { ev.stopPropagation(); abrirEditor(x, t.id, x.dataset.ed); };
     x.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); x.click(); } };
@@ -99,6 +101,7 @@ function esquerda(t, m, ehEtapa) {
   let h = `<div class="det-tipo"><span class="st" style="--c:${esc(t.status.cor || "#8E8E93")}">${esc(t.status.nome)}</span>${ehEtapa ? "Etapa" : "Subtarefa"}${marco ? ' · <b>Marco</b>' : ""}${nSub ? ` · ${nSub} subtarefa(s)` : ""}</div>
     <h2 class="det-tit">${esc(curto(t.nome))}</h2>
     ${curto(t.nome) !== t.nome ? `<p class="cap" style="margin:-12px 0 0">${esc(t.nome)}</p>` : ""}
+    ${acoesDetalhe(t, m)}
     <div class="props">
       ${prop("status", "Status", `<span class="st" style="--c:${esc(t.status.cor || "#8E8E93")}">${esc(t.status.nome)}</span>`, "status")}
       ${prop("pessoa", "Responsáveis", avatares(t.responsaveis) + (t.responsaveis.length ? ` <span class="cap">${esc(t.responsaveis.map(p => p.nome).join(", "))}</span>` : ""), "responsaveis")}
@@ -212,10 +215,10 @@ const quando = ms => { if (!ms) return ""; const d = new Date(ms), dia = diaDeMs
 const linkar = txt => esc(txt).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u.length > 60 ? u.slice(0, 57) + "…" : u}</a>`);
 
 function desenharComentarios(c, t, lista, erro) {
-  const pode = podeEditar();
+  const pode = podeEditar() && !emRascunho();
   const caixa = pode ? `<div class="com-novo"><textarea id="cTexto" rows="3" placeholder="Escreva um comentário (⌘/Ctrl + Enter envia)"></textarea>
       <div class="com-acts"><span class="cap">Vai para o ClickUp com o seu nome.</span><button class="btn primary" id="cEnvia">Comentar</button></div></div>`
-    : `<p class="cap">Comentários só de leitura neste cronograma: a gravação está liberada apenas na lista de teste.</p>`;
+    : `<p class="cap">Comentários só de leitura neste cronograma${emRascunho() ? " (cronograma padrão em rascunho)" : ": a gravação está liberada apenas na lista de teste"}.</p>`;
   const itens = lista == null ? `<p class="empty">Lendo os comentários no ClickUp…</p>`
     : !lista.length ? `<p class="empty">Nenhum comentário nesta tarefa.</p>`
     : lista.map(x => `<div class="com"><div class="com-h">${avatar(x.autor)}<b>${esc(x.autor.nome)}</b>${x.peloApp ? '<span class="pill">pela área da GPI</span>' : ""}<span class="cap">${esc(quando(x.em))}</span></div>
@@ -243,6 +246,7 @@ function desenharComentarios(c, t, lista, erro) {
 }
 
 async function painelComentarios(c, t) {
+  if (t.nova) { c.innerHTML = `<p class="cap">Tarefa criada no rascunho: ainda não existe no ClickUp, então não tem comentários.</p>`; return; }
   desenharComentarios(c, t, COM.get(t.id) ?? null);
   try {
     const lista = await api(`/comentarios?tarefa=${encodeURIComponent(t.id)}`);

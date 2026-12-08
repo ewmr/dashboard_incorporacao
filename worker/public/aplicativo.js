@@ -4,13 +4,14 @@ import { esc, tip, avatar, br } from "./campos.js";
 import { metaDe, renderTrilho, aplicarFixa, atualizarGaveta, marcarGaveta, ligarBusca, ligarCalendario, LOGO } from "./estrutura.js";
 import { renderLista, configPadrao } from "./lista.js";
 import { abrirDetalhe, fecharDetalhe } from "./detalhe.js";
-import { renderGantt, configGantt, rascunhoAtivo, descartarRascunho, nPendentes } from "./cronograma.js";
+import { renderGantt, configGantt, rascunhoAtivo, descartarRascunho, nPendentes, invalidarCalculo } from "./cronograma.js";
 import { renderQuadro, configQuadro } from "./quadro.js";
 import { renderVinculos, configVinculos } from "./vinculos.js";
 import { renderRelatorios, paginaDocs, salvarPendente, esquecerRelatorios } from "./documentos.js";
 import { paginaInicio, lerLinks } from "./home.js";
 import { paginaConfig } from "./config.js";
 import { ligarNotificacoes, atualizarNotificacoes } from "./notificacoes.js";
+import { faixaRascunho, ligarFaixa } from "./rascunho.js";
 
 const $ = s => document.querySelector(s);
 export const S = { gEditando: false, eu: null, usuarios: [], est: null, emp: [], lista: null, vis: [], visAtual: "padrao", cfg: null, cfgBase: null, tarefa: null };
@@ -106,7 +107,7 @@ const VISOES = {
 const tipoDaAba = id => Object.keys(VISOES).find(k => VISOES[k].aba === id);
 export function renderVisao() { const t = S.cfg?.tipo; (VISOES[t]?.render || FIXAS[t] || (() => {}))(); }
 /* depois de gravar: a lista relida do ClickUp vira a lista da tela */
-export function aplicarListaNova(d) { const info = S.lista.info; S.lista = { ...d, info }; S.lista.m = modelo(d); renderTopo(); renderVisao(); if (S.tarefa) abrirDetalhe(S.tarefa, true); }
+export function aplicarListaNova(d) { const info = S.lista.info; invalidarCalculo(); S.lista = { ...d, info }; S.lista.m = modelo(d); renderTopo(); renderVisao(); if (S.tarefa) abrirDetalhe(S.tarefa, true); }
 addEventListener("beforeunload", ev => { if (rascunhoAtivo()) { ev.preventDefault(); ev.returnValue = ""; } });
 
 /* ---------- dados ---------- */
@@ -135,7 +136,7 @@ async function carregarLista(id, fresco = false) {
   }
 }
 export async function recarregar() { const id = S.lista?.lista.id; if (!id) return;
-  if (rascunhoAtivo()) { if (!confirm("Ler de novo descarta as alterações pendentes do Gantt. Continuar?")) return; descartarRascunho(); } esquecerRelatorios(); const vis = S.visAtual; await carregarLista(id, true); escolherVisualizacao(vis); renderTopo(); renderVisao(); if (S.tarefa) abrirDetalhe(S.tarefa, true); toast("Dados lidos agora do ClickUp."); }
+  if (rascunhoAtivo()) { if (!confirm("Ler de novo descarta as alterações pendentes do Gantt. Continuar?")) return; descartarRascunho(); } esquecerRelatorios(); const vis = S.visAtual; await carregarLista(id, true); escolherVisualizacao(vis); renderTopo(); renderVisao(); if (S.tarefa) abrirDetalhe(S.tarefa, true); toast(S.lista?.info?.rascunho ? "Dados lidos agora do ClickUp, com o rascunho por cima." : "Dados lidos agora do ClickUp."); }
 
 /* ---------- visualizações (salvas e compartilhadas) ---------- */
 export function escolherVisualizacao(id) {
@@ -173,7 +174,7 @@ const CLICKUP = id => `https://app.clickup.com/9013344143/v/li/${id}`;
 function renderTopo() {
   const d = S.lista; if (!d) return;
   const mod = modificada(), vAtual = S.vis.find(x => String(x.id) === S.visAtual);
-  const meta = d.info.grupo === "Testes" ? null : metaDe(d.lista), co = d.info.empresa === "gadens" ? "gadens" : "makeit";
+  const meta = d.info.grupo === "Testes" || d.info.rascunho ? null : metaDe(d.lista), co = d.info.empresa === "gadens" ? "gadens" : "makeit";
   const local = meta ? [meta.cidade && meta.bairro ? `${meta.cidade} – ${meta.bairro}` : meta.cidade, meta.linha, meta.uh ? meta.uh + " UH" : null].filter(Boolean) : [];
   const aba = (id, nome, ico, extra = "") => `<button class="aba" role="tab" data-v="${id}" aria-selected="${S.visAtual === id}"${extra}>${ico}${nome}${S.visAtual === id && mod ? '<i class="mod"></i>' : ""}</button>`;
   $("#topo").innerHTML = `
@@ -192,7 +193,8 @@ function renderTopo() {
       <span class="aba-sep"></span><button class="aba mais" id="novaVis">+ Visualização</button>
       ${mod ? `<span class="aba-acts">${vAtual ? `<button class="btn" id="salvar">Salvar para todos</button>` : ""}<button class="btn primary" id="salvarNova">Salvar como nova visualização</button><button class="btn" id="descartar">Descartar</button></span>`
         : vAtual ? `<span class="aba-acts"><button class="btn icon" id="exclVis" data-tip="Excluir esta visualização">🗑</button></span>` : ""}
-    </nav>`;
+    </nav>${faixaRascunho()}`;
+  ligarFaixa();
   $("#topo").querySelectorAll(".aba[data-v]").forEach(b => b.onclick = () => navegar({ vis: b.dataset.v === "padrao" ? null : b.dataset.v }));
   $("#novaVis").onclick = ev => menu(ev.currentTarget, `<h5>Nova visualização</h5>
       <button class="mi" data-t="lista">${ICO_V.lista}Lista</button><button class="mi" data-t="gantt">${ICO_V.gantt}Gantt</button>
