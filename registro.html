@@ -608,6 +608,8 @@ const EMB=window.top!==window;
 const REDIR=NA_GPI&&!EMB;
 if(REDIR){const q=new URLSearchParams(location.search);location.replace("/#/registro"+(q.get("lista")?"/"+(CO[q.get("co")]?q.get("co"):co)+"/"+q.get("lista")+(q.get("etapa")?"/"+q.get("etapa"):""):""));}
 if(EMB){document.documentElement.classList.add("emb");
+  /* dentro do app a barra inferior do Registro some; o zoom (para a TV) vai para a barra do Registro e amplia só o conteúdo */
+  document.querySelector(".toolbar .tools").append(document.querySelector("#bot .zoom"));
   addEventListener("storage",e=>{if(e.key==="dash-tema"&&(e.newValue==="dark"||e.newValue==="light"))document.documentElement.dataset.theme=e.newValue;});
   addEventListener("message",e=>{if(e.origin!==location.origin||e.data?.gpi!=="registro")return;const {co:k,lista,etapa}=e.data;
     if(k&&k!==co){LINK=lista?{lista,etapa:etapa||null}:null;setCompany(k);return;}
