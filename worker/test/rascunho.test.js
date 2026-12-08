@@ -48,3 +48,19 @@ test("csv exporta na ordem Etapa > subtarefas, com predecessoras legíveis", () 
   assert.match(linhas[2], /"nova";"subtarefa";"T a1";"T a"/);
   assert.match(linhas[2], /T a TT 2d/);
 });
+
+test("vínculos nativos viram TI com a defasagem que reproduz as datas", () => {
+  const ts = [
+    t("p", null, { ini: "2026-12-01", fim: "2026-12-05" }),
+    t("s", null, { ini: "2026-12-09", fim: "2026-12-12", dependencias: [{ tarefa: "s", dependeDe: "p" }, { tarefa: "x", dependeDe: "s" }] }),
+    t("j", null, { ini: "2026-12-05", fim: "2026-12-06", dependencias: [{ tarefa: "j", dependeDe: "p" }, { tarefa: "j", dependeDe: "fora" }] }),
+    t("m", null, { dependencias: [{ tarefa: "m", dependeDe: "m1" }] }), t("m1", "m", {}),
+    t("k", null, { campos: { [CAMPOS.predecessoras]: "p II" }, dependencias: [{ tarefa: "k", dependeDe: "s" }] }),
+  ];
+  const r = new Map(R.converterNativos(ts).map(x => [x.id, x.campos[CAMPOS.predecessoras] || ""]));
+  assert.equal(r.get("s"), "p TI 3d");   // termina 05, começa 09: 05 + 1 + 3
+  assert.equal(r.get("j"), "p TI -1d");  // começa no mesmo dia do término; "fora" (outra lista) é ignorada
+  assert.equal(r.get("m"), "");          // mãe não depende da própria subtarefa
+  assert.equal(r.get("k"), "p II");      // quem já tem o campo preenchido fica como está
+  assert.equal(r.get("p"), "");
+});

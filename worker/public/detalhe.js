@@ -134,7 +134,7 @@ function vinculos(t, m) {
   const preds = lido.vinculos.map(v => `<div class="vinc-i"><span class="tp">${v.tipo}${defTxt(v.def)}</span>${nome(v.id)}${datas(m.porId.get(v.id))}</div>`);
   const sucs = [];
   for (const o of m.porId.values()) for (const v of lerPredecessoras(o.campos[C.pred] || "").vinculos) if (v.id === t.id) sucs.push(`<div class="vinc-i manda"><span class="tp">${v.tipo}${defTxt(v.def)}</span>${nome(o.id)}${datas(o)}</div>`);
-  const nat = t.dependencias.map(d => d.tarefa === t.id
+  const nat = (emRascunho() ? [] : t.dependencias).map(d => d.tarefa === t.id
     ? `<div class="vinc-i"><span class="tp">Aguarda</span>${nome(d.dependeDe)}<span class="cap" style="margin-left:auto">dependência nativa</span></div>`
     : `<div class="vinc-i manda"><span class="tp">Bloqueia</span>${nome(d.tarefa)}<span class="cap" style="margin-left:auto">dependência nativa</span></div>`);
   const erros = lido.erros.map(e => `<p class="msg err" style="margin:0">Trecho do campo de predecessoras não entendido: "${esc(e.texto)}" (${esc(e.erro)})</p>`);

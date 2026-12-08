@@ -39,7 +39,7 @@ const icoTipo = (st, etapa) => etapa
 export function configGantt(m) {
   const disp = new Set(colunasDisponiveis(m).map(c => c.id));
   return { tipo: "gantt", agrupar: "nenhum", colunas: ["ini", "fim"].filter(c => disp.has(c)), filtros: {}, concluidas: true, recolhidos: [], busca: "",
-    zoom: "semana", expandidos: [], vinculos: true, lb: true, critico: false, cor: "status" };
+    zoom: "semana", expandidos: [], vinculos: true, lb: true, critico: false, cor: "etiqueta" };
 }
 
 /* ---------- calendário de dias não úteis (mesmo cadastro da rotina) ---------- */
@@ -302,10 +302,17 @@ export const DESC = {
   IT: "Início → Término: a sucessora termina depois do início da predecessora.",
 };
 
+/* cor da barra: pela etiqueta (departamento; a primeira, se houver mais de uma), pelo "Dep. p/ Gantt" ou pelo status */
+const CINZA = "#8E8E93";
+function corBarra(t, cfg, m, st) {
+  if (cfg.cor === "etiqueta") return t.etiquetas?.find(g => g.bg)?.bg || CINZA;
+  if (cfg.cor === "setor") { const v = t.campos[C.setor]; return m.defs.get(C.setor)?.opcoes.find(o => o.id === v || String(o.ordem) === String(v))?.cor || CINZA; }
+  return st.cor || CINZA;
+}
 function barra(t, d, a, nf, X, px, cfg, m, crit, editando, sit, st) {
   if (!d.ini && !d.fim) return "";
   const ini = d.ini || d.fim, fim = d.fim || d.ini, x = X(ini), w = Math.max((M.difDias(ini, fim) + 1) * px, 4);
-  const cor = cfg.cor === "setor" ? (m.defs.get(C.setor)?.opcoes.find(o => o.id === t.campos[C.setor])?.cor || "#8E8E93") : st.cor || "#8E8E93";
+  const cor = corBarra(t, cfg, m, st);
   const marco = (t.campos[C.marco] === true || t.campos[C.marco] === "true") && ini === fim;
   const lb = cfg.lb ? lbDe(t) : null;
   const pode = editando && sit !== "concluida";
@@ -356,7 +363,7 @@ function ligar(m, cfg, K, X, px, d0, LW) {
   $("#bFil").onclick = ev => menuFiltros(ev.currentTarget, m);
   $("#bExibir").onclick = ev => menu(ev.currentTarget, `<h5>Exibir</h5>
     ${[["vinculos", "Setas dos vínculos"], ["lb", "LB (término)"], ["critico", "Caminho crítico"], ["concluidas", "Tarefas concluídas"]].map(([k, n]) => `<label class="mi"><input type="checkbox" data-k="${k}" ${cfg[k] ? "checked" : ""}><span>${n}</span></label>`).join("")}
-    <hr><h5>Cor das barras</h5>${[["status", "Status"], ["setor", "Dep. p/ Gantt"]].map(([k, n]) => `<button class="mi" data-cor="${k}" aria-checked="${cfg.cor === k}">${n}<span class="ck">✓</span></button>`).join("")}
+    <hr><h5>Cor das barras</h5>${[["etiqueta", "Etiqueta (departamento)"], ["status", "Status"], ["setor", "Dep. p/ Gantt"]].map(([k, n]) => `<button class="mi" data-cor="${k}" aria-checked="${cfg.cor === k}">${n}<span class="ck">✓</span></button>`).join("")}
     <hr><h5>Agrupar por</h5>${opcoesAgrupar(m).map(([k, n]) => `<button class="mi" data-agr="${esc(k)}" aria-checked="${cfg.agrupar === k}">${esc(n)}<span class="ck">✓</span></button>`).join("")}
     <hr><button class="mi" id="eTudo">Expandir todas as Etapas</button><button class="mi" id="eNada">Recolher todas</button>`, mn => {
     mn.querySelectorAll("input[data-k]").forEach(x => x.onchange = () => { cfg[x.dataset.k] = x.checked; mudouConfig(); });
