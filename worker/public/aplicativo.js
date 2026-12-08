@@ -7,6 +7,7 @@ import { abrirDetalhe, fecharDetalhe } from "./detalhe.js";
 import { renderGantt, configGantt, rascunhoAtivo, descartarRascunho, nPendentes, invalidarCalculo } from "./cronograma.js";
 import { renderQuadro, configQuadro } from "./quadro.js";
 import { renderVinculos, configVinculos } from "./vinculos.js";
+import { paginaComite } from "./comite.js";
 import { renderRelatorios, paginaDocs, salvarPendente, esquecerRelatorios } from "./documentos.js";
 import { paginaInicio, lerLinks } from "./home.js";
 import { paginaConfig } from "./config.js";
@@ -61,7 +62,7 @@ function rota() {
   for (let i = 0; i < h.length - 1; i += 2) r[{ l: "lista", v: "vis", t: "tarefa" }[h[i]]] = h[i + 1];
   return r;
 }
-export function secaoAtual() { const p = partes()[0]; return p === "l" || !p ? "cronogramas" : ["inicio", "registro", "docs", "config"].includes(p) ? p : "cronogramas"; }
+export function secaoAtual() { const p = partes()[0]; return p === "l" || !p ? "cronogramas" : ["inicio", "registro", "docs", "comite", "config"].includes(p) ? p : "cronogramas"; }
 export const ultimaLista = () => { const u = (() => { try { return localStorage.getItem("app-lista"); } catch { return null; } })(); return listaExiste(u) ? u : S.est ? primeiraLista() : u; };
 export function navegar(mud) {
   const r = { ...rota(), ...mud };
@@ -291,6 +292,7 @@ function renderPagina(sec, resto) {
   if (sec === "registro") return paginaRegistro(resto);
   if (sec === "inicio") return paginaInicio();
   if (sec === "docs") return paginaDocs(resto);
+  if (sec === "comite") return paginaComite(resto);
   if (sec === "config") return paginaConfig(resto[0] || "usuarios");
 }
 function paginaRegistro([co, lista, etapa]) {
