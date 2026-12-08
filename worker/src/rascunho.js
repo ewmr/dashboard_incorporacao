@@ -82,12 +82,13 @@ const nova = (db, lista, id) => db.prepare("SELECT nova FROM rascunho_tarefas WH
 
 /* ---------- Gantt: datas, vínculos, status e duração (mesmo corpo de /api/app/alteracoes) ---------- */
 
+export const MAX_ALTERACOES = 3000;
 export async function aplicarAlteracoes(env, v, email, { cliente, db = env.DB } = {}) {
   const atual = await lista(env, v.lista, { cliente, db });
   const por = new Map(atual.tarefas.map(t => [t.id, t]));
   const fora = v.alteracoes.filter(a => !por.has(a.id)).map(a => a.id);
   if (fora.length) return { status: 400, erro: "tarefa fora deste cronograma: " + fora.join(", ") };
-  const registros = [];
+  const registros = [], salvar = [];
   for (const a of v.alteracoes) {
     const t = structuredClone(por.get(a.id)), regs = [];
     const muda = (campo, antes, depois) => { if (String(antes ?? "") !== String(depois ?? "")) regs.push({ campo, antes, depois }); };
@@ -102,10 +103,21 @@ export async function aplicarAlteracoes(env, v, email, { cliente, db = env.DB } 
       muda("status", t.status.nome, s.nome); t.status = { nome: s.nome, cor: s.cor, tipo: s.tipo };
     }
     if (!regs.length) continue;
-    await salvar(db, v.lista, t, email, { nova: !!t.nova || await nova(db, v.lista, t.id) });
+    salvar.push(t);
     for (const r of regs) registros.push({ ...r, tarefa: t.id, nome: t.nome, motivo: a.motivo, ok: true });
   }
-  await log(db, v.lista, registros, email);
+  // tudo numa transação só (lotes de 100 comandos), em vez de um comando por tarefa
+  const em = agora(), versao = String(Date.now());
+  const cmds = salvar.map(t => {
+    const dados = { ...t, atualizada: versao }; delete dados.alterada; delete dados.nova;
+    return db.prepare(`INSERT INTO rascunho_tarefas (lista, id, dados, nova, apagada, email, em) VALUES (?, ?, ?, ?, 0, ?, ?)
+      ON CONFLICT(lista, id) DO UPDATE SET dados = excluded.dados, apagada = 0, email = excluded.email, em = excluded.em`)
+      .bind(v.lista, t.id, JSON.stringify(dados), t.nova ? 1 : 0, email, em);
+  });
+  const lote = "rascunho-" + crypto.randomUUID();
+  cmds.push(...registros.map(r => db.prepare("INSERT INTO alteracoes (lote, em, email, lista, tarefa, nome, campo, antes, depois, motivo, ok, erro) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NULL)")
+    .bind(lote, em, email, v.lista, r.tarefa, r.nome, r.campo, r.antes ?? null, r.depois ?? null, "rascunho")));
+  for (let i = 0; i < cmds.length; i += 100) await db.batch(cmds.slice(i, i + 100));
   return { status: 200, lote: "rascunho", gravadas: registros.length, falhas: [], registros, lista: await lista(env, v.lista, { cliente, db }) };
 }
 

@@ -126,9 +126,11 @@ async function rotear(request, url, env, ctx, email) {
     if (mv && m === "DELETE") return (await App.excluirVisualizacao(env.DB, +mv[1])) ? resp({ ok: true }) : erro(404, "visualização não encontrada");
     /* Gantt: gravação de datas e vínculos, só nas listas liberadas (LISTAS_PERMITIDAS) */
     if (m === "POST" && p === "/api/app/alteracoes") {
-      const v = App.validarAlteracoes(await request.json().catch(() => null));
+      const b = await request.json().catch(() => null), rasc = /^\d+$/.test(String(b?.lista || "")) && await ehRascunho(String(b.lista));
+      // no rascunho nada vai ao ClickUp: sem o limite de 60 por vez (que existe pela cota da API)
+      const v = App.validarAlteracoes(b, rasc ? { max: Rasc.MAX_ALTERACOES } : {});
       if (v.erro) return erro(400, v.erro);
-      if (await ehRascunho(v.lista)) { const { status, ...corpo } = await Rasc.aplicarAlteracoes(env, v, email, { cliente: cu() }); return resp(corpo, status); }
+      if (rasc) { const { status, ...corpo } = await Rasc.aplicarAlteracoes(env, v, email, { cliente: cu() }); return resp(corpo, status); }
       if (!listaOk(v.lista)) return erro(403, "este cronograma ainda não está liberado para gravação; use a simulação");
       const r = await App.aplicarAlteracoes(env, v, email, { cliente: cu() });
       const { status, ...corpo } = r;
