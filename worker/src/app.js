@@ -181,12 +181,12 @@ export async function excluirVisualizacao(db, id) {
 
 export const MAX_ALTERACOES = 60;
 /** corpo: {lista, base: {id: date_updated lido}, alteracoes: [{id, ini?, fim?, predecessoras?, motivo?}]} */
-export function validarAlteracoes(b) {
+export function validarAlteracoes(b, { max = MAX_ALTERACOES } = {}) {
   if (!b || typeof b !== "object" || !Array.isArray(b.alteracoes)) return { erro: "corpo inválido" };
   const lista = String(b.lista || "");
   if (!/^\d+$/.test(lista)) return { erro: "lista inválida" };
   if (!b.alteracoes.length) return { erro: "nenhuma alteração" };
-  if (b.alteracoes.length > MAX_ALTERACOES) return { erro: `no máximo ${MAX_ALTERACOES} tarefas por vez` };
+  if (b.alteracoes.length > max) return { erro: `no máximo ${max} tarefas por vez` };
   const base = b.base && typeof b.base === "object" ? b.base : {};
   const vistas = new Set(), alteracoes = [];
   for (const a of b.alteracoes) {

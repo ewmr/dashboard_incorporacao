@@ -64,3 +64,11 @@ test("vínculos nativos viram TI com a defasagem que reproduz as datas", () => {
   assert.equal(r.get("k"), "p II");      // quem já tem o campo preenchido fica como está
   assert.equal(r.get("p"), "");
 });
+
+test("rascunho aceita muito mais de 60 tarefas por vez (nada vai ao ClickUp)", async () => {
+  const { validarAlteracoes } = await import("../src/app.js");
+  const b = { lista: "1", base: {}, alteracoes: Array.from({ length: 400 }, (_, i) => ({ id: "t" + i, fim: "2027-01-10" })) };
+  b.alteracoes.forEach(a => (b.base[a.id] = "1"));
+  assert.match(validarAlteracoes(b).erro, /60/);
+  assert.equal(validarAlteracoes(b, { max: R.MAX_ALTERACOES }).alteracoes.length, 400);
+});
