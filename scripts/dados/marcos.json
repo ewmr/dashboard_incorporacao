@@ -1,6 +1,6 @@
 {
- "snap": "2026-12-08",
- "snap_ant": "2026-12-02",
+ "snap": "2026-12-09",
+ "snap_ant": "2026-12-03",
  "fonte": "rotina diária do GitHub (API do ClickUp)",
  "listas": {
   "BRA": [
@@ -95,7 +95,7 @@
   ],
   "AUR": [
    "901325334354",
-   "ALV | Aura (Alta Tensão)",
+   "ALV | Zaya (Aura/Alta Tensão)",
    "Make It"
   ],
   "VER": [
@@ -545,7 +545,7 @@
     1
    ],
    "LBA": [
-    "2027-02-18",
+    "2027-03-15",
     0
    ],
    "GUA": [
