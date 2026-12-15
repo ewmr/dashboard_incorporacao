@@ -117,7 +117,8 @@ jobs:
       - name: Migrações novas do PR no banco de testes
         run: npx wrangler d1 migrations apply gpi-teste --remote --env teste
       - name: Publicar o Worker de testes
-        env: { ACCESS_TEAM_DOMAIN: "${{ vars.ACCESS_TEAM_DOMAIN }}", ACCESS_AUD: "${{ vars.ACCESS_AUD }}" }
+        # o gpi-teste tem o próprio app do Access (Tag AUD própria, variável ACCESS_AUD_TESTE); mesmo domínio da equipe
+        env: { ACCESS_TEAM_DOMAIN: "${{ vars.ACCESS_TEAM_DOMAIN }}", ACCESS_AUD: "${{ vars.ACCESS_AUD_TESTE || vars.ACCESS_AUD }}" }
         run: |
           ARGS=(--env teste)
           if [ -n "$ACCESS_TEAM_DOMAIN" ]; then ARGS+=(--var "ACCESS_TEAM_DOMAIN:$ACCESS_TEAM_DOMAIN"); fi
