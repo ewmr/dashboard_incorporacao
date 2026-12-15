@@ -102,8 +102,10 @@ jobs:
       - name: Copiar o banco oficial para um banco de testes novo
         # o banco "gpi" só é LIDO (export); o "gpi-teste" é apagado e recriado a cada publicação
         run: |
-          npx wrangler d1 export gpi --remote --output "$RUNNER_TEMP/oficial.sql"
           LISTA=$(npx wrangler d1 list --json)
+          OFICIAL=$(printf '%s' "$LISTA" | node -e 'const l=JSON.parse(require("fs").readFileSync(0,"utf8"));process.stdout.write(l.find(x=>x.name==="gpi").uuid)')
+          sed -i "s/PREENCHIDO_NO_DEPLOY\"/$OFICIAL\"/" wrangler.toml
+          npx wrangler d1 export gpi --remote --output "$RUNNER_TEMP/oficial.sql"
           if printf '%s' "$LISTA" | node -e 'const l=JSON.parse(require("fs").readFileSync(0,"utf8"));process.exit(l.some(x=>x.name==="gpi-teste")?0:1)'; then
             npx wrangler d1 delete gpi-teste -y
           fi
