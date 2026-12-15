@@ -356,6 +356,7 @@ function navHTML() {
     ${a(V.sec === "enviar", "ir", "4. Revisar e concluir", "", `data-sec="enviar"`)}
     ${a(V.sec === "relatorio", "ir", "Relatório do comitê", "", `data-sec="relatorio"`)}
     <div class="grp">Arquivo</div>
+    ${a(false, "abrirArquivo", "Abrir preenchimento (.json)")}
     ${a(false, "exportar", "Baixar cópia (.json)")}
     ${APP.eu?.admin ? a(false, "apagar", `<span class="muted">Apagar este mês</span>`) : ""}`;
 }
@@ -440,6 +441,8 @@ function acao(a, d) {
     case "comecarArquivo": return pedirArquivo(d => comecar("arquivo", d));
     case "baseRetrato": return trocarBase("retrato");
     case "baseArquivo": return pedirArquivo(d => trocarBase("arquivo", d));
+    case "abrirArquivo": return pedirArquivo(confirmarAbrir);
+    case "abrirOk": return abrirPreenchimento();
   }
 }
 /* lista de viabilidades editada à mão: passa a valer como corrigida */
@@ -467,6 +470,31 @@ async function comecar(modo, arq) {
     await gravar(); render();
     toast("Levantamento iniciado. Os dados dos cronogramas já estão preenchidos: confira cada um.");
   } catch (e) { toast("Não foi possível começar: " + e.message); }
+}
+/* abre um preenchimento já feito (o .json baixado por quem preencheu) como o levantamento deste mês, sem zerar nada */
+let arqPendente = null;
+function confirmarAbrir(d) {
+  arqPendente = d;
+  const outroMes = d.mesComite && d.mesComite !== C.mes;
+  const emps = (d.emps || []).filter(e => e.ativo !== false).length;
+  modal(`<h3>Abrir este preenchimento no comitê de ${mesExtenso(C.mes)}?</h3>
+    <p class="muted">Arquivo da ${esc(d.empresa || EMPRESA[C.co])}${d.mesComite ? `, comitê de ${mesExtenso(d.mesComite)}` : ""}${d.responsavel ? `, preenchido por ${esc(d.responsavel)}` : ""}${d.atualizadoEm ? ` (atualizado em ${esc(fmtQuando(d.atualizadoEm))})` : ""}. ${emps} empreendimento${emps === 1 ? "" : "s"} no comitê.</p>
+    <p class="muted">Tudo o que está no arquivo entra como está, com as conferências já feitas. Depois você pode revisar e alterar normalmente.</p>
+    ${outroMes ? `<div class="note warn">O arquivo é do comitê de <b>${mesExtenso(d.mesComite)}</b>, mas a página está em <b>${mesExtenso(C.mes)}</b>. Se não for isso, cancele e troque o mês no alto da página.</div>` : ""}
+    ${S ? `<div class="note warn">Este mês já tem um levantamento salvo. Ele será substituído pelo arquivo. Baixe uma cópia antes, se quiser guardar.</div>` : ""}
+    <div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn" data-a="fechar">Cancelar</button><button class="btn primary" data-a="abrirOk">Abrir preenchimento</button></div>`);
+}
+const fmtQuando = v => { const t = new Date(v); return isNaN(t) ? String(v) : t.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }); };
+async function abrirPreenchimento() {
+  const d = arqPendente; if (!d) return fecharModal();
+  try {
+    const s = migrar(clone(d));
+    s.empresa = EMPRESA[C.co]; s.mesComite = C.mes; s.app = "cgp-levantamento"; s.versao = 2;
+    S = C.S = s; aplicarAuto(S, C.auto.emps);
+    arqPendente = null; fecharModal(); C.erro = null; C.view = { sec: "inicio", emp: null, tab: "ficha" };
+    await gravar(); render();
+    toast("Preenchimento aberto e salvo neste mês. Revise o que precisar.");
+  } catch (e) { toast("Não foi possível abrir o arquivo: " + e.message); }
 }
 async function trocarBase(modo, arq) {
   try {
@@ -502,6 +530,7 @@ function telaBoasVindas() {
     <h2>Comitê de ${mesExtenso(C.mes)} · ${EMPRESA[C.co]}</h2>
     <p class="muted">Este mês ainda não foi iniciado. Os dados dos cronogramas (ficha, 13 marcos, início e término de obra e viabilidades) entram sozinhos; você confere cada um e preenche o resto. Tudo fica salvo no aplicativo, sem arquivo para enviar.</p>
     <div class="cmt-choice">
+      <button data-a="abrirArquivo"><b>Abrir um preenchimento já feito (.json)</b><span class="muted">Use quando alguém da equipe preencheu este mês e te enviou o arquivo baixado em "Baixar cópia". Entra tudo como está, para você revisar e validar.</span></button>
       ${ant ? `<button data-a="comecarAnterior"><b>Começar a partir do comitê de ${mesExtenso(ant.mes)}</b><span class="muted">Recomendado. Copia o que não vem dos cronogramas (crédito, obra, metas, equipe) e usa as datas daquele comitê como base de comparação.</span></button>` : ""}
       <button data-a="comecarArquivo"><b>Começar a partir do arquivo do último comitê</b><span class="muted">${ant ? "Use se o arquivo for mais recente." : "Recomendado neste primeiro mês."} Escolha o .json exportado no app antigo; as datas dele viram a base de comparação.</span></button>
     </div>
