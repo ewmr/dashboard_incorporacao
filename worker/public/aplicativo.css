@@ -35,9 +35,10 @@
   --red:#FF453A; --red-ink:#ff6961; --red-tint:rgba(255,69,58,.2); --green:#30D158; --green-ink:#30d158; --green-tint:rgba(48,209,88,.18);
   --yellow:#FFD60A; --yellow-ink:#ffd60a; --yellow-tint:rgba(255,214,10,.16); --blue:#0A84FF; --blue-ink:#409cff; --purple:#BF5AF2; --gray:#98989D;
   --tip-bg:rgba(44,44,48,.9); --tip-fg:#f5f5f7; --win:#1E1E1E; --stripe:rgba(255,255,255,.035); --hdr-sep:rgba(255,255,255,.1); --bg-page:#161618; color-scheme:dark}
-:root[data-co="gadens"]{--accent:#0060AF;--accent-ink:#ffffff}
-:root[data-theme="dark"][data-co="gadens"]{--accent:#2C86DC}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"])[data-co="gadens"]{--accent:#2C86DC}}
+/* cor da EMPRESA (só no logo e em ícones de dados da empresa); a cor de destaque do resto é a do tema do usuário */
+:root{--co-makeit:#FF9100;--co-gadens:#0060AF;--co:var(--co-makeit)}
+:root[data-theme="dark"]{--co-gadens:#2C86DC}
+:root[data-co="gadens"]{--co:var(--co-gadens)}
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -893,3 +894,129 @@ table.fl td.num,table.fl th.num{text-align:right;font-variant-numeric:tabular-nu
 /* ambiente de testes (gpi-teste) */
 .amb-tag{margin-left:10px;font-size:.68rem;font-weight:700;letter-spacing:.06em;padding:2px 9px;border-radius:999px;background:var(--yellow);color:#1c1c1e}
 .amb-teste .bot{box-shadow:inset 0 2px 0 var(--yellow)}
+
+
+/* =====================================================================================================================
+   NOVO VISUAL (esboço de 12/2026): cor de destaque do usuário, trilho em pílula, conteúdo num cartão flutuante,
+   liquid glass leve só em barras, gaveta, menus e janelas (nunca em tabelas, Gantt ou no cartão de conteúdo).
+   ===================================================================================================================== */
+:root{--acc:#7F56D9;--tri:70px;--sup:54px;--bot:40px;--bg-app:#EDEEF2;--r-card:20px}
+:root,:root[data-theme]{
+  --accent:var(--acc); --accent-ink:#fff; --accent-ink:oklch(from var(--accent) clamp(0, (0.72 - l) * 1000, 1) 0 0);
+  --accent-tint:color-mix(in srgb,var(--accent) 13%,transparent); --accent-txt:color-mix(in oklch,var(--accent) 82%,#000);
+  --lg-hi:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.12);
+  --lg-bg:rgba(255,255,255,.62); --lg-blur:blur(18px) saturate(185%);
+}
+:root[data-theme="dark"]{
+  --accent:color-mix(in oklch,var(--acc) 80%,#fff); --accent-tint:color-mix(in srgb,var(--accent) 20%,transparent); --accent-txt:color-mix(in oklch,var(--accent) 80%,#fff);
+  --bg-app:#0E0E10; --lg-hi:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.07); --lg-bg:rgba(40,40,44,.62);
+}
+html,body{background:var(--bg-app)}
+body{background:radial-gradient(1100px 640px at 0% -8%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 62%),
+  radial-gradient(900px 560px at 104% 108%,color-mix(in srgb,var(--accent) 9%,transparent),transparent 60%),var(--bg-app);background-attachment:fixed}
+.app{background:transparent}
+
+/* vidro: base comum (fosco + brilho nas bordas); a distorção (SVG) só nos navegadores Chromium */
+.vidro,.gaveta,.menu,.busca-pop,.cal-pop,.nt-pop,.toast,.trilho{backdrop-filter:var(--lg-blur);-webkit-backdrop-filter:var(--lg-blur);box-shadow:var(--lg-hi),var(--shadow-lg)}
+.gaveta,.menu,.busca-pop,.cal-pop,.nt-pop,.toast{background:var(--lg-bg);border:0}
+html.lg-svg .gaveta,html.lg-svg .menu,html.lg-svg .busca-pop,html.lg-svg .cal-pop,html.lg-svg .nt-pop{backdrop-filter:url(#lg) var(--lg-blur)}
+@media (prefers-reduced-transparency:reduce){.gaveta,.menu,.busca-pop,.cal-pop,.nt-pop,.toast,.trilho,.busca-g{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .gaveta,.menu,.busca-pop,.cal-pop,.nt-pop,.toast{background:var(--win)}}
+
+/* barra superior: busca no centro; nome, foto e sino à direita */
+.sup{background:transparent;padding:0 16px 0 0}
+.busca-g{width:min(520px,100%);border-radius:999px;padding:7px 14px;border:0;background:color-mix(in srgb,var(--win) 72%,transparent);
+  backdrop-filter:var(--lg-blur);-webkit-backdrop-filter:var(--lg-blur);box-shadow:var(--lg-hi),0 1px 2px rgba(16,24,40,.05)}
+.busca-g .ic{width:16px;height:16px}
+.sup-d{display:flex;align-items:center;gap:6px}
+.sup .eu{display:flex;align-items:center;gap:9px;border:0;background:none;cursor:pointer;padding:3px 4px 3px 10px;border-radius:999px;font-size:.86rem}
+.sup .eu:hover{background:var(--fill)}
+.sup .eu b{font-weight:600}
+.sup .eu .av{width:30px;height:30px;font-size:.72rem}
+.ib .ic,.sup .ic{width:19px;height:19px}
+
+/* trilho em pílula na cor de destaque */
+.trilho{margin:0 10px 12px 14px;padding:10px 0;border-radius:24px;gap:6px!important;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 92%,#fff) 0%,var(--accent) 100%);
+  box-shadow:var(--lg-hi),0 10px 28px color-mix(in srgb,var(--accent) 32%,transparent)}
+.tr-i{width:38px;height:38px;border-radius:13px;color:color-mix(in srgb,var(--accent-ink) 76%,transparent)}
+.tr-i .ic{width:20px;height:20px}
+.tr-i:hover{background:color-mix(in srgb,var(--accent-ink) 14%,transparent);color:var(--accent-ink)}
+.tr-i[aria-current="page"]{background:color-mix(in srgb,var(--accent-ink) 24%,transparent);color:var(--accent-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+
+/* gaveta (flutuante e fixa) */
+.gaveta{left:calc(var(--tri) + 2px);top:var(--sup);bottom:calc(var(--bot) + 12px);border-radius:20px}
+html.fixa .gaveta{position:static;margin:0 10px 12px 0;border-radius:20px;background:var(--lg-bg);box-shadow:var(--lg-hi),0 1px 2px rgba(16,24,40,.05);backdrop-filter:var(--lg-blur);-webkit-backdrop-filter:var(--lg-blur)}
+.gv-it{gap:8px}
+.gv-it.on{background:var(--accent-tint);color:var(--accent-txt)}
+.gv-ic{display:inline-grid;place-items:center;flex:none}
+.gv-ic .ic{width:15px;height:15px}
+.co-makeit{color:var(--co-makeit)}.co-gadens{color:var(--co-gadens)}.co-teste,.co-padrao{color:var(--label-3)}
+.gv-p .av{width:22px;height:22px;font-size:.58rem;box-shadow:none}
+
+/* conteúdo num cartão branco flutuante */
+.main{margin:0 14px 12px 2px;background:var(--win);border:1px solid var(--hdr-sep);border-radius:var(--r-card);box-shadow:0 1px 2px rgba(16,24,40,.04),0 10px 30px rgba(16,24,40,.06)}
+html.fixa .main{margin-left:0}
+.tb,.ctrl{background:var(--win)}
+.tb{padding:16px 22px 0}
+.tb-2{gap:10px}
+.tb-2 h1{font-size:1.32rem}
+.emp-logo{width:28px;height:28px}
+.emp-ic{display:inline-grid;place-items:center;color:var(--co);margin:0 -2px 0 -4px}
+.emp-ic .ic{width:22px;height:22px}
+.emp-meta{color:var(--label-2)}
+.emp-fase{background:var(--accent-tint);color:var(--accent-txt);padding:3px 10px;font-size:.72rem}
+.btn.ghost{background:none;color:var(--label-2)}.btn.ghost:hover{background:var(--fill);color:var(--label)}
+.btn .ic{width:16px;height:16px}
+.btn.on{color:var(--accent-txt)}
+
+/* abas com ícones coloridos */
+.abas{margin-top:6px}
+.aba{padding:8px 10px 10px;gap:7px}
+.aba .iv{display:inline-grid;place-items:center;color:var(--c);opacity:1;width:auto;height:auto;margin:0}
+.aba .iv .ic{width:16px;height:16px}
+.aba[aria-selected="true"]{border-bottom-color:var(--accent)}
+.aba.mais .ic{width:15px;height:15px}
+
+/* controles da visualização: pílulas */
+.ctrl{padding:10px 22px;gap:8px;border-bottom:1px solid var(--sep)}
+.btn.chip-f{background:var(--win);border:1px solid var(--sep);padding:5px 12px;font-size:.8rem;color:var(--label-2);gap:7px}
+.btn.chip-f b{color:var(--label);font-weight:600}
+.btn.chip-f:hover:not(:disabled){background:var(--fill)}
+.btn.chip-f .ic{width:15px;height:15px}
+.btn.chip-f.on{background:var(--accent-tint);border-color:color-mix(in srgb,var(--accent) 35%,transparent);color:var(--accent-txt)}
+.ctrl .busca{background:var(--win);border:1px solid var(--sep);min-width:240px;color:var(--label-3)}
+.ctrl .busca .ic{width:15px;height:15px}
+
+/* lista: cabeçalho limpo, grupos como pílula cheia, linhas sem grade e cinza ao passar o mouse */
+table.fl th{background:var(--win);border-bottom:1px solid var(--sep);font-size:11.5px}
+table.fl td{background:var(--win);border-bottom:1px solid color-mix(in srgb,var(--sep) 45%,transparent);padding:8px 10px}
+table.fl tr.g td{background:var(--win);padding:16px 10px 6px 16px}
+table.fl tr.e:hover td{background:color-mix(in srgb,var(--fill) 70%,var(--win))}
+.gpill{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:999px;background:var(--c);
+  color:#fff;color:oklch(from var(--c) clamp(0, (0.74 - l) * 1000, 1) 0 0);font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+.gpill .ic{width:13px;height:13px;stroke-width:2.4}
+.gh .n{font-size:12px;color:var(--label-3);margin-left:2px}
+.tg{background:var(--c);color:#fff;color:oklch(from var(--c) clamp(0, (0.74 - l) * 1000, 1) 0 0);padding:2px 9px}
+
+/* barra inferior: sem faixa, sobre o fundo; pincel de tema, atualizar e data */
+.bot{background:transparent;border-top:0;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0 18px}
+.bot .dgp{color:var(--label)}
+.bot .bi .ic{width:16px;height:16px}
+.bot .hoje-btn{font-size:.78rem;gap:5px;padding:4px 8px}
+.hoje-btn .cv-up{width:13px;height:13px}
+
+/* seletor de tema */
+.menu.tema-pop{width:296px;padding:8px 10px 10px}
+.tema-modo{display:flex;width:100%;margin:2px 0 6px}.tema-modo button{flex:1}
+.tema-cores{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:4px 6px 8px;justify-items:center}
+.tema-cores button,.tema-livre{width:28px;height:28px;border-radius:50%;border:0;cursor:pointer;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);position:relative}
+.tema-cores button[aria-pressed="true"],.tema-livre[aria-pressed="true"]{box-shadow:0 0 0 2px var(--win),0 0 0 4px var(--c)}
+.tema-livre{display:grid;place-items:center;color:var(--label-2);border:1.5px dashed var(--label-3);background:var(--c)}
+.tema-livre[aria-pressed="true"]{border:0;color:#fff}
+.tema-livre .ic{width:14px;height:14px}
+.tema-livre input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.menu.tema-pop .cap{margin:2px 6px 0;line-height:1.35}
+
+/* ícones (Untitled UI): traço fino e pontas arredondadas */
+svg.ic{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}

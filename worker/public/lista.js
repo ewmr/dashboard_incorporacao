@@ -1,4 +1,5 @@
 /* Visualização em Lista: só Etapas, agrupamento, ordenação, filtros e colunas configuráveis (inclusive campos personalizados). */
+import { ic } from "./icones.js";
 import { S, menu, fecharMenu, mudouConfig, navegar } from "./aplicativo.js";
 import { esc, tip, curto, norm, fechada, celula, chave, colunasDisponiveis, PADRAO_COLUNAS, C, hoje, avatar } from "./campos.js";
 import { editavel, abrirEditor } from "./edicao.js";
@@ -47,6 +48,11 @@ export function passa(t, cfg, m) {
 export const nFiltros = cfg => { const f = cfg.filtros || {}; return (f.status?.length ? 1 : 0) + (f.responsaveis?.length ? 1 : 0) + (f.etiquetas?.length ? 1 : 0) + (f.atrasadas ? 1 : 0) + Object.values(f.campos || {}).filter(x => x?.length).length; };
 
 /* ---------- desenho ---------- */
+/* grupo como pílula cheia na cor do status (texto claro ou escuro conforme a cor), com ícone para concluído e atraso */
+export function pilulaGrupo(g) {
+  const n = String(g.nome || ""), i = /conclu|fechad|finaliz|entregue/i.test(n) ? ic("concluido") : /fora do prazo|atras|vencid|bloque/i.test(n) ? ic("alerta") : "";
+  return `<span class="gpill" style="--c:${esc(g.cor || "#8E8E93")}">${i}${esc(n)}</span>`;
+}
 export function renderLista() {
   const m = S.lista.m, cfg = S.cfg, cols = cfg.colunas, disp = new Map(colunasDisponiveis(m).map(c => [c.id, c]));
   const vis = m.etapas.filter(t => passa(t, cfg, m));
@@ -58,7 +64,7 @@ export function renderLista() {
   let corpo = "";
   for (const g of gs) {
     const rec = cfg.recolhidos.includes(g.k);
-    corpo += `<tr class="g"><td colspan="${cols.length + 1}"><div class="gh"><button class="tri" data-g="${esc(g.k)}" aria-expanded="${!rec}">${TRI}</button>${pasta(g.cor)}<b>${esc(g.nome)}</b><span class="n">${g.its.length}</span></div></td></tr>`;
+    corpo += `<tr class="g"><td colspan="${cols.length + 1}"><div class="gh"><button class="tri" data-g="${esc(g.k)}" aria-expanded="${!rec}">${TRI}</button>${pilulaGrupo(g)}<span class="n">${g.its.length}</span></div></td></tr>`;
     if (rec) continue;
     for (const t of g.its.sort(cmp)) {
       const nSub = (m.filhos.get(t.id) || []).length;
@@ -67,12 +73,12 @@ export function renderLista() {
   }
   $("#conteudo").innerHTML = `
     <div class="ctrl">
-      <button class="btn" id="bAgr">Agrupar: ${esc(lblAgr)}</button>
-      <button class="btn${nFiltros(cfg) ? " on" : ""}" id="bFil">Filtros${nFiltros(cfg) ? " · " + nFiltros(cfg) : ""}</button>
-      <button class="btn" id="bCol">Colunas · ${cols.length}</button>
-      <button class="btn${cfg.concluidas ? " on" : ""}" id="bConc" data-tip="${ocultas} Etapa(s) concluída(s) ou cancelada(s)">${cfg.concluidas ? "Ocultar" : "Mostrar"} concluídas</button>
+      <button class="btn chip-f" id="bAgr">${ic("agrupar")}Agrupar por: <b>${esc(lblAgr)}</b></button>
+      <button class="btn chip-f" id="bCol">${ic("colunas")}Colunas · ${cols.length}</button>
+      <button class="btn chip-f${nFiltros(cfg) ? " on" : ""}" id="bFil">${ic("filtro")}Filtros${nFiltros(cfg) ? " · " + nFiltros(cfg) : ""}</button>
+      <button class="btn chip-f${cfg.concluidas ? " on" : ""}" id="bConc" data-tip="${ocultas} Etapa(s) concluída(s) ou cancelada(s)">${cfg.concluidas ? "Ocultar" : "Mostrar"} concluídas</button>
       <span class="sp"></span>
-      <label class="busca"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><input id="bBusca" placeholder="Buscar Etapa" value="${esc(cfg.busca || "")}" autocomplete="off"></label>
+      <label class="busca">${ic("busca")}<input id="bBusca" placeholder="Pesquisar Etapas" value="${esc(cfg.busca || "")}" autocomplete="off"></label>
       <span class="lbl">${vis.length} de ${m.etapas.length} Etapas</span>
     </div>
     <div class="tabela">${vis.length ? `<table class="fl"><thead><tr>${th("nome", "Etapa")}${cols.map(c => th(c, disp.get(c)?.nome || c)).join("")}</tr></thead><tbody>${corpo}</tbody></table>`

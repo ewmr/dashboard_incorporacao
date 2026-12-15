@@ -5,16 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Área da GPI · Incorporação Grupo Gadens</title>
 <meta name="robots" content="noindex,nofollow">
-<script>try{var t=localStorage.getItem("dash-tema")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script>/* tema antes de desenhar: modo claro/escuro e cor de destaque do usuário (cópia local do perfil) */
+try{var d=document.documentElement,a=JSON.parse(localStorage.getItem("app-tema")||"null"),t=localStorage.getItem("dash-tema");
+if(a&&a.modo==="claro")t="light";else if(a&&a.modo==="escuro")t="dark";else if(a)t=null;
+d.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+if(a&&/^#[0-9a-f]{6}$/i.test(a.acento))d.style.setProperty("--acc",a.acento);
+if(CSS.supports("backdrop-filter","url(#x)")&&/Chrom/.test(navigator.userAgent))d.classList.add("lg-svg");}catch(e){}</script>
 <link rel="stylesheet" href="aplicativo.css">
 </head>
 <body>
 <div class="app" id="app">
   <header class="sup" id="sup">
-    <button class="ib fixa" id="fixar" aria-label="Fixar a barra lateral aberta" data-tip="Fixar a barra lateral aberta"><svg viewBox="0 0 24 24"><path d="m6 7 5 5-5 5M13 7l5 5-5 5"/></svg></button>
-    <div class="busca-g" id="buscaG"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="buscaGi" placeholder="Pesquisar cronogramas, Etapas, tarefas, documentos e páginas" autocomplete="off" spellcheck="false" aria-label="Pesquisar"><kbd>⌘K</kbd></div>
-    <span class="sup-d"><button class="ib sino" id="sino" aria-label="Notificações" data-tip="Notificações"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button>
-    <button class="hoje-btn" id="hojeBtn" aria-haspopup="dialog" data-tip="Abrir o calendário"></button></span>
+    <button class="ib fixa" id="fixar" aria-label="Fixar a barra lateral aberta" data-tip="Fixar a barra lateral aberta" data-ic="lateral"></button>
+    <div class="busca-g" id="buscaG"><span data-ic="busca"></span><input id="buscaGi" placeholder="Pesquisar no aplicativo" autocomplete="off" spellcheck="false" aria-label="Pesquisar"><kbd>⌘K</kbd></div>
+    <span class="sup-d"><button class="eu" id="eu" aria-label="Minha conta" data-tip="Minha conta"></button>
+    <button class="ib sino" id="sino" aria-label="Notificações" data-tip="Notificações" data-ic="sino"></button></span>
   </header>
   <nav class="trilho" id="trilho" aria-label="Seções"></nav>
   <aside class="gaveta" id="gaveta" aria-label="Navegação da seção" hidden></aside>
@@ -26,12 +31,16 @@
 <footer class="bot">
   <div class="bot-l"><svg class="dgp" viewBox="-14 -14 516 481" aria-hidden="true"><path fill="currentColor" d="M256.6 202.6h-68.1c0-36.6 30.5-66.3 68.1-66.3h115.1l-36.6 35.7 42.6 41.5L487 106.8 377.6.2 335 41.7l36.9 35.9H256.6c-70.8 0-128.3 56.1-128.3 125h0C57.6 202.6 0 258.7 0 327.6v125.1h60.2V327.6c0-36.6 30.5-66.3 68.1-66.3h128.3c37.5 0 68.1 29.8 68.1 66.3s-30.5 66.3-68.1 66.3c-37.5 0-68.1-29.8-68.1-66.3v-40.6h-60.2v40.6c0 68.9 57.6 125 128.3 125s128.3-56.1 128.3-125-57.5-125-128.3-125"/></svg>Gestão de Projetos de Incorporação · Grupo Gadens</div>
   <div class="bot-r">
-    <button class="btn icon bi" id="atualizar" aria-label="Ler de novo do ClickUp" data-tip="Ler de novo do ClickUp"><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg></button>
-    <button class="btn icon bi" id="tema" aria-label="Alternar tema claro e escuro" data-tip="Tema claro / escuro"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
-    <button class="eu" id="eu" aria-label="Minha conta"></button>
+    <button class="btn icon bi" id="tema" aria-label="Tema e cor de destaque" data-tip="Tema e cor de destaque" aria-haspopup="dialog" data-ic="tema"></button>
+    <button class="btn icon bi" id="atualizar" aria-label="Ler de novo do ClickUp" data-tip="Ler de novo do ClickUp" data-ic="atualizar"></button>
+    <button class="hoje-btn" id="hojeBtn" aria-haspopup="dialog" data-tip="Abrir o calendário"></button>
   </div>
 </footer>
 <div class="tip" id="tip" hidden></div>
+<!-- liquid glass: leve distorção do que está atrás (só Chrome/Edge; nos outros navegadores fica o vidro fosco) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lg" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency=".008 .012" numOctaves="2" seed="7" result="r"/><feGaussianBlur in="r" stdDeviation="2" result="rb"/>
+  <feDisplacementMap in="SourceGraphic" in2="rb" scale="14" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <div class="toast" id="toast" role="status" hidden></div>
 <script type="module" src="aplicativo.js"></script>
 </body>

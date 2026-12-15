@@ -5,26 +5,21 @@ import { S, navegar, secaoAtual, ultimaLista } from "./aplicativo.js";
 import * as M from "./motor.js";
 import { docsParaBusca } from "./documentos.js";
 import { linksUteis } from "./home.js";
+import { ic } from "./icones.js";
 
 const $ = s => document.querySelector(s);
 const ler = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
 const grava = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
 /* ---------- seções e ícones ---------- */
-const I = {
-  inicio: '<svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z"/></svg>',
-  cronogramas: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h4M10 17.2h6"/></svg>',
-  registro: '<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg>',
-  comite: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16.5" rx="2.5"/><path d="M8 15.5v-3M12 15.5V9M16 15.5v-5"/></svg>',
-  docs: '<svg viewBox="0 0 24 24"><path d="M6.5 3.5h7.5l4.5 4.5v11a1.5 1.5 0 0 1-1.5 1.5h-10.5A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M13.5 3.5V8.5h5M8.5 12.5h7M8.5 16h7"/></svg>',
-  config: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M21.2 12h-2.4M5.2 12H2.8M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7M18.5 18.5l-1.7-1.7M7.2 7.2 5.5 5.5"/></svg>',
-};
+const I = { inicio: ic("inicio"), cronogramas: ic("cronograma"), registro: ic("registro"), docs: ic("docs"), comite: ic("comite"), pessoas: ic("pessoas"), config: ic("config") };
 export const SECOES = [
   { id: "inicio", nome: "Início", rota: "#/inicio" },
   { id: "cronogramas", nome: "Cronogramas" },
   { id: "registro", nome: "Registro de Desvios", rota: "#/registro" },
   { id: "docs", nome: "Documentos", rota: "#/docs" },
   { id: "comite", nome: "Comitê", rota: "#/comite" },
+  { id: "pessoas", nome: "Equipe", rota: "#/config/usuarios", pe: true },
   { id: "config", nome: "Configurações", rota: "#/config", pe: true },
 ];
 export const LOGO = { makeit: "/marcas/logo-makeit.svg", gadens: "/marcas/logo-gadens.svg" };
@@ -69,7 +64,7 @@ gav.addEventListener("click", ev => { if (ev.target.closest("a[href]") && !fixa(
 function pintarGaveta(sec) {
   gavetaSec = sec;
   const s = SECOES.find(x => x.id === sec); if (!s) return;
-  const corpo = { inicio: gInicio, cronogramas: gCronogramas, registro: gRegistro, docs: gDocs, comite: gComite, config: gConfig }[sec]();
+  const corpo = { inicio: gInicio, cronogramas: gCronogramas, registro: gRegistro, docs: gDocs, comite: gComite, pessoas: gPessoas, config: gConfig }[sec]();
   gav.innerHTML = `<div class="gv-h"><b>${s.nome}</b></div><div class="gv-b">${corpo}</div>`;
   marcarGaveta();
   gav.querySelector(".gv-busca input")?.addEventListener("input", ev => {
@@ -131,7 +126,7 @@ function listaEmpresas(href, comTeste, soReais) {
       h += `<div class="gv-fase"><div class="gv-fn">${esc(g.nome)}</div>`;
       for (const l of g.listas) {
         const orig = S.est.empresas.flatMap(x => x.pastas.flatMap(p => p.listas)).find(x => x.id === l.id);
-        h += `<a class="gv-it" href="${href(orig || l)}" data-l="${l.id}" data-nm="${esc(norm(l.curto + " " + (l.meta?.cidade || "") + " " + (l.meta?.bairro || "")))}">${esc(l.curto)}${l.meta?.fase ? `<span class="fs" data-tip="${esc(l.meta.faseNome || "")}">${esc(l.meta.fase)}</span>` : ""}</a>`;
+        h += `<a class="gv-it" href="${href(orig || l)}" data-l="${l.id}" data-nm="${esc(norm(l.curto + " " + (l.meta?.cidade || "") + " " + (l.meta?.bairro || "")))}"><span class="gv-ic co-${k}">${ic("cronograma")}</span>${esc(l.curto)}${l.meta?.fase ? `<span class="fs" data-tip="${esc(l.meta.faseNome || "")}">${esc(l.meta.fase)}</span>` : ""}</a>`;
       }
       h += `</div>`;
     }
@@ -153,6 +148,9 @@ function gDocs() {
 function gComite() {
   const mes = co => ler("cmt-mes-" + co, null) || (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; })();
   return `<div class="gv-fn">Levantamento mensal</div><a class="gv-it" href="#/comite/makeit/${mes("makeit")}" data-l="1">Make It</a><a class="gv-it" href="#/comite/gadens/${mes("gadens")}" data-l="1">Gadens</a>`;
+}
+function gPessoas() {
+  return `<p class="gv-nota">Pessoas com acesso ao aplicativo.</p>` + (S.usuarios || []).map(u => `<a class="gv-it gv-p" href="#/config/usuarios">${u.foto ? `<img class="av" src="${esc(u.foto)}" alt="">` : `<span class="av" style="--c:${esc(u.cor || "#8E8E93")}">${esc((u.nome || u.email).split(/\s+/).map(x => x[0]).slice(0, 2).join("").toUpperCase())}</span>`}${esc(u.nome || u.email.split("@")[0])}${u.cargo ? `<span class="fs">${esc(u.cargo)}</span>` : ""}</a>`).join("");
 }
 function gConfig() { return CONFIG.map(c => `<a class="gv-it" href="#/config/${c.id}">${esc(c.nome)}</a>`).join(""); }
 
@@ -230,7 +228,8 @@ export async function recarregarFeriados() { FER = null; return feriados(); }
 export async function feriados() { if (FER) return FER; try { const r = await fetch("/api/feriados", { cache: "no-store" }); FER = r.ok ? await r.json() : []; } catch { FER = []; } return FER; }
 export function pintarHoje() {
   const d = new Date();
-  $("#hojeBtn").innerHTML = `<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>${d.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "")}, ${d.toLocaleDateString("pt-BR")}`;
+  const dia = d.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
+  $("#hojeBtn").innerHTML = `${dia[0].toUpperCase() + dia.slice(1)}. ${d.toLocaleDateString("pt-BR")}<svg class="ic cv-up" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>`;
 }
 export function ligarCalendario() {
   pintarHoje(); setInterval(pintarHoje, 60000);
@@ -261,7 +260,8 @@ export function ligarCalendario() {
     };
     pinta();
     const r = $("#hojeBtn").getBoundingClientRect();
-    pop.style.top = r.bottom + 8 + "px"; pop.style.right = Math.max(8, innerWidth - r.right) + "px";
+    if (r.top > innerHeight / 2) pop.style.bottom = innerHeight - r.top + 8 + "px"; else pop.style.top = r.bottom + 8 + "px";
+    pop.style.right = Math.max(8, innerWidth - r.right) + "px";
     const fora = e => { if (!pop.contains(e.target) && e.target !== $("#hojeBtn")) { pop.remove(); document.removeEventListener("mousedown", fora); } };
     setTimeout(() => document.addEventListener("mousedown", fora), 0);
   };
