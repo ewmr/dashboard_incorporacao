@@ -42,6 +42,7 @@ export default {
     }
   },
   async scheduled(evento, env, ctx) {
+    if (env.AMBIENTE === "teste") return; // o ambiente de testes não tem rotinas (e não declara crons)
     // a cada 5 minutos: só a fila de registros de desvio; de hora em hora: a rotina de leitura
     if (evento.cron === "*/5 * * * *") ctx.waitUntil(processarFila(env));
     else ctx.waitUntil(rodarRotina(env, new Store(env.DB), { origem: "cron" }));
@@ -136,7 +137,7 @@ async function rotear(request, url, env, ctx, email) {
       if (!(await G.ehAdmin(env, email))) return erro(403, "só administradores podem descartar o rascunho inteiro");
       return resp(await Rasc.descartar(env, mrasc[1], email));
     }
-    if (m === "GET" && p === "/api/app/perfil") return resp({ email, perfil: await App.perfil(env.DB, email), admin: await G.ehAdmin(env, email) });
+    if (m === "GET" && p === "/api/app/perfil") return resp({ email, perfil: await App.perfil(env.DB, email), admin: await G.ehAdmin(env, email), ambiente: env.AMBIENTE || "producao" });
     if (m === "PUT" && p === "/api/app/perfil") {
       const v = App.validarPerfil(await request.json().catch(() => null));
       if (v.erro) return erro(400, v.erro);

@@ -34,3 +34,31 @@ CAMPO_DURACAO = "a0175d30-acb0-431e-a633-19a527dcf051"
 
 [observability]
 enabled = true
+
+# ---------------------------------------------------------------------------------------------------------------
+# Ambiente de testes: Worker "gpi-teste" (gpi-teste.grupogadens.workers.dev), publicado a cada PR pelo workflow.
+# Banco D1 próprio ("gpi-teste"), recriado a cada publicação como cópia do banco oficial; sem rotinas (sem crons)
+# e sem envio de registros de desvio ao ClickUp. As variáveis abaixo NÃO são herdadas do ambiente principal.
+[env.teste]
+name = "gpi-teste"
+workers_dev = true
+
+[env.teste.triggers]
+crons = []
+
+[[env.teste.d1_databases]]
+binding = "DB"
+database_name = "gpi-teste"
+database_id = "PREENCHIDO_NO_DEPLOY_TESTE"
+migrations_dir = "migrations"
+
+[env.teste.vars]
+AMBIENTE = "teste"
+LISTAS_PERMITIDAS = "901321778134:makeit"
+ACCESS_TEAM_DOMAIN = ""
+ACCESS_AUD = ""
+ETAPA_TIPOS = "1004,1002"
+CAMPO_DURACAO = "a0175d30-acb0-431e-a633-19a527dcf051"
+
+[env.teste.observability]
+enabled = true

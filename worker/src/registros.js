@@ -78,6 +78,8 @@ export async function reenviar(db, rid) {
 
 /** Envia os registros pendentes. Chamado logo após receber registros e pelo Cron Trigger a cada 5 minutos. */
 export async function processarFila(env, { cliente = null, fetchFn = fetch, limite = 12 } = {}) {
+  /* no ambiente de testes nada é enviado ao ClickUp: os registros ficam só na fila do banco de testes */
+  if (env.AMBIENTE === "teste") return { enviados: 0, erros: 0, teste: true };
   const db = env.DB;
   // pega o que está na fila, erros antigos (até 5 tentativas) e envios interrompidos há mais de 10 minutos
   const corte = new Date(Date.now() - 10 * 60e3).toISOString();

@@ -889,3 +889,7 @@ table.fl td.num,table.fl th.num{text-align:right;font-variant-numeric:tabular-nu
 .cmt-modal h3{margin-top:0}.cmt-modal .row{display:flex;gap:8px;align-items:center}.cmt-modal .sp{flex:1}.cmt-modal .muted{color:var(--label-2)}
 @media (max-width:900px){.cmt{grid-template-columns:1fr}.cmt-nav{display:none}.cmt .g3,.cmt .g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{.cmt-nav,.noprint{display:none!important}.cmt{display:block}}
+
+/* ambiente de testes (gpi-teste) */
+.amb-tag{margin-left:10px;font-size:.68rem;font-weight:700;letter-spacing:.06em;padding:2px 9px;border-radius:999px;background:var(--yellow);color:#1c1c1e}
+.amb-teste .bot{box-shadow:inset 0 2px 0 var(--yellow)}

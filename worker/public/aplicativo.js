@@ -231,6 +231,12 @@ export const nomeDe = email => S.usuarios.find(u => u.email === email)?.nome || 
 /* ---------- perfil (conta sobre o Cloudflare Access) ---------- */
 const CORES = ["#FF9100", "#0060AF", "#AF52DE", "#34C759", "#FF3B30", "#5856D6", "#00C7BE", "#8E8E93"];
 function eu() { const p = S.eu.perfil; return { nome: p?.nome || S.eu.email.split("@")[0], foto: p?.foto, cor: p?.cor || "#8E8E93" }; }
+/* ambiente de testes: faixa no rodapé e título da aba, para nunca confundir com o aplicativo oficial */
+function marcarAmbiente(amb) {
+  if (amb !== "teste") return;
+  document.documentElement.classList.add("amb-teste"); document.title = "[TESTE] " + document.title;
+  document.querySelector(".bot-l")?.insertAdjacentHTML("beforeend", `<span class="amb-tag" data-tip="Cópia para testar mudanças antes de publicar. O que você fizer aqui não muda o aplicativo oficial nem envia desvios ao ClickUp.">AMBIENTE DE TESTES</span>`);
+}
 function renderEu() { $("#eu").innerHTML = `${avatar(eu())}<b>${esc(eu().nome)}</b>`; }
 export function editarPerfil(primeira) {
   const p = S.eu.perfil || {}; let foto = p.foto || null, cor = p.cor || CORES[0];
@@ -308,7 +314,7 @@ $("#eu").onclick = () => editarPerfil(false);
   try { [S.eu, S.usuarios, S.est] = await Promise.all([api("/perfil"), api("/usuarios"), api("/estrutura")]); }
   catch (e) { $("#conteudo").innerHTML = `<p class="msg err" style="margin:22px">${e.status === 401 ? "Acesso não autorizado: entre pelo Cloudflare Access com um e-mail autorizado." : "Não foi possível abrir o aplicativo: " + esc(e.message)}</p>`; return; }
   S.emp = await api("/empreendimentos").catch(() => []);
-  S.eu.admin = !!S.eu.admin; renderEu(); aplicarFixa(); ligarBusca(); ligarCalendario(); ligarNotificacoes();
+  S.eu.admin = !!S.eu.admin; renderEu(); marcarAmbiente(S.eu.ambiente); aplicarFixa(); ligarBusca(); ligarCalendario(); ligarNotificacoes();
   lerLinks().then(() => atualizarGaveta());
   if (!S.eu.perfil) editarPerfil(true);
   aplicarRota();
