@@ -1,5 +1,5 @@
 /* Formatação de valores e colunas do aplicativo (campos nativos e personalizados do ClickUp). */
-import { lerPredecessoras, difDias, diaDeMs } from "./motor.js";
+import { lerPredecessoras, predecessorasLegiveis, difDias, diaDeMs } from "./motor.js";
 
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const br = d => (d ? d.slice(8, 10) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4) : "—");
@@ -7,6 +7,16 @@ export const brc = d => (d ? d.slice(8, 10) + "/" + d.slice(5, 7) + "/" + d.slic
 export const sig = n => (n == null ? "—" : (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n) + " d");
 export const hoje = () => diaDeMs(Date.now());
 export const curto = n => String(n || "").split("|").pop().replace(/^📌\s*/, "").trim();
+/* nome sem os códigos do ClickUp: "📌 EMP | INC | Nome" e "EMP-COM-VIAB-Nome" viram "Nome" (códigos com número, como R01, ficam) */
+export function nomeLimpo(n) {
+  let s = String(n || "").replace(/^📌\s*/, "");
+  if (s.includes("|")) return s.split("|").pop().trim();
+  const p = s.split("-"); let i = 0;
+  while (i < 3 && p.length - i > 1 && /^[A-ZÇÃÕÉ]{2,6}$/.test(p[i].trim())) i++;
+  return p.slice(i).join("-").trim() || s.trim();
+}
+/* sigla do empreendimento no começo do nome da tarefa ("EMP | …" ou "EMP-…") */
+export const siglaDoNome = n => (String(n || "").replace(/^📌\s*/, "").match(/^\s*([A-Z0-9]{2,6})\s*(?:\||-)/) || [])[1] || "";
 export const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 export const tip = (...l) => esc(l.filter(Boolean).join("\n"));
 export const fechada = t => t.status.tipo === "done" || t.status.tipo === "closed";
@@ -69,12 +79,12 @@ export const NATIVAS = [
   { id: "duracao", nome: "Duração" },
   { id: "lb", nome: "LB (término)" },
   { id: "dlb", nome: "Δ LB" },
-  { id: "etiquetas", nome: "Etiquetas" },
+  { id: "etiquetas", nome: "Departamento" },
   { id: "pred", nome: "Predecessoras" },
   { id: "subtarefas", nome: "Subtarefas" },
   { id: "atualizada", nome: "Atualizada em" },
 ];
-export const PADRAO_COLUNAS = ["status", "responsaveis", "ini", "fim", "duracao", "lb", "dlb", "etiquetas", "c:" + C.setor];
+export const PADRAO_COLUNAS = ["status", "responsaveis", "etiquetas", "ini", "fim", "duracao", "pred", "dlb"];
 const OCULTAR = new Set([C.lb, C.pred, C.predLeitura]); // já viram colunas nativas
 
 export function colunasDisponiveis(m) {
@@ -87,11 +97,11 @@ export function celula(col, t, m) {
     case "responsaveis": return avatares(t.responsaveis);
     case "ini": return `<span class="dt">${brc(t.ini)}</span>`;
     case "fim": return `<span class="dt${t.fim && t.fim < hoje() && !fechada(t) ? " venc" : ""}">${brc(t.fim)}</span>`;
-    case "duracao": return t.ini && t.fim ? `<span class="n">${difDias(t.ini, t.fim) + 1} d</span>` : "—";
+    case "duracao": return t.ini && t.fim ? `<span class="n">${difDias(t.ini, t.fim) + 1}d</span>` : "<span class='muted'>—</span>";
     case "lb": return `<span class="dt">${brc(lbDe(t))}</span>`;
-    case "dlb": { const d = lbDe(t) && t.fim ? difDias(lbDe(t), t.fim) : null; return d == null ? "<span class='muted'>—</span>" : `<span class="chip ${d > 0 ? "late" : d < 0 ? "ok" : "mute"}">${sig(d)}</span>`; }
+    case "dlb": { const lb = lbDe(t), d = lb && t.fim ? difDias(lb, t.fim) : null; return d == null ? `<span class='muted'${lb ? ` data-tip="LB: ${br(lb)}"` : ""}>—</span>` : `<span class="chip ${d > 0 ? "late" : d < 0 ? "ok" : "mute"}" data-tip="LB (término): ${br(lb)}">${sig(d)}</span>`; }
     case "etiquetas": return t.etiquetas.map(g => `<span class="tg" style="--c:${esc(g.bg || "#8E8E93")}">${esc(g.nome)}</span>`).join(" ") || "<span class='muted'>—</span>";
-    case "pred": { const vs = lerPredecessoras(t.campos[C.pred] || "").vinculos; return vs.length ? esc(vs.map(v => curto(m.porId.get(v.id)?.nome || v.id) + " (" + v.tipo + ")").join("; ")) : "<span class='muted'>—</span>"; }
+    case "pred": { const vs = lerPredecessoras(t.campos[C.pred] || "").vinculos; return vs.length ? `<span class="pred">${esc(predecessorasLegiveis(vs, id => nomeLimpo(m.porId.get(id)?.nome || "")))}</span>` : "<span class='muted'>—</span>"; }
     case "subtarefas": { const n = (m.filhos.get(t.id) || []).length; return n ? `<span class="n">${n}</span>` : "<span class='muted'>—</span>"; }
     case "atualizada": return t.atualizada ? `<span class="dt">${brc(diaDeMs(t.atualizada))}</span>` : "—";
   }

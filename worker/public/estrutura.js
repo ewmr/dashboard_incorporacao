@@ -28,13 +28,28 @@ export const FASE_GRUPO = [["DUE", "Due Diligence"], ["DEV", "Desenvolvimento p/
 export function renderTrilho() {
   const sec = secaoAtual();
   const bt = s => `<a class="tr-i" href="${s.rota || "#/l/" + (ultimaLista() || "")}" data-s="${s.id}" aria-label="${s.nome}" aria-current="${sec === s.id ? "page" : "false"}">${I[s.id]}</a>`;
-  $("#trilho").innerHTML = SECOES.filter(s => !s.pe).map(bt).join("") + `<span class="tr-sp"></span>` + SECOES.filter(s => s.pe).map(bt).join("");
+  $("#trilho").innerHTML = `<i class="tr-ind" aria-hidden="true"></i>` + SECOES.filter(s => !s.pe).map(bt).join("") + `<span class="tr-sp"></span>` + SECOES.filter(s => s.pe).map(bt).join("");
   $("#trilho").querySelectorAll(".tr-i").forEach(a => {
     a.onmouseenter = () => abrirGaveta(a.dataset.s, 140);
     a.onmouseleave = () => fecharGaveta(260);
     a.onfocus = () => abrirGaveta(a.dataset.s, 0);
   });
   if (fixa()) pintarGaveta(gavetaSec || sec);
+  moverIndicador(false);
+}
+/* indicador de vidro do trilho: desliza até a seção atual (estica no caminho, como uma gota) */
+let indY = null;
+export function moverIndicador(animar = true) {
+  const tr = $("#trilho"), ind = tr?.querySelector(".tr-ind"), a = tr?.querySelector('.tr-i[aria-current="page"]');
+  if (!ind) return;
+  if (!a) { ind.style.opacity = 0; return; }
+  const y = a.offsetTop, dy = indY == null ? 0 : y - indY;
+  ind.style.opacity = 1;
+  if (animar && dy && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    ind.animate([{ transform: `translateY(${indY}px) scale(1,1)` }, { transform: `translateY(${indY + dy * .55}px) scale(.86,${1 + Math.min(Math.abs(dy), 180) / 160})`, offset: .45 },
+      { transform: `translateY(${y}px) scale(1.06,.94)`, offset: .8 }, { transform: `translateY(${y}px) scale(1,1)` }], { duration: 520, easing: "cubic-bezier(.3,.7,.2,1)" });
+  }
+  ind.style.transform = `translateY(${y}px)`; indY = y;
 }
 
 /* ---------- gaveta ---------- */
@@ -126,7 +141,7 @@ function listaEmpresas(href, comTeste, soReais) {
       h += `<div class="gv-fase"><div class="gv-fn">${esc(g.nome)}</div>`;
       for (const l of g.listas) {
         const orig = S.est.empresas.flatMap(x => x.pastas.flatMap(p => p.listas)).find(x => x.id === l.id);
-        h += `<a class="gv-it" href="${href(orig || l)}" data-l="${l.id}" data-nm="${esc(norm(l.curto + " " + (l.meta?.cidade || "") + " " + (l.meta?.bairro || "")))}"><span class="gv-ic co-${k}">${ic("cronograma")}</span>${esc(l.curto)}${l.meta?.fase ? `<span class="fs" data-tip="${esc(l.meta.faseNome || "")}">${esc(l.meta.fase)}</span>` : ""}</a>`;
+        h += `<a class="gv-it" href="${href(orig || l)}" data-l="${l.id}" data-nm="${esc(norm(l.curto + " " + (l.meta?.cidade || "") + " " + (l.meta?.bairro || "")))}"><span class="gv-ic co-${k}">${ic("cronogramaEmp")}</span>${esc(l.curto)}${l.meta?.fase ? `<span class="fs" data-tip="${esc(l.meta.faseNome || "")}">${esc(l.meta.fase)}</span>` : ""}</a>`;
       }
       h += `</div>`;
     }
@@ -229,7 +244,7 @@ export async function feriados() { if (FER) return FER; try { const r = await fe
 export function pintarHoje() {
   const d = new Date();
   const dia = d.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
-  $("#hojeBtn").innerHTML = `${dia[0].toUpperCase() + dia.slice(1)}. ${d.toLocaleDateString("pt-BR")}<svg class="ic cv-up" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>`;
+  $("#hojeBtn").innerHTML = `${dia[0].toUpperCase() + dia.slice(1)}. ${d.toLocaleDateString("pt-BR")}${ic("chevUp", "cv-up")}`;
 }
 export function ligarCalendario() {
   pintarHoje(); setInterval(pintarHoje, 60000);

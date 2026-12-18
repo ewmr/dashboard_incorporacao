@@ -3,6 +3,7 @@
 import { esc, tip, avatar, br } from "./campos.js";
 import { metaDe, renderTrilho, aplicarFixa, atualizarGaveta, marcarGaveta, ligarBusca, ligarCalendario, LOGO } from "./estrutura.js";
 import { renderLista, configPadrao } from "./lista.js";
+import { moverAbas } from "./vidro.js";
 import { abrirDetalhe, fecharDetalhe } from "./detalhe.js";
 import { renderGantt, configGantt, rascunhoAtivo, descartarRascunho, nPendentes, invalidarCalculo } from "./cronograma.js";
 import { renderQuadro, configQuadro } from "./quadro.js";
@@ -181,18 +182,18 @@ function renderTopo() {
   const aba = (id, nome, ico, extra = "") => `<button class="aba" role="tab" data-v="${id}" aria-selected="${S.visAtual === id}"${extra}>${ico}${nome}${S.visAtual === id && mod ? '<i class="mod"></i>' : ""}</button>`;
   $("#topo").innerHTML = `
     <div class="tb-2">
-      <img class="emp-logo" src="${LOGO[co]}" alt="${co === "gadens" ? "Gadens" : "Make It"}"><span class="emp-ic" data-tip="Cronograma">${ic("cronograma")}</span>
+      <span class="emp-ic" data-tip="Cronograma">${ic("cronogramaEmp")}</span><img class="emp-logo" src="${LOGO[co]}" alt="${co === "gadens" ? "Gadens" : "Make It"}">
       <h1>${esc(meta?.nome || d.lista.curto)}</h1>
       ${local.length ? `<span class="emp-meta">${local.map(esc).join('<i>|</i>')}</span>` : d.info.empresa === "teste" || !meta ? `<span class="emp-meta">${esc(d.info.grupo)} · ${esc(d.info.pasta)}</span>` : ""}
       ${meta?.fase ? `<span class="emp-fase" data-tip="Fase no Painel de Controle">${esc(meta.faseNome || meta.fase)}</span>` : ""}
       <span class="sp"></span>
-      <a class="btn icon ghost" href="${CLICKUP(esc(d.lista.id))}" target="_blank" rel="noopener" data-tip="Abrir este cronograma no ClickUp" aria-label="Abrir no ClickUp">${ic("abrir")}</a>
+      <a class="cu-link lgb" href="${CLICKUP(esc(d.lista.id))}" target="_blank" rel="noopener" data-tip="Abrir este cronograma no ClickUp" aria-label="Abrir no ClickUp">${ic("clickup")}${ic("abrir")}</a>
     </div>
     <nav class="abas" role="tablist">
       ${aba("relatorios", "Relatórios", ICO_V.relatorios)}<span class="aba-sep"></span>
       ${aba("padrao", "Lista", ICO_V.lista)}${aba("gantt", "Gantt", ICO_V.gantt)}${aba("quadro", "Quadro", ICO_V.quadro)}${aba("vinculos", "Vínculos", ICO_V.vinculos)}
       ${S.vis.map(v => aba(String(v.id), esc(v.nome), ICO_V[v.tipo] || ICO_V.lista, ` data-tip="${tip("Criada por " + (nomeDe(v.criado_por)), v.atualizado_por && v.atualizado_em !== v.criado_em ? "Alterada por " + nomeDe(v.atualizado_por) + " em " + br(v.atualizado_em.slice(0, 10)) : "")}"`)).join("")}
-      <span class="aba-sep"></span><button class="aba mais" id="novaVis">${ic("mais")}Visualização</button>
+      <span class="aba-sep"></span><button class="aba mais" id="novaVis">+ Visualização</button><i class="aba-ind" aria-hidden="true"></i>
       ${mod ? `<span class="aba-acts">${vAtual ? `<button class="btn" id="salvar">Salvar para todos</button>` : ""}<button class="btn primary" id="salvarNova">Salvar como nova visualização</button><button class="btn" id="descartar">Descartar</button></span>`
         : vAtual ? `<span class="aba-acts"><button class="btn icon" id="exclVis" data-tip="Excluir esta visualização">🗑</button></span>` : ""}
     </nav>${faixaRascunho()}`;
@@ -207,7 +208,7 @@ function renderTopo() {
   $("#salvarNova")?.addEventListener("click", () => salvarVisualizacao(true));
   $("#descartar")?.addEventListener("click", () => { S.cfg = JSON.parse(S.cfgBase); mudouConfig(); });
   $("#exclVis")?.addEventListener("click", excluirVisualizacao);
-  pintarAtualizar();
+  pintarAtualizar(); moverAbas();
 }
 async function novaVisualizacao(tipo) {
   const nome = prompt("Nome da nova visualização (fica visível para toda a equipe):", VISOES[tipo].nome); if (!nome) return;
@@ -221,9 +222,9 @@ async function novaVisualizacao(tipo) {
 /* abas fixas que não são visualizações salvas */
 const FIXAS = { relatorios: () => renderRelatorios() };
 const ICO_V = {
-  lista: `<span class="iv" style="--c:#2E90FA">${ic("lista")}</span>`, gantt: `<span class="iv" style="--c:#F79009">${ic("gantt")}</span>`,
-  quadro: `<span class="iv" style="--c:#12B76A">${ic("quadro")}</span>`, vinculos: `<span class="iv" style="--c:#EE46BC">${ic("vinculos")}</span>`,
-  relatorios: `<span class="iv" style="--c:#7A5AF8">${ic("relatorios")}</span>`,
+  lista: `<span class="iv">${ic("tabLista")}</span>`, gantt: `<span class="iv">${ic("tabGantt")}</span>`,
+  quadro: `<span class="iv">${ic("tabQuadro")}</span>`, vinculos: `<span class="iv">${ic("tabVinc")}</span>`,
+  relatorios: `<span class="iv">${ic("tabRel")}</span>`,
 };
 export const nomeDe = email => S.usuarios.find(u => u.email === email)?.nome || (email || "").split("@")[0] || "—";
 
@@ -236,7 +237,7 @@ function marcarAmbiente(amb) {
   document.documentElement.classList.add("amb-teste"); document.title = "[TESTE] " + document.title;
   document.querySelector(".bot-l")?.insertAdjacentHTML("beforeend", `<span class="amb-tag" data-tip="Cópia para testar mudanças antes de publicar. O que você fizer aqui não muda o aplicativo oficial nem envia desvios ao ClickUp.">AMBIENTE DE TESTES</span>`);
 }
-function renderEu() { $("#eu").innerHTML = `<b>${esc(eu().nome)}</b>${avatar(eu())}`; }
+function renderEu() { $("#eu").innerHTML = `<b>${esc(eu().nome)}</b><span class="eu-av">${avatar(eu())}<i class="online"></i></span>`; }
 export function editarPerfil(primeira) {
   const p = S.eu.perfil || {}; let foto = p.foto || null, cor = p.cor || CORES[0];
   const sugestao = S.eu.email.split("@")[0].split(/[._-]/).filter(Boolean).map(x => x[0].toUpperCase() + x.slice(1)).join(" ");
@@ -287,7 +288,7 @@ $("#atualizar").onclick = async () => {
   } finally { setTimeout(() => b.classList.remove("girando"), 500); }
 };
 /* ---------- tema do usuário: cor de destaque + claro/escuro/automático, salvo no perfil (e numa cópia local) ---------- */
-export const ACENTOS = [["#7F56D9", "Lilás"], ["#6172F3", "Índigo"], ["#2E90FA", "Azul"], ["#0BA5EC", "Céu"], ["#15B79E", "Verde-água"],
+export const ACENTOS = [["#4F2FE5", "Violeta"], ["#7F56D9", "Lilás"], ["#6172F3", "Índigo"], ["#2E90FA", "Azul"], ["#0BA5EC", "Céu"], ["#15B79E", "Verde-água"],
   ["#66C61C", "Verde"], ["#EF6820", "Laranja"], ["#EE46BC", "Rosa"], ["#F04438", "Vermelho"], ["#667085", "Grafite"]];
 const temaPadrao = () => ({ acento: ACENTOS[0][0], modo: "auto" });
 function aplicarTema(t, gravar) {
