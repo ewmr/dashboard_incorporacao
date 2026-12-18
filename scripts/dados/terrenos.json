@@ -1,5 +1,5 @@
 {
- "lido": "2026-12-17",
+ "lido": "2026-12-18",
  "itens": [
   {
    "nome": "Revolução (Cassol)",
@@ -24,6 +24,14 @@
    "vgv": 101201750.0,
    "unid": 288.0,
    "area": 8591.0
+  },
+  {
+   "nome": "Goleadores",
+   "cidade": "Curitiba",
+   "bairro": "Uberaba",
+   "vgv": 91768064.0,
+   "unid": 176.0,
+   "area": 5600.0
   }
  ]
 }
