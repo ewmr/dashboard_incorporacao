@@ -130,13 +130,23 @@ export function validarPerfil(b) {
   return { nome, cargo: String(b.cargo || "").trim().slice(0, 80) || null, cor, foto };
 }
 export async function perfil(db, email) {
-  return db.prepare("SELECT email, nome, cargo, cor, foto, criado_em, atualizado_em FROM usuarios WHERE email = ?").bind(email).first();
+  return db.prepare("SELECT email, nome, cargo, cor, foto, tema, criado_em, atualizado_em FROM usuarios WHERE email = ?").bind(email).first();
 }
 export async function salvarPerfil(db, email, p) {
   await db.prepare(`INSERT INTO usuarios (email, nome, cargo, cor, foto, criado_em, atualizado_em) VALUES (?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(email) DO UPDATE SET nome = excluded.nome, cargo = excluded.cargo, cor = excluded.cor, foto = excluded.foto, atualizado_em = excluded.atualizado_em`)
     .bind(email, p.nome, p.cargo, p.cor, p.foto, ...Array(2).fill(agora())).run();
   return perfil(db, email);
+}
+/* tema do usuário: cor de destaque (hex) e modo claro/escuro/automático; só grava se o perfil já existir */
+export function validarTema(b) {
+  const acento = b && /^#[0-9a-f]{6}$/i.test(b.acento || "") ? b.acento.toUpperCase() : null;
+  const modo = ["claro", "escuro", "auto"].includes(b?.modo) ? b.modo : "auto";
+  return acento ? { acento, modo } : { erro: "cor inválida" };
+}
+export async function salvarTema(db, email, t) {
+  await db.prepare("UPDATE usuarios SET tema = ? WHERE email = ?").bind(JSON.stringify(t), email).run();
+  return t;
 }
 export async function usuarios(db) {
   const { results } = await db.prepare("SELECT email, nome, cargo, cor, foto, admin, criado_em FROM usuarios ORDER BY nome").all();
