@@ -401,6 +401,11 @@ export function validarEdicao(b) {
     if (op.valor !== null && op.valor !== undefined && JSON.stringify(op.valor).length > 4000) return { erro: "valor grande demais" };
     return { lista, tarefa, base, op: { tipo: "campo", campo, valor: op.valor ?? null } };
   }
+  if (op.tipo === "pai") {
+    const pai = String(op.pai || "");
+    if (!/^[a-z0-9]+$/.test(pai) || pai === tarefa) return { erro: "tarefa mãe inválida" };
+    return { lista, tarefa, base, op: { tipo: "pai", pai } };
+  }
   return { erro: "tipo de edição desconhecido" };
 }
 
@@ -454,7 +459,7 @@ export async function aplicarEdicao(env, v, email, { cliente, db = env.DB } = {}
   const cu = cliente, op = v.op;
   const t = await cu.get(`/task/${v.tarefa}`);
   if (String(t.list?.id || "") !== v.lista) return { status: 400, erro: "tarefa fora deste cronograma" };
-  if ((op.tipo === "status" || op.tipo === "campo") && String(t.date_updated || "") !== v.base)
+  if ((op.tipo === "status" || op.tipo === "campo" || op.tipo === "pai") && String(t.date_updated || "") !== v.base)
     return { status: 409, erro: "alguém alterou esta tarefa no ClickUp depois da sua leitura; atualize e tente de novo", tarefa: tarefaApp(t) };
 
   let reg, gravar, conferir;
@@ -475,6 +480,14 @@ export async function aplicarEdicao(env, v, email, { cliente, db = env.DB } = {}
     reg = { campo: "responsavel", antes: (t.assignees || []).map(a => a.username || a.email).join(", "), depois: (op.acao === "add" ? "+ " : "− ") + nome };
     gravar = () => (tem(t) === (op.acao === "add") ? null : cu.put(`/task/${v.tarefa}`, { assignees: { [op.acao]: [op.id] } }));
     conferir = x => tem(x) === (op.acao === "add");
+  } else if (op.tipo === "pai") {
+    /* tornar subtarefa de outra tarefa do mesmo cronograma (o ClickUp não permite o caminho inverso pela API) */
+    const p = await cu.get(`/task/${op.pai}`);
+    if (String(p.list?.id || "") !== v.lista) return { status: 400, erro: "a nova tarefa mãe é de outro cronograma" };
+    for (let x = p, n = 0; x?.parent && n < 8; n++) { if (x.parent === v.tarefa) return { status: 400, erro: "a nova tarefa mãe é subtarefa desta tarefa" }; x = await cu.get(`/task/${x.parent}`); }
+    reg = { campo: "pai", antes: t.parent || "", depois: op.pai };
+    gravar = () => (t.parent === op.pai ? null : cu.put(`/task/${v.tarefa}`, { parent: op.pai }));
+    conferir = x => String(x.parent || "") === op.pai;
   } else if (op.tipo === "status") {
     const statuses = ((await cu.get(`/list/${v.lista}`)).statuses || []).map(s => s.status);
     const nome = statuses.find(s => s.toLowerCase() === op.nome.toLowerCase());

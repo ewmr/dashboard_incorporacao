@@ -5,6 +5,9 @@ import { S, menu, fecharMenu, mudouConfig, navegar } from "./aplicativo.js";
 import { metaDe } from "./estrutura.js";
 import { esc, tip, curto, norm, fechada, celula, chave, colunasDisponiveis, PADRAO_COLUNAS, hoje, avatar, nomeLimpo, siglaDoNome } from "./campos.js";
 import { editavel, abrirEditor } from "./edicao.js";
+import { editarDatas, podeDatas } from "./cronograma.js";
+import { prepararSelecao, caixa, alca, ligarSelecao, ligarArraste, ordemAtual } from "./listaAcoes.js";
+addEventListener("gpi-sel", () => { if (S.cfg?.tipo === "lista") renderLista(); });
 
 const $ = s => document.querySelector(s);
 
@@ -65,13 +68,16 @@ let ultLinhas = { lista: null, ids: null }; // linhas que apareceram agora (ao e
 
 export function renderLista() {
   const m = S.lista.m, cfg = S.cfg, cols = cfg.colunas, disp = new Map(colunasDisponiveis(m).map(c => [c.id, c]));
+  prepararSelecao();
   cfg.expandidos ||= []; cfg.subtarefas ||= "recolhidas"; if (cfg.concluidas === undefined) cfg.concluidas = true;
   const filhos = id => (m.filhos.get(id) || []).map(x => m.porId.get(x)).filter(Boolean);
   const busca = norm(cfg.busca || "");
   const casa = t => !busca || norm(nomeLimpo(t.nome)).includes(busca) || norm(t.nome).includes(busca);
   const casaDesc = t => filhos(t.id).some(f => casa(f) || casaDesc(f));
   const vis = m.etapas.filter(t => passa(t, cfg, m, true) && (casa(t) || casaDesc(t)));
-  const ord = cfg.ordenar, cmp = (a, b) => { const x = chave(ord.col, a, m), y = chave(ord.col, b, m); return (x < y ? -1 : x > y ? 1 : 0) * ord.dir || nomeLimpo(a.nome).localeCompare(nomeLimpo(b.nome), "pt"); };
+  const ord = cfg.ordenar, manual = ord.col === "manual", posM = new Map((cfg.ordem || []).map((id, i) => [id, i]));
+  const cmpM = (a, b) => (posM.get(a.id) ?? 1e9) - (posM.get(b.id) ?? 1e9) || ((a.ini || "9") < (b.ini || "9") ? -1 : (a.ini || "9") > (b.ini || "9") ? 1 : 0) || nomeLimpo(a.nome).localeCompare(nomeLimpo(b.nome), "pt");
+  const cmp = manual ? cmpM : (a, b) => { const x = chave(ord.col, a, m), y = chave(ord.col, b, m); return (x < y ? -1 : x > y ? 1 : 0) * ord.dir || nomeLimpo(a.nome).localeCompare(nomeLimpo(b.nome), "pt"); };
   const gs = grupos(vis, cfg, m);
   const sigEmp = metaDe(S.lista.lista)?.sigla || "";
   const todasExp = cfg.subtarefas === "expandidas";
@@ -86,12 +92,12 @@ export function renderLista() {
     const disc = fs.length ? `<button class="tri${n ? " sub-x" : ""}" data-x="${t.id}" aria-expanded="${!!ab}" aria-label="${ab ? "Recolher" : "Expandir"} subtarefas">${TRI}</button>` : n ? `<span class="tri sub-s">${ic("subSeta")}</span>` : `<span class="tri"></span>`;
     const icone = n ? iconeStatus(t) : `<span class="eti" style="color:${esc(t.status.cor || "#8E8E93")}">${ic("etapa")}</span>`;
     agora.add(t.id);
-    corpo += `<tr class="e${n ? " sb" : ""}${z++ % 2 ? " zb" : ""}${antes && !antes.has(t.id) ? " in" : ""}${S.tarefa === t.id ? " sel" : ""}" data-id="${t.id}"><td class="pd"></td><td><span class="nmc" style="--n:${n}">${disc}${icone}<span class="t" data-tip="${tip(t.nome)}">${esc(nomeLimpo(t.nome))}</span>${sig ? `<span class="sig">${esc(sig)}</span>` : ""}${fs.length ? `<span class="nsub" data-tip="${fs.length} subtarefa(s)">${ic("subN")}${fs.length}</span>` : ""}</span></td>${cols.map(c => editavel(c, m) ? `<td class="ed" data-ed="${esc(c)}">${celula(c, t, m)}</td>` : `<td>${celula(c, t, m)}</td>`).join("")}<td class="pd"></td></tr>`;
-    if (ab) fs.sort((a, b) => (a.ini || "9") < (b.ini || "9") ? -1 : (a.ini || "9") > (b.ini || "9") ? 1 : 0).forEach(f => linha(f, n + 1));
+    corpo += `<tr class="e${n ? " sb" : ""}${z++ % 2 ? " zb" : ""}${antes && !antes.has(t.id) ? " in" : ""}${S.tarefa === t.id ? " sel" : ""}" data-id="${t.id}">${caixa(t.id)}<td><span class="nmc" style="--n:${n}">${alca(t.id)}${disc}${icone}<span class="t" data-tip="${tip(t.nome)}">${esc(nomeLimpo(t.nome))}</span>${sig ? `<span class="sig">${esc(sig)}</span>` : ""}${fs.length ? `<span class="nsub" data-tip="${fs.length} subtarefa(s)">${ic("subN")}${fs.length}</span>` : ""}</span></td>${cols.map(c => (c === "ini" || c === "fim") && podeDatas(t, m) ? `<td class="ed" data-dt="${c}">${celula(c, t, m)}</td>` : editavel(c, m) ? `<td class="ed" data-ed="${esc(c)}">${celula(c, t, m)}</td>` : `<td>${celula(c, t, m)}</td>`).join("")}<td class="pd"></td></tr>`;
+    if (ab) fs.sort(cmpM).forEach(f => linha(f, n + 1));
   };
   for (const g of gs) {
     const rec = cfg.recolhidos.includes(g.k); z = 0;
-    corpo += `<tr class="g"><td class="pd"></td><td colspan="${cols.length + 1}"><div class="gh"><button class="tri" data-g="${esc(g.k)}" aria-expanded="${!rec}" aria-label="${rec ? "Mostrar" : "Esconder"} o grupo">${TRI}</button>${pilulaGrupo(g)}<span class="n">${g.its.length}</span></div></td><td class="pd"></td></tr>`;
+    corpo += `<tr class="g"><td class="pd sel-c"><label class="ck-l"><input type="checkbox" data-sg='${JSON.stringify(g.its.map(x => x.id))}' aria-label="Selecionar o grupo"></label></td><td colspan="${cols.length + 1}"><div class="gh"><button class="tri" data-g="${esc(g.k)}" aria-expanded="${!rec}" aria-label="${rec ? "Mostrar" : "Esconder"} o grupo">${TRI}</button>${pilulaGrupo(g)}<span class="n">${g.its.length}</span></div></td><td class="pd"></td></tr>`;
     if (!rec) g.its.sort(cmp).forEach(t => linha(t, 0));
   }
   ultLinhas = { lista: S.lista.lista.id, ids: agora };
@@ -111,10 +117,11 @@ export function renderLista() {
       : `<p class="empty" style="padding:22px">Nenhuma Etapa com estes filtros.</p>`}</div>`;
   const c = $("#conteudo");
   if (rol) { const tb = c.querySelector(".tabela"); tb.scrollTop = rol[0]; tb.scrollLeft = rol[1]; }
+  ligarSelecao(c, renderLista); ligarArraste(c, renderLista);
   c.querySelectorAll("tr.e").forEach(tr => tr.onclick = ev => {
     if (ev.target.closest("button.tri")) return;
     const td = ev.target.closest("td.ed");
-    if (td && !ev.target.closest("a")) { ev.stopPropagation(); abrirEditor(td, tr.dataset.id, td.dataset.ed); return; }
+    if (td && !ev.target.closest("a")) { ev.stopPropagation(); if (td.dataset.dt) editarDatas(tr.dataset.id, td, td.dataset.dt); else abrirEditor(td, tr.dataset.id, td.dataset.ed); return; }
     navegar({ tarefa: tr.dataset.id });
   });
   c.querySelectorAll("button.tri[data-g]").forEach(b => b.onclick = ev => { ev.stopPropagation(); const k = b.dataset.g; cfg.recolhidos = cfg.recolhidos.includes(k) ? cfg.recolhidos.filter(x => x !== k) : [...cfg.recolhidos, k]; mudouConfig(); });

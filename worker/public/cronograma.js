@@ -168,6 +168,7 @@ function escala(d0, d1, X, px, zoom, cal, H) {
 let primeiraVez = new Set();
 const semTabela = () => { try { return localStorage.getItem("gantt-sem-tabela") === "1"; } catch { return false; } };
 export function renderGantt() {
+  if (S.cfg?.tipo !== "gantt") { const f = FORA; FORA = null; f?.(); return; } // editor de datas aberto pela Lista ou pelo painel
   const m = S.lista.m, cfg = S.cfg, K = calcular(), px = ZOOM[cfg.zoom] || ZOOM.semana;
   const gravavel = !!S.lista.info.gravavel, editando = !!S.gEditando, tabela = !semTabela();
   const disp = new Map(colunasDisponiveis(m).map(c => [c.id, c]));
@@ -443,6 +444,18 @@ export function dependeDe(m, a, b, vistos = new Set()) {
   if (a === b) return true; if (vistos.has(a)) return false; vistos.add(a);
   const t = m.porId.get(a); if (!t) return false;
   return M.lerPredecessoras(predTexto(t)).vinculos.some(v => dependeDe(m, v.id, b, vistos));
+}
+
+/* ---------- datas fora do Gantt (Lista e painel da tarefa) ----------
+   Só tarefas sem subtarefas e não concluídas. O mesmo editor do Gantt calcula a cascata dos vínculos;
+   em seguida abre a revisão para gravar no ClickUp (ou guardar como pendente). */
+let FORA = null;
+export const podeDatas = (t, m = S.lista.m) => !!S.lista?.info?.gravavel && !(m.filhos.get(t.id) || []).length && situacao(t, m) !== "concluida";
+export function editarDatas(id, ancora, foco) {
+  const m = S.lista.m, t = m.porId.get(id);
+  if (!t || !podeDatas(t, m)) return;
+  FORA = () => { if (nPendentes()) verAlteracoes(calcular(), true); };
+  editorTarefa(t, ancora, foco);
 }
 
 /* ---------- editor da tarefa: início, término e duração (com calendário) e vínculos ---------- */

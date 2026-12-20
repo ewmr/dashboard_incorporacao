@@ -4,7 +4,7 @@ import { S, navegar, api, nomeDe, toast, menu, fecharMenu } from "./aplicativo.j
 import { ic } from "./icones.js";
 import { moverAbas } from "./vidro.js";
 import { metaDe } from "./estrutura.js";
-import { predTexto, vinculoPendente, dependeDe, lerDef, nPendentes, invalidarCalculo, DESC } from "./cronograma.js";
+import { predTexto, vinculoPendente, dependeDe, lerDef, nPendentes, invalidarCalculo, DESC, editarDatas, podeDatas } from "./cronograma.js";
 import { editavel, abrirEditor, nomeCampoHist, podeEditar } from "./edicao.js";
 import { esc, br, brc, sig, tip, curto, fechada, avatares, avatar, valorCampo, C, lbDe, hoje, nomeLimpo, siglaDoNome, norm } from "./campos.js";
 import { lerPredecessoras, difDias, diaDeMs, TIPOS } from "./motor.js";
@@ -48,10 +48,11 @@ export function fecharDetalhe() {
   document.querySelectorAll("tr.e.sel").forEach(x => x.classList.remove("sel"));
   const el = $("#det"); if (!el) return;
   if (semMov()) { el.remove(); return; }
-  el.classList.add("sai"); el.id = "det-sai";
-  const fim = () => el.remove();
-  el.querySelector(".det")?.addEventListener("animationend", fim, { once: true });
-  setTimeout(fim, 400);
+  el.classList.add("sai");
+  const fim = () => { if (el.classList.contains("sai")) el.remove(); };
+  const det = el.querySelector(".det");
+  det?.addEventListener("animationend", ev => { if (ev.target === det) fim(); });
+  setTimeout(fim, 420);
 }
 
 export function abrirDetalhe(id, manterAba) {
@@ -61,7 +62,9 @@ export function abrirDetalhe(id, manterAba) {
   const rolagem = manterAba && $("#det")?.dataset.id === id ? [$("#det .det-l")?.scrollTop || 0, $("#dCorpo")?.scrollTop || 0] : null;
   S.tarefa = id;
   document.querySelectorAll("tr.e").forEach(x => x.classList.toggle("sel", x.dataset.id === id));
-  let el = $("#det"); const novo = !el;
+  let el = $("#det");
+  if (el?.classList.contains("sai")) { el.remove(); el = null; } // reaberto durante a animação de saída
+  const novo = !el;
   if (!el) { el = document.createElement("div"); el.id = "det"; document.body.append(el); }
   el.classList.toggle("entra", novo);
   el.dataset.id = id;
@@ -70,12 +73,12 @@ export function abrirDetalhe(id, manterAba) {
   // navegação entre Etapas na ordem da lista que está na tela
   const ordem = [...document.querySelectorAll("tr.e:not(.sb)")].map(x => x.dataset.id), i = ordem.indexOf(raiz(t, m).id);
   const ant = i > 0 ? ordem[i - 1] : null, prox = i >= 0 && i < ordem.length - 1 ? ordem[i + 1] : null;
-  const co = empresa(), sigla = metaDe(S.lista.lista)?.sigla || siglaDoNome(S.lista.lista.nome || "") || S.lista.lista.curto;
+  const sigla = metaDe(S.lista.lista)?.sigla || "";
   const nSub = descendentes(t.id, m).length, nVinc = contarVinculos(t, m);
 
   el.innerHTML = `<div class="scrim"></div><section class="det" role="dialog" aria-modal="true" aria-label="${esc(nomeT(t))}">
     <header class="det-h">
-      <nav class="migalha"><span class="emp-ic">${ic("cronogramaEmp")}</span><b>${esc(sigla)}</b>${avo ? `${ic("chevR", "sep")}<a href="#" data-ir="${avo.id}">${esc(nomeT(avo))}</a>` : ""}${pai ? `${ic("chevR", "sep")}<a href="#" data-ir="${pai.id}">${esc(nomeT(pai))}</a>` : ""}</nav>
+      <nav class="migalha" aria-label="Caminho"><span class="emp-ic">${ic("cronogramaEmp")}</span><a href="#" id="dLista" data-tip="Voltar ao cronograma">${esc(S.lista.lista.nome || S.lista.lista.curto)}</a>${sigla ? `<span class="sig">${esc(sigla)}</span>` : ""}${avo ? `${ic("chevR", "sep")}<a href="#" data-ir="${avo.id}">${esc(nomeT(avo))}</a>` : ""}${pai ? `${ic("chevR", "sep")}<a href="#" data-ir="${pai.id}">${esc(nomeT(pai))}</a>` : ""}${ic("chevR", "sep")}<b class="aqui">${esc(nomeT(t))}</b></nav>
       <span class="acts">
         <span class="seg-n lgb"><button class="ib" id="dAnt" ${ant ? "" : "disabled"} data-tip="Etapa anterior">${ic("chevUp")}</button><button class="ib" id="dProx" ${prox ? "" : "disabled"} data-tip="Próxima Etapa">${ic("chevD")}</button></span>
         <button class="cb lgb" id="dCopia" data-tip="Copiar o ID da tarefa">${ICO.copia}<span>${esc(t.id)}</span></button>
@@ -105,6 +108,7 @@ export function abrirDetalhe(id, manterAba) {
     </div></section>`;
   el.querySelector(".scrim").onclick = () => navegar({ tarefa: null });
   el.querySelector("#dFecha").onclick = () => navegar({ tarefa: null });
+  el.querySelector("#dLista").onclick = ev => { ev.preventDefault(); navegar({ tarefa: null }); };
   el.querySelector("#dAnt").onclick = () => ant && navegar({ tarefa: ant });
   el.querySelector("#dProx").onclick = () => prox && navegar({ tarefa: prox });
   el.querySelector("#dCopia").onclick = ev => { navigator.clipboard?.writeText(t.id); const s = ev.currentTarget.querySelector("span"); s.textContent = "Copiado"; setTimeout(() => { s.textContent = t.id; }, 1200); };
@@ -115,6 +119,10 @@ export function abrirDetalhe(id, manterAba) {
     x.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); x.click(); } };
   });
   ligarVinculos(el, t, m);
+  el.querySelectorAll("[data-dt]").forEach(x => {
+    x.onclick = ev => { ev.stopPropagation(); editarDatas(t.id, x, x.dataset.dt); };
+    x.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); x.click(); } };
+  });
   ligarNav(el);
   const abas = el.querySelectorAll(".det-r .aba");
   abas.forEach(b => b.onclick = () => { abas.forEach(x => x.setAttribute("aria-selected", x === b)); moverAbas(el.querySelector(".det-r .abas")); direita(b.dataset.a, t, m); });
@@ -158,21 +166,26 @@ function cabeca(t, m, ehEtapa, nSub) {
 /* ---------- resumo: propriedades principais em cartões ---------- */
 function resumo(t, m) {
   const lb = lbDe(t), dlb = lb && t.fim ? difDias(lb, t.fim) : null;
-  const setor = m.defs.get(C.setor);
   const dur = t.ini && t.fim ? difDias(t.ini, t.fim) + 1 : null;
   const chip = d => (d == null ? "" : `<span class="chip ${d > 0 ? "late" : d < 0 ? "ok" : "mute"}" data-tip="Término atual em relação à linha de base">${sig(d)}</span>`);
   let h = `<section class="sec" id="sResumo"><div class="props">
       ${prop("status", "Status", `<span class="st" style="--c:${esc(t.status.cor || "#8E8E93")}">${esc(t.status.nome)}</span>`, "status")}
       ${prop("pessoa", "Responsáveis", avatares(t.responsaveis) + (t.responsaveis.length ? ` <span class="cap">${esc(t.responsaveis.map(p => p.nome).join(", "))}</span>` : ""), "responsaveis")}
-      ${prop("data", "Início", t.ini ? `<span class="dt">${br(t.ini)}</span>` : vazio, "ini")}
-      ${prop("data", "Término", t.fim ? `<span class="dt${t.fim < hoje() && !fechada(t) ? " venc" : ""}">${br(t.fim)}</span>` : vazio, "fim")}
+      ${propData("Início", t.ini ? `<span class="dt">${br(t.ini)}</span>` : vazio, t, m, "ini")}
+      ${propData("Término", t.fim ? `<span class="dt${t.fim < hoje() && !fechada(t) ? " venc" : ""}">${br(t.fim)}</span>` : vazio, t, m, "fim")}
       ${prop("dur", "Duração", dur ? `<span class="n">${dur} dias corridos</span>` : vazio)}
       ${prop("lb", "LB (término)", lb ? `<span class="dt">${br(lb)}</span> ${chip(dlb)}` : `<span class="muted">sem LB</span>`)}
       ${prop("tag", "Departamento", t.etiquetas.map(g => `<span class="tg" style="--c:${esc(g.bg || "#8E8E93")}">${esc(g.nome)}</span>`).join(" ") || vazio, "etiquetas")}
-      ${setor ? prop("setor", setor.nome, valorCampo(setor, t.campos[setor.id], m.porId) || vazio, "c:" + setor.id) : ""}
     </div>`;
   if (t.descricao) h += `<div class="desc">${esc(t.descricao)}</div>`;
   return h + "</section>";
+}
+
+/* datas: editáveis só em tarefas sem subtarefas (as Etapas com subtarefas seguem as subtarefas) */
+function propData(nome, html, t, m, campo) {
+  const pode = podeDatas(t, m);
+  const dica = !podeEditar() ? "" : pode ? "" : (m.filhos.get(t.id) || []).length ? "As datas vêm das subtarefas" : "Concluída: as datas não mudam";
+  return `<div class="prop"><span>${ICO.data}${esc(nome)}</span>${pode ? `<span class="edv" data-dt="${campo}" role="button" tabindex="0">${html}</span>` : `<span${dica ? ` data-tip="${dica}"` : ""}>${html}</span>`}</div>`;
 }
 
 /* ---------- vínculos: ler, criar e remover (as mudanças ficam pendentes e são gravadas pela revisão do Gantt) ---------- */
@@ -271,7 +284,7 @@ function subtarefas(t, m) {
 
 /* ---------- campos personalizados ---------- */
 function campos(t, m) {
-  const cs = m.campos.filter(c => c.tipo !== "multi_key");
+  const cs = m.campos.filter(c => c.tipo !== "multi_key" && c.id !== C.setor); // "Dep. p/ Gantt" só servia para colorir o Gantt do ClickUp
   const ro = podeEditar() ? cs.filter(c => !editavel("c:" + c.id)).length : 0;
   return `<section class="sec" id="sCampos"><div class="sec-h"><h3>Campos personalizados</h3><span class="n">${cs.filter(c => valorCampo(c, t.campos[c.id], m.porId) != null).length} de ${cs.length} preenchidos</span></div>
     <div class="campos">${cs.map(c => { const v = valorCampo(c, t.campos[c.id], m.porId), ed = editavel("c:" + c.id);

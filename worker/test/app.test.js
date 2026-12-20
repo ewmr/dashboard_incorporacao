@@ -398,3 +398,22 @@ test("visualizações salvas aceitam Quadro e Vínculos", () => {
   for (const tipo of ["lista", "gantt", "quadro", "vinculos"]) assert.equal(App.validarVisualizacao({ nome: "x", lista: "1", tipo, config: {} }).tipo, tipo);
   assert.equal(App.validarVisualizacao({ nome: "x", lista: "1", tipo: "outro", config: {} }).tipo, "lista");
 });
+
+test("aplicarEdicao torna subtarefa de outra tarefa da mesma lista e recusa ciclos e outras listas", async () => {
+  const tarefas = { a1: { ...structuredClone(TE), parent: null }, m1: { id: "m1", name: "Mãe", list: { id: "1" }, parent: null },
+    s1: { id: "s1", name: "Filha de A", list: { id: "1" }, parent: "a1" }, x9: { id: "x9", name: "Outra", list: { id: "2" }, parent: null } };
+  const escritas = [];
+  const cu = { get: async c => structuredClone(tarefas[c.split("/").pop()]),
+    put: async (c, corpo) => { escritas.push(corpo); tarefas[c.split("/").pop()].parent = corpo.parent; } };
+  const db = dbUm();
+  assert.ok(App.validarEdicao({ lista: "1", tarefa: "a1", base: "100", op: { tipo: "pai", pai: "a1" } }).erro);
+  assert.ok(App.validarEdicao({ lista: "1", tarefa: "a1", op: { tipo: "pai", pai: "m1" } }).erro, "exige a versão lida");
+  assert.equal((await App.aplicarEdicao({}, ed({ tipo: "pai", pai: "x9" }), "eu@x", { cliente: cu, db })).status, 400);
+  assert.equal((await App.aplicarEdicao({}, ed({ tipo: "pai", pai: "s1" }), "eu@x", { cliente: cu, db })).status, 400);
+  assert.equal(escritas.length, 0);
+  const r = await App.aplicarEdicao({}, ed({ tipo: "pai", pai: "m1" }), "eu@x", { cliente: cu, db });
+  assert.equal(r.status, 200);
+  assert.deepEqual(escritas, [{ parent: "m1" }]);
+  assert.equal(r.tarefa.pai, "m1");
+  assert.equal(db.gravados[0][6], "pai");
+});
