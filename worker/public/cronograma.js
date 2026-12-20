@@ -58,7 +58,7 @@ export function descartarRascunho() { R.datas.clear(); R.pred.clear(); R.status.
 const guardaPasso = () => { R.pilha.push({ datas: new Map(R.datas), pred: new Map(R.pred), status: new Map(R.status), dur: new Map(R.dur) }); if (R.pilha.length > 50) R.pilha.shift(); };
 function desfazer() { const p = R.pilha.pop(); if (!p) return; Object.assign(R, p); CALC = null; renderGantt(); }
 
-const predTexto = t => (R.pred.has(t.id) ? R.pred.get(t.id) : t.campos[C.pred] || "");
+export const predTexto = t => (R.pred.has(t.id) ? R.pred.get(t.id) : t.campos[C.pred] || "");
 const durTexto = t => (R.dur.has(t.id) ? R.dur.get(t.id) : t.campos[C.duracao] || "");
 /* status com o rascunho aplicado */
 export function stDe(t) {
@@ -399,6 +399,8 @@ function menuStatus(t, ancora) {
 }
 
 /* ---------- vínculos ---------- */
+/* alteração de vínculo vinda de fora do Gantt (painel da tarefa): entra nas alterações pendentes, revisadas e gravadas pelo Gantt */
+export function vinculoPendente(id, fn) { guardaPasso(); editarPred(id, fn); CALC = null; }
 function editarPred(id, fn) {
   const m = S.lista.m, t = m.porId.get(id), vs = M.lerPredecessoras(predTexto(t)).vinculos;
   const novos = fn(vs);
@@ -423,7 +425,7 @@ function menuVinculo(m, sid, pid, tp, ev) {
     mn.querySelector("#vRemove").onclick = () => { fecharMenu(); ancora.remove(); guardaPasso(); editarPred(sid, vs => vs.filter(x => !(x.id === pid && x.tipo === tp))); CALC = null; toast("Vínculo removido."); renderGantt(); };
   });
 }
-const lerDef = txt => { const s = String(txt || "").trim(); if (!s || s === "0") return { n: 0, unidade: "corridos" }; const v = M.lerPredecessoras("x TI " + s); return v.erros.length || !v.vinculos.length ? null : v.vinculos[0].def; };
+export const lerDef = txt => { const s = String(txt || "").trim(); if (!s || s === "0") return { n: 0, unidade: "corridos" }; const v = M.lerPredecessoras("x TI " + s); return v.erros.length || !v.vinculos.length ? null : v.vinculos[0].def; };
 function criarVinculo(m, origem, ladoO, destino, ladoD) {
   if (origem === destino) return;
   const tipo = (ladoO === "T" ? "T" : "I") + (ladoD === "I" ? "I" : "T");
@@ -437,7 +439,7 @@ function criarVinculo(m, origem, ladoO, destino, ladoD) {
   renderGantt();
 }
 /* `a` depende (direta ou indiretamente) de `b`? */
-function dependeDe(m, a, b, vistos = new Set()) {
+export function dependeDe(m, a, b, vistos = new Set()) {
   if (a === b) return true; if (vistos.has(a)) return false; vistos.add(a);
   const t = m.porId.get(a); if (!t) return false;
   return M.lerPredecessoras(predTexto(t)).vinculos.some(v => dependeDe(m, v.id, b, vistos));

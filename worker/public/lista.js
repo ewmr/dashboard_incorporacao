@@ -83,20 +83,21 @@ export function renderLista() {
   const linha = (t, n) => {
     const fs = filhos(t.id).filter(f => (cfg.concluidas !== false || !fechada(f)) && (!busca || casa(f) || casaDesc(f) || casa(t))), ab = fs.length && aberta(t);
     const sig = sigEmp || siglaDoNome(t.nome);
-    const disc = fs.length ? `<button class="tri" data-x="${t.id}" aria-expanded="${!!ab}" aria-label="${ab ? "Recolher" : "Expandir"} subtarefas">${TRI}</button>` : n ? `<span class="tri sub-s">${ic("subSeta")}</span>` : `<span class="tri"></span>`;
+    const disc = fs.length ? `<button class="tri${n ? " sub-x" : ""}" data-x="${t.id}" aria-expanded="${!!ab}" aria-label="${ab ? "Recolher" : "Expandir"} subtarefas">${TRI}</button>` : n ? `<span class="tri sub-s">${ic("subSeta")}</span>` : `<span class="tri"></span>`;
     const icone = n ? iconeStatus(t) : `<span class="eti" style="color:${esc(t.status.cor || "#8E8E93")}">${ic("etapa")}</span>`;
     agora.add(t.id);
-    corpo += `<tr class="e${n ? " sb" : ""}${z++ % 2 ? " zb" : ""}${antes && !antes.has(t.id) ? " in" : ""}${S.tarefa === t.id ? " sel" : ""}" data-id="${t.id}"><td><span class="nmc" style="--n:${n}">${disc}${icone}<span class="t" data-tip="${tip(t.nome)}">${esc(nomeLimpo(t.nome))}</span>${sig ? `<span class="sig">${esc(sig)}</span>` : ""}${fs.length ? `<span class="nsub" data-tip="${fs.length} subtarefa(s)">${ic("subN")}${fs.length}</span>` : ""}</span></td>${cols.map(c => editavel(c, m) ? `<td class="ed" data-ed="${esc(c)}">${celula(c, t, m)}</td>` : `<td>${celula(c, t, m)}</td>`).join("")}</tr>`;
+    corpo += `<tr class="e${n ? " sb" : ""}${z++ % 2 ? " zb" : ""}${antes && !antes.has(t.id) ? " in" : ""}${S.tarefa === t.id ? " sel" : ""}" data-id="${t.id}"><td class="pd"></td><td><span class="nmc" style="--n:${n}">${disc}${icone}<span class="t" data-tip="${tip(t.nome)}">${esc(nomeLimpo(t.nome))}</span>${sig ? `<span class="sig">${esc(sig)}</span>` : ""}${fs.length ? `<span class="nsub" data-tip="${fs.length} subtarefa(s)">${ic("subN")}${fs.length}</span>` : ""}</span></td>${cols.map(c => editavel(c, m) ? `<td class="ed" data-ed="${esc(c)}">${celula(c, t, m)}</td>` : `<td>${celula(c, t, m)}</td>`).join("")}<td class="pd"></td></tr>`;
     if (ab) fs.sort((a, b) => (a.ini || "9") < (b.ini || "9") ? -1 : (a.ini || "9") > (b.ini || "9") ? 1 : 0).forEach(f => linha(f, n + 1));
   };
   for (const g of gs) {
     const rec = cfg.recolhidos.includes(g.k); z = 0;
-    corpo += `<tr class="g"><td colspan="${cols.length + 1}"><div class="gh"><button class="tri" data-g="${esc(g.k)}" aria-expanded="${!rec}" aria-label="${rec ? "Mostrar" : "Esconder"} o grupo">${TRI}</button>${pilulaGrupo(g)}<span class="n">${g.its.length}</span></div></td></tr>`;
+    corpo += `<tr class="g"><td class="pd"></td><td colspan="${cols.length + 1}"><div class="gh"><button class="tri" data-g="${esc(g.k)}" aria-expanded="${!rec}" aria-label="${rec ? "Mostrar" : "Esconder"} o grupo">${TRI}</button>${pilulaGrupo(g)}<span class="n">${g.its.length}</span></div></td><td class="pd"></td></tr>`;
     if (!rec) g.its.sort(cmp).forEach(t => linha(t, 0));
   }
   ultLinhas = { lista: S.lista.lista.id, ids: agora };
   const lblAgr = cfg.agrupar === "nenhum" ? "nenhum" : (opcoesAgrupar(m).find(([k]) => k === cfg.agrupar)?.[1] || "Status").toLowerCase();
   const nf = nFiltros(cfg);
+  const tb0 = $("#conteudo .tabela"), rol = tb0 && tb0.querySelector("table.fi") ? [tb0.scrollTop, tb0.scrollLeft] : null;
   $("#conteudo").innerHTML = `
     <div class="ctrl">
       <button class="cb lgb${cfg.agrupar !== "nenhum" ? " on" : ""}" id="bAgr" data-tip="Agrupar por">${ic("agrupar")}<span class="cb-t">Agrupar por: ${esc(lblAgr)}</span></button>
@@ -106,9 +107,10 @@ export function renderLista() {
       <span class="sp"></span>
       <label class="busca-l">${ic("buscaP")}<input id="bBusca" placeholder="Pesquisar etapas e tarefas" value="${esc(cfg.busca || "")}" autocomplete="off" aria-label="Pesquisar etapas e tarefas"></label>
     </div>
-    <div class="tabela">${vis.length ? `<table class="fl fi"><thead><tr>${th("nome", "Nome")}${cols.map(c => th(c, disp.get(c)?.nome || c)).join("")}</tr></thead><tbody>${corpo}</tbody></table>`
+    <div class="tabela">${vis.length ? `<table class="fl fi"><thead><tr><th class="pd"></th>${th("nome", "Nome")}${cols.map(c => th(c, disp.get(c)?.nome || c)).join("")}<th class="pd"></th></tr></thead><tbody>${corpo}</tbody></table>`
       : `<p class="empty" style="padding:22px">Nenhuma Etapa com estes filtros.</p>`}</div>`;
   const c = $("#conteudo");
+  if (rol) { const tb = c.querySelector(".tabela"); tb.scrollTop = rol[0]; tb.scrollLeft = rol[1]; }
   c.querySelectorAll("tr.e").forEach(tr => tr.onclick = ev => {
     if (ev.target.closest("button.tri")) return;
     const td = ev.target.closest("td.ed");

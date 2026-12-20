@@ -11,11 +11,12 @@ addEventListener("pointermove", ev => {
 }, { passive: true });
 
 /* sublinhado das abas: vai da aba anterior até a nova, esticando no caminho */
-let ultAba = null;
-export function moverAbas() {
-  const nav = document.querySelector(".abas"), ind = nav?.querySelector(".aba-ind"), a = nav?.querySelector('.aba[aria-selected="true"]');
+const ULT = new WeakMap(); // posição anterior do sublinhado, por barra de abas
+export function moverAbas(navEl) {
+  const nav = navEl || document.querySelector("#topo .abas") || document.querySelector(".abas"), ind = nav?.querySelector(".aba-ind"), a = nav?.querySelector('.aba[aria-selected="true"]');
   if (!ind) return;
-  if (!a) { ind.style.width = "0"; ultAba = null; return; }
+  const ultAba = ULT.get(nav);
+  if (!a) { ind.style.width = "0"; ULT.delete(nav); return; }
   const x = a.offsetLeft - 4, w = a.offsetWidth + 8;
   ind.style.transition = "none";
   if (ultAba && !reduzido() && (ultAba.x !== x || ultAba.w !== w)) {
@@ -25,9 +26,9 @@ export function moverAbas() {
       { transform: `translateX(${x}px)`, width: w + "px" }], { duration: 480, easing: "cubic-bezier(.3,.7,.2,1)" });
   }
   ind.style.transform = `translateX(${x}px)`; ind.style.width = w + "px";
-  ultAba = { x, w };
+  ULT.set(nav, { x, w });
 }
-addEventListener("resize", () => { ultAba = null; moverAbas(); });
+addEventListener("resize", () => { document.querySelectorAll(".abas").forEach(n => { ULT.delete(n); moverAbas(n); }); });
 
 /* menus e janelas nascem do botão que os abriu */
 new MutationObserver(ms => {
