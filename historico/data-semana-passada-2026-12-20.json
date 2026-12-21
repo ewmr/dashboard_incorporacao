@@ -1,0 +1,2422 @@
+{
+ "data": "2026-12-20",
+ "simulacao": false,
+ "etapas_lidas": 676,
+ "ja_certas": 332,
+ "gravadas": 344,
+ "a_gravar": 344,
+ "fora_do_teto": 0,
+ "falhas": [],
+ "listas_ignoradas_tarefas": 7,
+ "chamadas": 354,
+ "alteracoes": [
+  {
+   "id": "17tpepcr444",
+   "lista": "ALV | Quadratto (Leilão)",
+   "nome": "📌 QUA | LEG | Subdivisão",
+   "de": "2026-12-09",
+   "para": "2026-12-18"
+  },
+  {
+   "id": "86a57d3dx",
+   "lista": "LAN | Flow (Matsu II)",
+   "nome": "📌 FLO | CEF | Processos de Assinatura PJ",
+   "de": "2026-12-13",
+   "para": "2026-12-18"
+  },
+  {
+   "id": "86a52bkbz",
+   "lista": "ALV | Alba (Tanguá)",
+   "nome": "📌 ALB | PRO | Paisagismo, Luminotécnico e Imagens",
+   "de": "2026-12-11",
+   "para": "2026-12-18"
+  },
+  {
+   "id": "86ajqkf7a",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | ARQ | Estudo Preliminar",
+   "de": "2026-12-15",
+   "para": "2026-12-16"
+  },
+  {
+   "id": "86ajgky13",
+   "lista": "ALV | Quadratto (Leilão)",
+   "nome": "📌 QUA | ARQ | Anteprojeto",
+   "de": "2026-12-11",
+   "para": "2026-12-16"
+  },
+  {
+   "id": "86ak1v210",
+   "lista": "DUE | Container",
+   "nome": "📌 CON | INC | Estudo de Viabilidade V1",
+   "de": "2026-12-11",
+   "para": "2026-12-14"
+  },
+  {
+   "id": "86af97p1w",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | ARQ | Anteprojeto",
+   "de": "2026-12-11",
+   "para": "2026-12-14"
+  },
+  {
+   "id": "86a762qeg",
+   "lista": "LIB | Horizon (Patrulha)",
+   "nome": "📌 HOR | JUR | Registro do Contrato PJ",
+   "de": "2027-01-14",
+   "para": "2026-12-11"
+  },
+  {
+   "id": "86ajw1zjy",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | LEG | IPHAN",
+   "de": "2027-01-04",
+   "para": "2027-01-05"
+  },
+  {
+   "id": "86a52bmrx",
+   "lista": "ALV | Alba (Tanguá)",
+   "nome": "📌 ALB | LEG | LI IAT",
+   "de": "2026-12-18",
+   "para": "2027-01-05"
+  },
+  {
+   "id": "86af97phz",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | PRO | Imagens de Venda",
+   "de": "2026-12-23",
+   "para": "2027-01-09"
+  },
+  {
+   "id": "86ajp43ma",
+   "lista": "EP | Fundação",
+   "nome": "📌 FUN | ARQ | Estudo Preliminar",
+   "de": "2026-12-17",
+   "para": "2027-01-11"
+  },
+  {
+   "id": "86a52bmd4",
+   "lista": "ALV | Alba (Tanguá)",
+   "nome": "📌 ALB | ARQ | Projeto Executivo",
+   "de": "2026-12-17",
+   "para": "2027-01-11"
+  },
+  {
+   "id": "86agx7c79",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | ARQ | Projeto Legal",
+   "de": "2026-12-18",
+   "para": "2027-01-12"
+  },
+  {
+   "id": "86ajqkf7d",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | MKT | Definição de Conceito do Produto",
+   "de": "2026-12-16",
+   "para": "2027-01-13"
+  },
+  {
+   "id": "86af97qp9",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | LEG | Emissão de Alvará",
+   "de": "2027-01-11",
+   "para": "2027-01-13"
+  },
+  {
+   "id": "86a762pj7",
+   "lista": "LIB | Horizon (Patrulha)",
+   "nome": "📌 HOR | COM | Aprovações Legais Pós-Alvará",
+   "de": "2026-12-21",
+   "para": "2027-01-13"
+  },
+  {
+   "id": "86af97ner",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | JUR | Escritura Assinada",
+   "de": "2027-01-12",
+   "para": "2027-01-14"
+  },
+  {
+   "id": "17tpepcqj2b",
+   "lista": "LIB | Edge (Porto Rico)",
+   "nome": "📌 EDG | LEG | Substituição de prancha",
+   "de": "2027-01-11",
+   "para": "2027-01-15"
+  },
+  {
+   "id": "86ajgu4f0",
+   "lista": "ALV | Quadratto (Leilão)",
+   "nome": "📌 QUA | ARQ | Comitê de Anteprojeto",
+   "de": "2027-01-12",
+   "para": "2027-01-15"
+  },
+  {
+   "id": "86agx7c5n",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | ARQ | Estudo Preliminar",
+   "de": "2027-01-08",
+   "para": "2027-01-15"
+  },
+  {
+   "id": "86a54y7ra",
+   "lista": "LIB | Edge (Porto Rico)",
+   "nome": "📌 EDG | CEF | Demanda Mínima",
+   "de": "2027-01-08",
+   "para": "2027-01-15"
+  },
+  {
+   "id": "86ajvad3b",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | ARQ | Estudo Preliminar",
+   "de": "2026-12-18",
+   "para": "2027-01-18"
+  },
+  {
+   "id": "86ajqmh09",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | PCP | Orçamento de Estudo Preliminar V3",
+   "de": "2026-12-30",
+   "para": "2027-01-19"
+  },
+  {
+   "id": "86a762q36",
+   "lista": "LIB | Horizon (Patrulha)",
+   "nome": "📌 HOR | ARQ | Projeto Executivo",
+   "de": "2026-12-18",
+   "para": "2027-01-19"
+  },
+  {
+   "id": "86ajgky2d",
+   "lista": "ALV | Quadratto (Leilão)",
+   "nome": "📌 QUA | PCP | Orçamento V4",
+   "de": "2026-12-22",
+   "para": "2027-01-23"
+  },
+  {
+   "id": "17tpepcxcf0",
+   "lista": "LIB | Horizon (Patrulha)",
+   "nome": "📌 HOR | LEG | Transplante de Árvores",
+   "de": "2027-01-22",
+   "para": "2027-01-25"
+  },
+  {
+   "id": "86ajwmhw2",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | ARQ | Comitê de Estudo Preliminar",
+   "de": "2026-12-25",
+   "para": "2027-01-25"
+  },
+  {
+   "id": "17tpepcdwmm",
+   "lista": "✅ | Uniq",
+   "nome": "📌 UNI | CEF | Liberação obra CEF",
+   "de": "2026-12-17",
+   "para": "2027-01-26"
+  },
+  {
+   "id": "86ak1v21k",
+   "lista": "DUE | Container",
+   "nome": "📌 CON | LEG | Consultas Legais Gerais",
+   "de": "2027-01-15",
+   "para": "2027-01-26"
+  },
+  {
+   "id": "86ajvad3e",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | MKT | Definição de Conceito do Produto",
+   "de": "2027-01-08",
+   "para": "2027-01-27"
+  },
+  {
+   "id": "86ad26zr7",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | COM | Anteprojeto",
+   "de": "2027-01-07",
+   "para": "2027-01-27"
+  },
+  {
+   "id": "86ajgky33",
+   "lista": "ALV | Quadratto (Leilão)",
+   "nome": "📌 QUA | PRO | Imagens de Venda",
+   "de": "2026-12-16",
+   "para": "2027-01-28"
+  },
+  {
+   "id": "86agx7cbx",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | PCP | Orçamento de Estudo Preliminar V3",
+   "de": "2027-01-25",
+   "para": "2027-02-01"
+  },
+  {
+   "id": "17tpepcy2c5",
+   "lista": "DUE | Container",
+   "nome": "📌 CON | LEG | Retificação Administrativa",
+   "de": "2027-01-27",
+   "para": "2027-02-03"
+  },
+  {
+   "id": "86ajywpgk",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | ARQ | Comitê de Anteprojeto",
+   "de": "2027-01-14",
+   "para": "2027-02-03"
+  },
+  {
+   "id": "86a57d3fy",
+   "lista": "LAN | Flow (Matsu II)",
+   "nome": "📌 FLO | JUR | Registro do Contrato PJ",
+   "de": "2027-01-13",
+   "para": "2027-02-03"
+  },
+  {
+   "id": "86akhcp44",
+   "lista": "LAN | Flow (Matsu II)",
+   "nome": "📌 FLO | COM | Projetos Específicos",
+   "de": "2027-01-19",
+   "para": "2027-02-04"
+  },
+  {
+   "id": "86ajgky8z",
+   "lista": "ALV | Quadratto (Leilão)",
+   "nome": "📌 QUA | INC | Viabilidade de Lançamento V4",
+   "de": "2027-01-06",
+   "para": "2027-02-04"
+  },
+  {
+   "id": "86ak1v213",
+   "lista": "DUE | Container",
+   "nome": "📌 CON | INC | Estudo de Viabilidade V2",
+   "de": "2027-02-05",
+   "para": "2027-02-08"
+  },
+  {
+   "id": "86ak1v215",
+   "lista": "DUE | Container",
+   "nome": "📌 CON | INC | Comitê de Due Dilligence",
+   "de": "2027-02-08",
+   "para": "2027-02-09"
+  },
+  {
+   "id": "86ajgky98",
+   "lista": "ALV | Quadratto (Leilão)",
+   "nome": "📌 QUA | ARQ | Documentação para Lançamento",
+   "de": "2027-02-08",
+   "para": "2027-02-09"
+  },
+  {
+   "id": "17tpepcjquz",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | LEG | Inventário Florestal",
+   "de": "2027-01-03",
+   "para": "2027-02-11"
+  },
+  {
+   "id": "86ajqmkc1",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | INC | Viabilidade Financeira V3",
+   "de": "2027-01-22",
+   "para": "2027-02-11"
+  },
+  {
+   "id": "86ajp43p2",
+   "lista": "EP | Fundação",
+   "nome": "📌 FUN | CEF | Criação da proposta SIOPI",
+   "de": "2027-01-19",
+   "para": "2027-02-11"
+  },
+  {
+   "id": "86ahyvwy9",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | INC | Viabilidade V3",
+   "de": "2027-02-04",
+   "para": "2027-02-11"
+  },
+  {
+   "id": "86a5h1mmg",
+   "lista": "ALV | Alba (Tanguá)",
+   "nome": "📌 ALB | ARQ | Documentação para Lançamento",
+   "de": "2027-01-19",
+   "para": "2027-02-11"
+  },
+  {
+   "id": "86af97r2y",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | ARQ | Documentação para Lançamento",
+   "de": "2027-02-10",
+   "para": "2027-02-12"
+  },
+  {
+   "id": "86a57d40a",
+   "lista": "LAN | Flow (Matsu II)",
+   "nome": "📌 FLO | INC | Lançamento Comercial",
+   "de": "2026-12-10",
+   "para": "2027-02-15"
+  },
+  {
+   "id": "86ajqkf8k",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | ARQ | Projeto Legal",
+   "de": "2027-01-27",
+   "para": "2027-02-16"
+  },
+  {
+   "id": "86ajqmm0b",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | ARQ | Comitê de Estudo Preliminar",
+   "de": "2027-01-29",
+   "para": "2027-02-18"
+  },
+  {
+   "id": "17tpepcdvma",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | LEG | DEPUR",
+   "de": "2026-12-14",
+   "para": "2027-02-19"
+  },
+  {
+   "id": "86ajgky4e",
+   "lista": "ALV | Quadratto (Leilão)",
+   "nome": "📌 QUA | COM | Projeto Pré-executivo",
+   "de": "2027-02-19",
+   "para": "2027-02-24"
+  },
+  {
+   "id": "86ad27033",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | LEG | Ambiental LP",
+   "de": "2027-01-27",
+   "para": "2027-02-24"
+  },
+  {
+   "id": "86ad26zjk",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | LEG | Retificação do Terreno",
+   "de": "2027-02-03",
+   "para": "2027-02-24"
+  },
+  {
+   "id": "17tpepdc82f",
+   "lista": "LIB | Now (Matsu I)",
+   "nome": "📌 NOW | LEG | Alteração de responsável técnico",
+   "de": null,
+   "para": "2027-02-25"
+  },
+  {
+   "id": "86ak1v21q",
+   "lista": "DUE | Container",
+   "nome": "📌 CON | COM | Análise Estudo de Viabilidade",
+   "de": "2027-02-24",
+   "para": "2027-02-25"
+  },
+  {
+   "id": "86ajgu77v",
+   "lista": "ALV | Quadratto (Leilão)",
+   "nome": "📌 QUA | ARQ | Comitê de Pré-Executivo",
+   "de": "2027-02-24",
+   "para": "2027-03-01"
+  },
+  {
+   "id": "86af97q0g",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | COM | Projeto Pré-executivo",
+   "de": "2027-02-26",
+   "para": "2027-03-01"
+  },
+  {
+   "id": "86ajvad4c",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | ARQ | Projeto Legal",
+   "de": "2027-02-01",
+   "para": "2027-03-02"
+  },
+  {
+   "id": "86ahyvgtq",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | ARQ | Comitê de Estudo Preliminar",
+   "de": "2027-02-24",
+   "para": "2027-03-03"
+  },
+  {
+   "id": "86a52bkqg",
+   "lista": "ALV | Alba (Tanguá)",
+   "nome": "📌 ALB | LEG | Emissão de Alvará",
+   "de": "2027-02-22",
+   "para": "2027-03-03"
+  },
+  {
+   "id": "86agx7c76",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | CEF | Análise Prévia",
+   "de": "2027-02-09",
+   "para": "2027-03-04"
+  },
+  {
+   "id": "86a539vrj",
+   "lista": "ALV | Alba (Tanguá)",
+   "nome": "📌 ALB | JUR | Escritura registrada",
+   "de": "2027-02-16",
+   "para": "2027-03-04"
+  },
+  {
+   "id": "86a52bmpg",
+   "lista": "ALV | Alba (Tanguá)",
+   "nome": "📌 ALB | PCP | Orçamento de Lançamento V4",
+   "de": "2027-02-10",
+   "para": "2027-03-04"
+  },
+  {
+   "id": "86a57d3g7",
+   "lista": "LAN | Flow (Matsu II)",
+   "nome": "📌 FLO | CEF | Demanda Mínima",
+   "de": "2027-02-15",
+   "para": "2027-03-08"
+  },
+  {
+   "id": "86a54y79z",
+   "lista": "LIB | Edge (Porto Rico)",
+   "nome": "📌 EDG | LEG | COHAPAR",
+   "de": "2027-01-18",
+   "para": "2027-03-08"
+  },
+  {
+   "id": "86ah53qzw",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | COM | Projeto de Rua",
+   "de": "2027-03-02",
+   "para": "2027-03-09"
+  },
+  {
+   "id": "86ad2705y",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | LEG | EIV/PGT",
+   "de": "2027-02-17",
+   "para": "2027-03-09"
+  },
+  {
+   "id": "86akjbqw5",
+   "lista": "ALV | Quadratto (Leilão)",
+   "nome": "📌 QUA | COM | Projetos Específicos",
+   "de": "2026-12-14",
+   "para": "2027-03-18"
+  },
+  {
+   "id": "86ad26zbf",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | ARQ | Anteprojeto",
+   "de": "2027-02-02",
+   "para": "2027-03-18"
+  },
+  {
+   "id": "86a52bkzw",
+   "lista": "ALV | Alba (Tanguá)",
+   "nome": "📌 ALB | INC | Viabilidade de Lançamento V4",
+   "de": "2027-02-24",
+   "para": "2027-03-18"
+  },
+  {
+   "id": "86ajvad6a",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | LEG | Retificação Administrativa",
+   "de": "2027-03-05",
+   "para": "2027-03-22"
+  },
+  {
+   "id": "86ad270rn",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | COM | Projeto Pré-executivo",
+   "de": "2027-03-03",
+   "para": "2027-03-23"
+  },
+  {
+   "id": "86ajgky7a",
+   "lista": "ALV | Quadratto (Leilão)",
+   "nome": "📌 QUA | LEG | EIV/PGT",
+   "de": "2027-03-30",
+   "para": "2027-03-26"
+  },
+  {
+   "id": "86ajywq51",
+   "lista": "ALV | Vert (Follador)",
+   "nome": " 📌 VER | ARQ | Comitê de Pré-Executivo",
+   "de": "2027-03-10",
+   "para": "2027-03-30"
+  },
+  {
+   "id": "86ajqkf8p",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | CEF | Análise Prévia",
+   "de": "2027-03-10",
+   "para": "2027-03-30"
+  },
+  {
+   "id": "86af97r83",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | LEG | Registro de Incorporação",
+   "de": "2027-03-26",
+   "para": "2027-03-30"
+  },
+  {
+   "id": "86af97qf2",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | LEG | Licenciamento Ambiental",
+   "de": "2027-03-02",
+   "para": "2027-03-30"
+  },
+  {
+   "id": "86akhtj9k",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | COM | Projetos Específicos",
+   "de": "2027-03-15",
+   "para": "2027-04-02"
+  },
+  {
+   "id": "86ajqkf8q",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | ARQ | Anteprojeto",
+   "de": "2027-03-24",
+   "para": "2027-04-13"
+  },
+  {
+   "id": "86ajvadny",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | LEG | Licenciamento Ambiental LAS",
+   "de": "2027-04-01",
+   "para": "2027-04-14"
+  },
+  {
+   "id": "86af97rpa",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | LEG | COHAPAR",
+   "de": "2027-04-13",
+   "para": "2027-04-15"
+  },
+  {
+   "id": "86af97r18",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | PCP | Orçamento de Lançamento V4",
+   "de": "2027-04-14",
+   "para": "2027-04-15"
+  },
+  {
+   "id": "86ajgmv30",
+   "lista": "ALV | Quadratto (Leilão)",
+   "nome": "📌 QUA | COM | Projeto Legal Complementares",
+   "de": "2027-04-19",
+   "para": "2027-04-20"
+  },
+  {
+   "id": "86af97r1m",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | INC | Viabilidade de Lançamento",
+   "de": "2027-04-26",
+   "para": "2027-04-27"
+  },
+  {
+   "id": "86agx7c5k",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | JUR | Escritura Assinada",
+   "de": "2027-04-05",
+   "para": "2027-04-28"
+  },
+  {
+   "id": "86ajywj5h",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | CEF | Análises para Contratação CEF",
+   "de": "2027-05-06",
+   "para": "2027-04-30"
+  },
+  {
+   "id": "86af97prq",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | COM | Aprovações Legais",
+   "de": "2027-04-19",
+   "para": "2027-04-30"
+  },
+  {
+   "id": "86af97qh2",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | JUR | Análise Jurídica CEF",
+   "de": "2027-05-11",
+   "para": "2027-05-05"
+  },
+  {
+   "id": "86ad27209",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | PCP | Orçamento de Lançamento V4",
+   "de": "2027-04-19",
+   "para": "2027-05-07"
+  },
+  {
+   "id": "86a52bm16",
+   "lista": "ALV | Alba (Tanguá)",
+   "nome": "📌 ALB | LEG | Registro de Incorporação",
+   "de": "2027-04-28",
+   "para": "2027-05-07"
+  },
+  {
+   "id": "86a52bn5g",
+   "lista": "ALV | Alba (Tanguá)",
+   "nome": "📌 ALB | COM | Aprovações Legais",
+   "de": "2027-05-03",
+   "para": "2027-05-12"
+  },
+  {
+   "id": "86akhyjvw",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | COM | Projetos Específicos",
+   "de": "2027-05-12",
+   "para": "2027-05-13"
+  },
+  {
+   "id": "86ad270j7",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | JUR | Escritura Assinada",
+   "de": "2027-04-07",
+   "para": "2027-05-13"
+  },
+  {
+   "id": "86ajgkya5",
+   "lista": "ALV | Quadratto (Leilão)",
+   "nome": "📌 QUA | MKT | Estratégia de marketing/comercial",
+   "de": "2027-02-12",
+   "para": "2027-05-14"
+  },
+  {
+   "id": "86ajgkyau",
+   "lista": "ALV | Quadratto (Leilão)",
+   "nome": "📌 QUA | INC | Lançamento Comercial",
+   "de": "2027-02-15",
+   "para": "2027-05-15"
+  },
+  {
+   "id": "86ad271cm",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | INC | Viabilidade de Lançamento V4",
+   "de": "2027-04-29",
+   "para": "2027-05-19"
+  },
+  {
+   "id": "86a57d3gy",
+   "lista": "LAN | Flow (Matsu II)",
+   "nome": "📌 FLO | ARQ | Reunião start de obra",
+   "de": "2027-03-16",
+   "para": "2027-05-20"
+  },
+  {
+   "id": "17tpepcewy3",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | LEG | Retificação do Terreno/Doação de Rua",
+   "de": "2027-05-24",
+   "para": "2027-05-21"
+  },
+  {
+   "id": "17tpepcewxc",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | ARQ | Estudo Preliminar",
+   "de": "2027-04-29",
+   "para": "2027-05-21"
+  },
+  {
+   "id": "86a57d3h5",
+   "lista": "LAN | Flow (Matsu II)",
+   "nome": "📌 FLO | ENG | Início de Obra",
+   "de": "2027-03-17",
+   "para": "2027-05-21"
+  },
+  {
+   "id": "86a57d3g4",
+   "lista": "LAN | Flow (Matsu II)",
+   "nome": "📌 FLO | ENG | Planejamento de Início de Obra",
+   "de": "2027-03-17",
+   "para": "2027-05-21"
+  },
+  {
+   "id": "86ajqkf7b",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | JUR | Escritura Assinada",
+   "de": "2027-05-04",
+   "para": "2027-05-24"
+  },
+  {
+   "id": "86a52bkpg",
+   "lista": "ALV | Alba (Tanguá)",
+   "nome": "📌 ALB | LEG | COHAPAR",
+   "de": "2027-05-13",
+   "para": "2027-05-24"
+  },
+  {
+   "id": "86af97rbt",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | ARQ | Projeto Executivo",
+   "de": "2027-05-24",
+   "para": "2027-05-25"
+  },
+  {
+   "id": "17tpepcewxj",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | PCP | Orçamento de Estudo Preliminar V3",
+   "de": "2027-05-13",
+   "para": "2027-06-04"
+  },
+  {
+   "id": "17tpepcewxk",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | CEF | Criação Proposta SIOPI",
+   "de": "2027-05-14",
+   "para": "2027-06-07"
+  },
+  {
+   "id": "86ajywtzw",
+   "lista": "ALV | Alba (Tanguá)",
+   "nome": "📌 ALB | CEF | Análises para Contratação CEF",
+   "de": "2027-05-28",
+   "para": "2027-06-08"
+  },
+  {
+   "id": "86ajgkyb6",
+   "lista": "ALV | Quadratto (Leilão)",
+   "nome": "📌 QUA | ARQ | Projeto Executivo",
+   "de": "2027-06-03",
+   "para": "2027-06-08"
+  },
+  {
+   "id": "86agx7c78",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | ARQ | Anteprojeto",
+   "de": "2027-05-17",
+   "para": "2027-06-09"
+  },
+  {
+   "id": "17tpepcewxm",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | INC | Viabilidade Financeira V3",
+   "de": "2027-05-20",
+   "para": "2027-06-11"
+  },
+  {
+   "id": "86agx7dck",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | LEG | Emissão de Alvará",
+   "de": "2027-05-19",
+   "para": "2027-06-11"
+  },
+  {
+   "id": "86agx7cq1",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | COM | Aprovações Legais",
+   "de": "2027-05-21",
+   "para": "2027-06-15"
+  },
+  {
+   "id": "17tpepcewxv",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | ARQ | Comitê de Estudo Preliminar",
+   "de": "2027-05-27",
+   "para": "2027-06-18"
+  },
+  {
+   "id": "86ad26zw8",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | COM | Aprovações Legais",
+   "de": "2027-04-06",
+   "para": "2027-06-18"
+  },
+  {
+   "id": "86a57d3h2",
+   "lista": "LAN | Flow (Matsu II)",
+   "nome": "📌 FLO | JUR | Comissão de Representantes",
+   "de": "2027-04-16",
+   "para": "2027-06-22"
+  },
+  {
+   "id": "17tpepcewxw",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | ARQ | Projeto Legal",
+   "de": "2027-06-01",
+   "para": "2027-06-23"
+  },
+  {
+   "id": "86af97rqd",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | CEF | Processos de Assinatura PJ",
+   "de": "2027-06-29",
+   "para": "2027-06-23"
+  },
+  {
+   "id": "86ajw1zde",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | LEG | EIV",
+   "de": "2027-05-19",
+   "para": "2027-06-25"
+  },
+  {
+   "id": "86ad2712e",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | LEG | Emissão de Alvará",
+   "de": "2027-05-21",
+   "para": "2027-06-28"
+  },
+  {
+   "id": "86a52bkq7",
+   "lista": "ALV | Alba (Tanguá)",
+   "nome": "📌 ALB | JUR | Análise Jurídica CEF",
+   "de": "2027-06-18",
+   "para": "2027-06-29"
+  },
+  {
+   "id": "86ajwkeg2",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | LEG | Alvará de Demolição",
+   "de": "2027-06-16",
+   "para": "2027-07-01"
+  },
+  {
+   "id": "86agx7cxw",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | CEF | Análise Definitiva",
+   "de": "2027-06-10",
+   "para": "2027-07-05"
+  },
+  {
+   "id": "86ajqkfdw",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | PRO | Imagens de Venda",
+   "de": "2027-06-16",
+   "para": "2027-07-06"
+  },
+  {
+   "id": "86ajqkftc",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | LEG | Emissão de Alvará",
+   "de": "2027-06-17",
+   "para": "2027-07-07"
+  },
+  {
+   "id": "86ad271nu",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | ARQ | Projeto Executivo",
+   "de": "2027-06-18",
+   "para": "2027-07-08"
+  },
+  {
+   "id": "86agx7dme",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | ARQ | Documentação para Lançamento",
+   "de": "2027-06-22",
+   "para": "2027-07-15"
+  },
+  {
+   "id": "86af97rb0",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | INC | Lançamento Comercial",
+   "de": "2027-03-15",
+   "para": "2027-07-15"
+  },
+  {
+   "id": "86af97r7b",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | MKT | Estratégia de marketing/comercial",
+   "de": "2027-03-15",
+   "para": "2027-07-15"
+  },
+  {
+   "id": "86ajqkfgc",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | COM | Aprovações Legais",
+   "de": "2027-06-30",
+   "para": "2027-07-20"
+  },
+  {
+   "id": "86af97rvh",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | JUR | Registro do Contrato PJ",
+   "de": "2027-07-28",
+   "para": "2027-07-22"
+  },
+  {
+   "id": "86ajvadtc",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | LEG | Emissão de Alvará",
+   "de": "2027-07-13",
+   "para": "2027-07-28"
+  },
+  {
+   "id": "86ad271e6",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | ARQ | Documentação para Lançamento",
+   "de": "2027-06-23",
+   "para": "2027-07-29"
+  },
+  {
+   "id": "86ajvaddm",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | COM | Aprovações Legais",
+   "de": "2027-07-05",
+   "para": "2027-08-03"
+  },
+  {
+   "id": "86ajqkfkf",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | CEF | Análise Definitiva",
+   "de": "2027-07-14",
+   "para": "2027-08-03"
+  },
+  {
+   "id": "86ajvad3d",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | JUR | Escritura Assinada",
+   "de": "2027-07-22",
+   "para": "2027-08-06"
+  },
+  {
+   "id": "86ajqkfvt",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | ARQ | Documentação para Lançamento",
+   "de": "2027-07-21",
+   "para": "2027-08-10"
+  },
+  {
+   "id": "86agx7dxb",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | LEG | Registro de Incorporação",
+   "de": "2027-07-20",
+   "para": "2027-08-12"
+  },
+  {
+   "id": "86agx7can",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | COM | Anteprojeto",
+   "de": "2027-07-20",
+   "para": "2027-08-12"
+  },
+  {
+   "id": "86a52bm3y",
+   "lista": "ALV | Alba (Tanguá)",
+   "nome": "📌 ALB | INC | Lançamento Comercial",
+   "de": "2027-05-15",
+   "para": "2027-08-15"
+  },
+  {
+   "id": "86a52bm0z",
+   "lista": "ALV | Alba (Tanguá)",
+   "nome": "📌 ALB | MKT | Estratégia de marketing/comercial",
+   "de": "2027-05-17",
+   "para": "2027-08-16"
+  },
+  {
+   "id": "86a52bmpw",
+   "lista": "ALV | Alba (Tanguá)",
+   "nome": "📌 ALB | CEF | Contrato PJ",
+   "de": "2027-08-06",
+   "para": "2027-08-17"
+  },
+  {
+   "id": "86af97rwy",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | CEF | Demanda Mínima",
+   "de": "2027-08-24",
+   "para": "2027-08-18"
+  },
+  {
+   "id": "17tpepcewxz",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | CEF | Análise Prévia",
+   "de": "2027-08-03",
+   "para": "2027-08-25"
+  },
+  {
+   "id": "86ad36jzt",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | LEG | Ambiental LI",
+   "de": "2027-07-30",
+   "para": "2027-08-27"
+  },
+  {
+   "id": "86agx7dy9",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | LEG | COHAPAR",
+   "de": "2027-08-05",
+   "para": "2027-08-30"
+  },
+  {
+   "id": "86ajvadxq",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | ARQ | Documentação para Lançamento",
+   "de": "2027-08-16",
+   "para": "2027-08-31"
+  },
+  {
+   "id": "86agx7cfx",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | PRO | Imagens de Venda",
+   "de": "2027-08-09",
+   "para": "2027-09-01"
+  },
+  {
+   "id": "86ajvadz6",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | MKT | Estratégia de marketing/comercial",
+   "de": "2027-08-19",
+   "para": "2027-09-03"
+  },
+  {
+   "id": "86ad271gu",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | LEG | Registro de Incorporação",
+   "de": "2027-07-29",
+   "para": "2027-09-03"
+  },
+  {
+   "id": "86ajvadur",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | LEG | Desmembramento do Terreno",
+   "de": "2027-08-20",
+   "para": "2027-09-06"
+  },
+  {
+   "id": "86a52bmub",
+   "lista": "ALV | Alba (Tanguá)",
+   "nome": "📌 ALB | JUR | Registro do Contrato PJ",
+   "de": "2027-09-06",
+   "para": "2027-09-15"
+  },
+  {
+   "id": "86ajyvwdz",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | CEF | Análises para Contratação CEF",
+   "de": "2027-08-24",
+   "para": "2027-09-16"
+  },
+  {
+   "id": "86ajqkfxy",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | LEG | Registro de Incorporação",
+   "de": "2027-08-30",
+   "para": "2027-09-17"
+  },
+  {
+   "id": "86ad271n3",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | LEG | COHAPAR",
+   "de": "2027-08-12",
+   "para": "2027-09-17"
+  },
+  {
+   "id": "86ad270k8",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | PRO | Imagens de Venda",
+   "de": "2027-08-13",
+   "para": "2027-09-20"
+  },
+  {
+   "id": "17tpepcewxb",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | JUR | Escritura Assinada",
+   "de": "2027-07-22",
+   "para": "2027-09-21"
+  },
+  {
+   "id": "86ajwkerd",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | LEG | Averbação Alvará de Demolição",
+   "de": "2027-09-06",
+   "para": "2027-09-21"
+  },
+  {
+   "id": "86agx7cq9",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | COM | Projeto Pré-executivo",
+   "de": "2027-09-03",
+   "para": "2027-09-28"
+  },
+  {
+   "id": "86aha287j",
+   "lista": "EP | Al Nasser 2",
+   "nome": "📌 AN2 | ARQ | Anteprojeto",
+   "de": "2027-08-06",
+   "para": "2027-10-01"
+  },
+  {
+   "id": "86ajqkfyk",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | LEG | COHAPAR",
+   "de": "2027-09-15",
+   "para": "2027-10-05"
+  },
+  {
+   "id": "86ah55vzd",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | COM | Comitê de Pré-executivo",
+   "de": "2027-09-10",
+   "para": "2027-10-05"
+  },
+  {
+   "id": "17tpepcewy0",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | ARQ | Anteprojeto",
+   "de": "2027-09-15",
+   "para": "2027-10-07"
+  },
+  {
+   "id": "86agx7d8q",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | JUR | Análise Jurídica CEF",
+   "de": "2027-09-14",
+   "para": "2027-10-07"
+  },
+  {
+   "id": "86ajxqg89",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | CEF | Análises para contratação CEF",
+   "de": "2027-09-02",
+   "para": "2027-10-08"
+  },
+  {
+   "id": "86ajvae0t",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | LEG | Registro de Incorporação",
+   "de": "2027-09-23",
+   "para": "2027-10-08"
+  },
+  {
+   "id": "86ad2711t",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | JUR | Análise Jurídica CEF",
+   "de": "2027-09-02",
+   "para": "2027-10-08"
+  },
+  {
+   "id": "86akj8mye",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | COM | Projetos Específicos",
+   "de": "2027-09-23",
+   "para": "2027-10-18"
+  },
+  {
+   "id": "86ajxtakp",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | CEF | Análises para Contratação CEF",
+   "de": "2027-09-28",
+   "para": "2027-10-18"
+  },
+  {
+   "id": "86ajqkfr4",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | JUR | Análise Jurídica CEF",
+   "de": "2027-10-04",
+   "para": "2027-10-22"
+  },
+  {
+   "id": "86ajvae25",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | LEG | COHAPAR",
+   "de": "2027-10-11",
+   "para": "2027-10-26"
+  },
+  {
+   "id": "86a52bmuu",
+   "lista": "ALV | Alba (Tanguá)",
+   "nome": "📌 ALB | CEF | Demanda Mínima",
+   "de": "2027-10-15",
+   "para": "2027-10-26"
+  },
+  {
+   "id": "86ajgkycb",
+   "lista": "ALV | Quadratto (Leilão)",
+   "nome": "📌 QUA | ENG | Planejamento de Início de Obra",
+   "de": "2027-07-28",
+   "para": "2027-10-27"
+  },
+  {
+   "id": "17tpepcex2m",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | LEG | Emissão de Alvará",
+   "de": "2027-10-14",
+   "para": "2027-11-05"
+  },
+  {
+   "id": "86af97rw7",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | ENG | Planejamento de Início de Obra",
+   "de": "2027-07-06",
+   "para": "2027-11-05"
+  },
+  {
+   "id": "86ajxrnqv",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | CEF | Análises para Contratação CEF",
+   "de": "2027-10-26",
+   "para": "2027-11-10"
+  },
+  {
+   "id": "86af97rvv",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | ARQ | Reunião Start de Obra",
+   "de": "2027-07-12",
+   "para": "2027-11-11"
+  },
+  {
+   "id": "86ajvadqb",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | JUR | Análise Jurídica CEF",
+   "de": "2027-10-28",
+   "para": "2027-11-12"
+  },
+  {
+   "id": "86ajp444x",
+   "lista": "EP | Fundação",
+   "nome": "📌 FUN | MKT | Estratégia de marketing/comercial",
+   "de": "2027-08-13",
+   "para": "2027-11-12"
+  },
+  {
+   "id": "86agx7dgu",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | PCP | Orçamento de Lançamento V4",
+   "de": "2027-10-20",
+   "para": "2027-11-12"
+  },
+  {
+   "id": "86af97ryn",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | ENG | Início de Obra",
+   "de": "2027-07-13",
+   "para": "2027-11-12"
+  },
+  {
+   "id": "86ajqkfy5",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | INC | Lançamento Comercial",
+   "de": "2027-06-15",
+   "para": "2027-11-15"
+  },
+  {
+   "id": "86ajqkfwp",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | MKT | Estratégia de marketing/comercial",
+   "de": "2027-06-15",
+   "para": "2027-11-15"
+  },
+  {
+   "id": "86ajp445w",
+   "lista": "EP | Fundação",
+   "nome": "📌 FUN | INC | Lançamento Comercial",
+   "de": "2027-08-15",
+   "para": "2027-11-15"
+  },
+  {
+   "id": "86agx7dkf",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | INC | Viabilidade de Lançamento V4",
+   "de": "2027-10-29",
+   "para": "2027-11-23"
+  },
+  {
+   "id": "17tpepcewzw",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | COM | Aprovações Legais",
+   "de": "2027-11-02",
+   "para": "2027-11-24"
+  },
+  {
+   "id": "86agx7e0y",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | CEF | Contrato PJ",
+   "de": "2027-11-01",
+   "para": "2027-11-24"
+  },
+  {
+   "id": "86ad2720u",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | CEF | Contrato PJ",
+   "de": "2027-10-21",
+   "para": "2027-11-26"
+  },
+  {
+   "id": "17tpepcewym",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | COM | Anteprojeto",
+   "de": "2027-11-12",
+   "para": "2027-12-06"
+  },
+  {
+   "id": "86aha28b7",
+   "lista": "EP | Al Nasser 2",
+   "nome": "📌 AN2 | COM | Anteprojeto",
+   "de": "2027-10-11",
+   "para": "2027-12-06"
+  },
+  {
+   "id": "17tpepcex3d",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | ARQ | Documentação para Lançamento",
+   "de": "2027-11-17",
+   "para": "2027-12-09"
+  },
+  {
+   "id": "86a52bmuh",
+   "lista": "ALV | Alba (Tanguá)",
+   "nome": "📌 ALB | ENG | Planejamento de Início de Obra",
+   "de": "2027-09-09",
+   "para": "2027-12-09"
+  },
+  {
+   "id": "86ajqkfz2",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | CEF | Contrato PJ",
+   "de": "2027-11-22",
+   "para": "2027-12-10"
+  },
+  {
+   "id": "17tpepcewzm",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | ARQ | Comitê de Anteprojeto",
+   "de": "2027-11-19",
+   "para": "2027-12-13"
+  },
+  {
+   "id": "86af97rz4",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | JUR | Comissão de Representantes",
+   "de": "2027-08-12",
+   "para": "2027-12-14"
+  },
+  {
+   "id": "86a52bmvu",
+   "lista": "ALV | Alba (Tanguá)",
+   "nome": "📌 ALB | ENG | Início de Obra",
+   "de": "2027-09-16",
+   "para": "2027-12-16"
+  },
+  {
+   "id": "86a52bmvf",
+   "lista": "ALV | Alba (Tanguá)",
+   "nome": "📌 ALB | ARQ | Reunião Start de Obra",
+   "de": "2027-09-16",
+   "para": "2027-12-16"
+  },
+  {
+   "id": "86aha28n6",
+   "lista": "EP | Al Nasser 2",
+   "nome": "📌 AN2 | PRO | Imagens de Venda",
+   "de": "2027-10-29",
+   "para": "2027-12-24"
+  },
+  {
+   "id": "86agx7e2w",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | JUR | Registro do Contrato PJ",
+   "de": "2027-12-01",
+   "para": "2027-12-24"
+  },
+  {
+   "id": "86agx7e13",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | LEG | Licenciamento Ambiental Pós-alvará",
+   "de": "2027-12-01",
+   "para": "2027-12-24"
+  },
+  {
+   "id": "86ad2725d",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | JUR | Registro do Contrato PJ",
+   "de": "2027-11-22",
+   "para": "2027-12-28"
+  },
+  {
+   "id": "86ajvae2q",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | CEF | Contrato PJ",
+   "de": "2027-12-15",
+   "para": "2027-12-30"
+  },
+  {
+   "id": "86ajqkg0t",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | JUR | Registro do Contrato PJ",
+   "de": "2027-12-22",
+   "para": "2028-01-11"
+  },
+  {
+   "id": "17tpepcewz5",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | PRO | Imagens de Venda",
+   "de": "2027-12-22",
+   "para": "2028-01-13"
+  },
+  {
+   "id": "86a52bmvq",
+   "lista": "ALV | Alba (Tanguá)",
+   "nome": "📌 ALB | JUR | Comissão de Representantes",
+   "de": "2027-10-18",
+   "para": "2028-01-17"
+  },
+  {
+   "id": "17tpepcex0u",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | CEF | Análise Definitiva",
+   "de": "2027-12-29",
+   "para": "2028-01-20"
+  },
+  {
+   "id": "86aha29hx",
+   "lista": "EP | Al Nasser 2",
+   "nome": "📌 AN2 | COM | Projeto Pré-executivo",
+   "de": "2027-11-25",
+   "para": "2028-01-20"
+  },
+  {
+   "id": "86agx7e5j",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | CEF | Demanda Mínima",
+   "de": "2028-01-03",
+   "para": "2028-01-26"
+  },
+  {
+   "id": "86aha29t1",
+   "lista": "EP | Al Nasser 2",
+   "nome": "📌 AN2 | COM | Comitê de Pré-executivo",
+   "de": "2027-12-02",
+   "para": "2028-01-27"
+  },
+  {
+   "id": "86ad2726u",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | CEF | Demanda Mínima",
+   "de": "2027-12-22",
+   "para": "2028-01-27"
+  },
+  {
+   "id": "86agx7dy7",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | ARQ | Projeto Executivo",
+   "de": "2028-01-05",
+   "para": "2028-01-28"
+  },
+  {
+   "id": "86ajvae4b",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | JUR | Registro do Contrato PJ",
+   "de": "2028-01-14",
+   "para": "2028-01-31"
+  },
+  {
+   "id": "17tpepcex4b",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | LEG | Registro de Incorporação",
+   "de": "2028-01-13",
+   "para": "2028-02-04"
+  },
+  {
+   "id": "17tpepcex05",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | COM | Projetos Específicos",
+   "de": "2028-01-18",
+   "para": "2028-02-09"
+  },
+  {
+   "id": "86akjbdq3",
+   "lista": "EP | Al Nasser 2",
+   "nome": "📌 AN2 | COM | Projetos Específicos",
+   "de": "2027-12-15",
+   "para": "2028-02-09"
+  },
+  {
+   "id": "17tpepcex1h",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | COM | Projeto Pré-executivo",
+   "de": "2028-01-21",
+   "para": "2028-02-14"
+  },
+  {
+   "id": "17tpepcex2j",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | LEG | EIV/PGT",
+   "de": "2028-01-22",
+   "para": "2028-02-15"
+  },
+  {
+   "id": "86ajqkg1n",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | CEF | Demanda Mínima",
+   "de": "2028-01-26",
+   "para": "2028-02-15"
+  },
+  {
+   "id": "86agx7dy4",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | INC | Lançamento Comercial",
+   "de": "2027-11-15",
+   "para": "2028-02-15"
+  },
+  {
+   "id": "86agx7dtw",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | MKT | Estratégia de marketing/comercial",
+   "de": "2027-11-15",
+   "para": "2028-02-15"
+  },
+  {
+   "id": "17tpepcex2b",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | ARQ | Comitê de Pré-Executivo",
+   "de": "2028-01-28",
+   "para": "2028-02-21"
+  },
+  {
+   "id": "17tpepcex4d",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | LEG | COHAPAR",
+   "de": "2028-01-31",
+   "para": "2028-02-22"
+  },
+  {
+   "id": "86ajvae6d",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | CEF | Demanda Mínima",
+   "de": "2028-02-16",
+   "para": "2028-03-02"
+  },
+  {
+   "id": "17tpepcex4x",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | JUR | Análise Jurídica CEF",
+   "de": "2028-02-14",
+   "para": "2028-03-07"
+  },
+  {
+   "id": "17tpepcex4f",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | CEF | Análises para contratação CEF",
+   "de": "2028-02-14",
+   "para": "2028-03-07"
+  },
+  {
+   "id": "86aha2a01",
+   "lista": "EP | Al Nasser 2",
+   "nome": "📌 AN2 | PCP | Orçamento de Lançamento V4",
+   "de": "2028-01-11",
+   "para": "2028-03-07"
+  },
+  {
+   "id": "86ad2724b",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | LEG | Ambiental LO",
+   "de": "2028-02-11",
+   "para": "2028-03-10"
+  },
+  {
+   "id": "86ajqkg0q",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | ARQ | Reunião Start de Obra",
+   "de": "2027-10-12",
+   "para": "2028-03-13"
+  },
+  {
+   "id": "86ajqkg1z",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | ENG | Início de Obra",
+   "de": "2027-10-13",
+   "para": "2028-03-14"
+  },
+  {
+   "id": "86ajqkg1g",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | ENG | Planejamento de Início de Obra",
+   "de": "2027-10-13",
+   "para": "2028-03-14"
+  },
+  {
+   "id": "86ajp447j",
+   "lista": "EP | Fundação",
+   "nome": "📌 FUN | ARQ | Reunião Start de Obra",
+   "de": "2027-12-14",
+   "para": "2028-03-14"
+  },
+  {
+   "id": "86ajp448t",
+   "lista": "EP | Fundação",
+   "nome": "📌 FUN | ENG | Início de Obra",
+   "de": "2027-12-15",
+   "para": "2028-03-15"
+  },
+  {
+   "id": "86ajp448a",
+   "lista": "EP | Fundação",
+   "nome": "📌 FUN | ENG | Planejamento de Início de Obra",
+   "de": "2027-12-15",
+   "para": "2028-03-15"
+  },
+  {
+   "id": "86aha2ab1",
+   "lista": "EP | Al Nasser 2",
+   "nome": "📌 AN2 | INC | Viabilidade de Lançamento V4",
+   "de": "2028-01-20",
+   "para": "2028-03-16"
+  },
+  {
+   "id": "17tpepcex2v",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | PCP | Orçamento de Lançamento V4",
+   "de": "2028-03-07",
+   "para": "2028-03-29"
+  },
+  {
+   "id": "17tpepcex50",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | CEF | Contrato PJ",
+   "de": "2028-03-15",
+   "para": "2028-04-06"
+  },
+  {
+   "id": "17tpepcex32",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | INC | Viabilidade de Lançamento V4",
+   "de": "2028-03-16",
+   "para": "2028-04-07"
+  },
+  {
+   "id": "86ajqkg2g",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | JUR | Comissão de Representantes",
+   "de": "2027-11-10",
+   "para": "2028-04-11"
+  },
+  {
+   "id": "86ajp4494",
+   "lista": "EP | Fundação",
+   "nome": "📌 FUN | JUR | Comissão de Representantes",
+   "de": "2028-01-12",
+   "para": "2028-04-12"
+  },
+  {
+   "id": "17tpepcex37",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | INC | Comitê de Lançamento",
+   "de": "2028-03-23",
+   "para": "2028-04-14"
+  },
+  {
+   "id": "86ajvae17",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | INC | Lançamento Comercial",
+   "de": "2027-10-15",
+   "para": "2028-04-15"
+  },
+  {
+   "id": "17tpepcex51",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | JUR | Registro do Contrato PJ",
+   "de": "2028-04-17",
+   "para": "2028-05-09"
+  },
+  {
+   "id": "17tpepcex3h",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | MKT | Estratégia de marketing/comercial",
+   "de": "2027-12-14",
+   "para": "2028-05-12"
+  },
+  {
+   "id": "17tpepcex4c",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | INC | Lançamento Comercial",
+   "de": "2027-12-15",
+   "para": "2028-05-15"
+  },
+  {
+   "id": "17tpepcex43",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | ARQ | Projeto Executivo",
+   "de": "2028-04-24",
+   "para": "2028-05-16"
+  },
+  {
+   "id": "86aha2ae6",
+   "lista": "EP | Al Nasser 2",
+   "nome": "📌 AN2 | ARQ | Projeto Executivo",
+   "de": "2028-03-28",
+   "para": "2028-05-23"
+  },
+  {
+   "id": "86agx7e4f",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | ENG | Planejamento de Início de Obra",
+   "de": "2028-03-14",
+   "para": "2028-06-14"
+  },
+  {
+   "id": "86agx7e3e",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | ARQ | Reunião Start de Obra",
+   "de": "2028-03-14",
+   "para": "2028-06-14"
+  },
+  {
+   "id": "86agx7e6y",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | ENG | Início de Obra",
+   "de": "2028-03-15",
+   "para": "2028-06-15"
+  },
+  {
+   "id": "17tpepcex5d",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | CEF | Demanda Mínima",
+   "de": "2028-06-05",
+   "para": "2028-06-27"
+  },
+  {
+   "id": "86agx7e77",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | JUR | Comissão de Representantes",
+   "de": "2028-04-12",
+   "para": "2028-07-13"
+  },
+  {
+   "id": "86ajvae69",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | ENG | Planejamento de Início de Obra",
+   "de": "2028-02-14",
+   "para": "2028-08-15"
+  },
+  {
+   "id": "86ajvae4m",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | ARQ | Reunião Start de Obra",
+   "de": "2028-02-14",
+   "para": "2028-08-15"
+  },
+  {
+   "id": "86aha2ae4",
+   "lista": "EP | Al Nasser 2",
+   "nome": "📌 AN2 | INC | Lançamento Comercial",
+   "de": "2028-05-15",
+   "para": "2028-08-15"
+  },
+  {
+   "id": "86aha2acz",
+   "lista": "EP | Al Nasser 2",
+   "nome": "📌 AN2 | MKT | Estratégia de marketing/comercial",
+   "de": "2028-05-15",
+   "para": "2028-08-15"
+  },
+  {
+   "id": "86ajvae7j",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | ENG | Início de Obra",
+   "de": "2028-02-15",
+   "para": "2028-08-16"
+  },
+  {
+   "id": "17tpepcex5m",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | ENG | Planejamento de Início de Obra",
+   "de": "2028-04-13",
+   "para": "2028-09-12"
+  },
+  {
+   "id": "17tpepcex58",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | ARQ | Reunião Start de Obra",
+   "de": "2028-04-13",
+   "para": "2028-09-12"
+  },
+  {
+   "id": "17tpepcex5j",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | ENG | Início de Obra",
+   "de": "2028-04-14",
+   "para": "2028-09-13"
+  },
+  {
+   "id": "86ajvae89",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | JUR | Comissão de Representantes",
+   "de": "2028-03-14",
+   "para": "2028-09-13"
+  },
+  {
+   "id": "86aha2ar9",
+   "lista": "EP | Al Nasser 2",
+   "nome": "📌 AN2 | CEF | Demanda Mínima",
+   "de": "2028-06-15",
+   "para": "2028-09-15"
+  },
+  {
+   "id": "17tpepcex5r",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | JUR | Comissão de Representantes",
+   "de": "2028-05-12",
+   "para": "2028-10-11"
+  },
+  {
+   "id": "86ad271gd",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | MKT | Estratégia de marketing/comercial",
+   "de": "2028-02-14",
+   "para": "2028-10-13"
+  },
+  {
+   "id": "86ad271mh",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | INC | Lançamento Comercial",
+   "de": "2028-02-15",
+   "para": "2028-10-15"
+  },
+  {
+   "id": "86aha2anv",
+   "lista": "EP | Al Nasser 2",
+   "nome": "📌 AN2 | ARQ | Reunião Start de Obra",
+   "de": "2028-09-12",
+   "para": "2028-12-13"
+  },
+  {
+   "id": "86aha2amr",
+   "lista": "EP | Al Nasser 2",
+   "nome": "📌 AN2 | ENG | Planejamento de Início de Obra",
+   "de": "2028-09-12",
+   "para": "2028-12-13"
+  },
+  {
+   "id": "86aha2amz",
+   "lista": "EP | Al Nasser 2",
+   "nome": "📌 AN2 | ENG | Início de Obra",
+   "de": "2028-09-13",
+   "para": "2028-12-14"
+  },
+  {
+   "id": "86aha2arb",
+   "lista": "EP | Al Nasser 2",
+   "nome": "📌 AN2 | JUR | Comissão de Representantes",
+   "de": "2028-10-11",
+   "para": "2029-01-11"
+  },
+  {
+   "id": "86ad27269",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | ENG | Planejamento de Início de Obra",
+   "de": "2028-06-09",
+   "para": "2029-02-08"
+  },
+  {
+   "id": "86ad2725t",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | ARQ | Reunião Start de Obra",
+   "de": "2028-06-16",
+   "para": "2029-02-15"
+  },
+  {
+   "id": "86ad270c4",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | ENG | Início de Obra",
+   "de": "2028-06-16",
+   "para": "2029-02-15"
+  },
+  {
+   "id": "86ad2728r",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | JUR | Comissão de Representantes",
+   "de": "2028-07-17",
+   "para": "2029-03-16"
+  },
+  {
+   "id": "86a57d3hd",
+   "lista": "LAN | Flow (Matsu II)",
+   "nome": "📌 FLO | PRO | Montagem de Áreas Comuns",
+   "de": "2029-06-12",
+   "para": "2029-08-16"
+  },
+  {
+   "id": "86a57d3hj",
+   "lista": "LAN | Flow (Matsu II)",
+   "nome": "📌 FLO | ENG | Emissão de CVCO",
+   "de": "2029-06-13",
+   "para": "2029-08-17"
+  },
+  {
+   "id": "86a57d3h8",
+   "lista": "LAN | Flow (Matsu II)",
+   "nome": "📌 FLO | ENG | Término de Obra",
+   "de": "2029-06-13",
+   "para": "2029-08-17"
+  },
+  {
+   "id": "86a57d3jd",
+   "lista": "LAN | Flow (Matsu II)",
+   "nome": "📌 FLO | CEF | Liberação obra CEF 98%",
+   "de": "2029-07-05",
+   "para": "2029-09-10"
+  },
+  {
+   "id": "86a57d3hr",
+   "lista": "LAN | Flow (Matsu II)",
+   "nome": "📌 FLO | LEG | Registro de CVCO",
+   "de": "2029-08-01",
+   "para": "2029-10-05"
+  },
+  {
+   "id": "86a59nhhw",
+   "lista": "LAN | Flow (Matsu II)",
+   "nome": "📌 FLO | CEF | Liberação obra CEF 100%",
+   "de": "2029-08-23",
+   "para": "2029-10-29"
+  },
+  {
+   "id": "86af97rzu",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | ENG | Término de Obra",
+   "de": "2029-07-13",
+   "para": "2029-11-14"
+  },
+  {
+   "id": "86af97t10",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | ENG | Emissão de CVCO",
+   "de": "2029-08-13",
+   "para": "2029-12-13"
+  },
+  {
+   "id": "86af97t0c",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | PRO | Montagem de Áreas Comuns",
+   "de": "2029-08-13",
+   "para": "2029-12-13"
+  },
+  {
+   "id": "86a52bmvz",
+   "lista": "ALV | Alba (Tanguá)",
+   "nome": "📌 ALB | ENG | Término de Obra",
+   "de": "2029-09-16",
+   "para": "2029-12-17"
+  },
+  {
+   "id": "86af97t1k",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | CEF | Liberação Obra CEF 98%",
+   "de": "2029-09-04",
+   "para": "2030-01-04"
+  },
+  {
+   "id": "86a52bmw3",
+   "lista": "ALV | Alba (Tanguá)",
+   "nome": "📌 ALB | PRO | Montagem de Áreas Comuns",
+   "de": "2029-10-16",
+   "para": "2030-01-15"
+  },
+  {
+   "id": "86a52bmw5",
+   "lista": "ALV | Alba (Tanguá)",
+   "nome": "📌 ALB | ENG | Emissão de CVCO",
+   "de": "2029-10-17",
+   "para": "2030-01-16"
+  },
+  {
+   "id": "86a57d3jj",
+   "lista": "LAN | Flow (Matsu II)",
+   "nome": "📌 FLO | MKT | Evento de entrega",
+   "de": "2029-11-13",
+   "para": "2030-01-17"
+  },
+  {
+   "id": "86af97t24",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | LEG | Registro de CVCO",
+   "de": "2029-10-01",
+   "para": "2030-01-31"
+  },
+  {
+   "id": "86a52bmwf",
+   "lista": "ALV | Alba (Tanguá)",
+   "nome": "📌 ALB | CEF | Liberação Obra CEF 98%",
+   "de": "2029-11-07",
+   "para": "2030-02-06"
+  },
+  {
+   "id": "86af97t5f",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | MKT | Evento de Entrega",
+   "de": "2029-10-15",
+   "para": "2030-02-14"
+  },
+  {
+   "id": "86af97t67",
+   "lista": "ALV | Zaya (Aura/Alta Tensão)",
+   "nome": "📌 ZAY | CEF | Liberação Obra CEF 100%",
+   "de": "2029-10-23",
+   "para": "2030-02-22"
+  },
+  {
+   "id": "86a52bmwk",
+   "lista": "ALV | Alba (Tanguá)",
+   "nome": "📌 ALB | LEG | Registro de CVCO",
+   "de": "2029-12-05",
+   "para": "2030-03-06"
+  },
+  {
+   "id": "86ajqkg39",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | ENG | Emissão de CVCO",
+   "de": "2029-10-12",
+   "para": "2030-03-14"
+  },
+  {
+   "id": "86ajqkg2j",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | ENG | Término de Obra",
+   "de": "2029-10-12",
+   "para": "2030-03-14"
+  },
+  {
+   "id": "86ajp449e",
+   "lista": "EP | Fundação",
+   "nome": "📌 FUN | ENG | Emissão de CVCO",
+   "de": "2029-12-17",
+   "para": "2030-03-18"
+  },
+  {
+   "id": "86ajp4493",
+   "lista": "EP | Fundação",
+   "nome": "📌 FUN | ENG | Término de Obra",
+   "de": "2029-12-17",
+   "para": "2030-03-18"
+  },
+  {
+   "id": "86a52bmxr",
+   "lista": "ALV | Alba (Tanguá)",
+   "nome": "📌 ALB | MKT | Evento de Entrega",
+   "de": "2029-12-18",
+   "para": "2030-03-19"
+  },
+  {
+   "id": "86a52bmxx",
+   "lista": "ALV | Alba (Tanguá)",
+   "nome": "📌 ALB | CEF | Liberação Obra CEF 100%",
+   "de": "2029-12-26",
+   "para": "2030-03-27"
+  },
+  {
+   "id": "86ajqkg3k",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | CEF | Liberação Obra CEF 98%",
+   "de": "2029-11-05",
+   "para": "2030-04-05"
+  },
+  {
+   "id": "86ajp449j",
+   "lista": "EP | Fundação",
+   "nome": "📌 FUN | CEF | Liberação Obra CEF 98%",
+   "de": "2030-01-08",
+   "para": "2030-04-09"
+  },
+  {
+   "id": "86ajqkg33",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | PRO | Montagem de Áreas Comuns",
+   "de": "2029-11-13",
+   "para": "2030-04-15"
+  },
+  {
+   "id": "86ajp449b",
+   "lista": "EP | Fundação",
+   "nome": "📌 FUN | PRO | Montagem de Áreas Comuns",
+   "de": "2030-01-14",
+   "para": "2030-04-15"
+  },
+  {
+   "id": "86ajqkg3m",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | LEG | Registro de CVCO",
+   "de": "2029-11-30",
+   "para": "2030-05-02"
+  },
+  {
+   "id": "86ajp449p",
+   "lista": "EP | Fundação",
+   "nome": "📌 FUN | LEG | Registro de CVCO",
+   "de": "2030-02-04",
+   "para": "2030-05-06"
+  },
+  {
+   "id": "86ajqkg4a",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | CEF | Liberação Obra CEF 100%",
+   "de": "2029-12-24",
+   "para": "2030-05-24"
+  },
+  {
+   "id": "86ajp44a6",
+   "lista": "EP | Fundação",
+   "nome": "📌 FUN | CEF | Liberação Obra CEF 100%",
+   "de": "2030-02-26",
+   "para": "2030-05-28"
+  },
+  {
+   "id": "86ajqkg45",
+   "lista": "EP | Solari (Arena)",
+   "nome": "📌 SOL | MKT | Evento de Entrega",
+   "de": "2030-01-15",
+   "para": "2030-06-17"
+  },
+  {
+   "id": "86ajp449z",
+   "lista": "EP | Fundação",
+   "nome": "📌 FUN | MKT | Evento de Entrega",
+   "de": "2030-03-19",
+   "para": "2030-06-18"
+  },
+  {
+   "id": "86agx7e8f",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | ENG | Término de Obra",
+   "de": "2030-03-18",
+   "para": "2030-06-18"
+  },
+  {
+   "id": "86ajwk3q0",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | LEG | Licenciamento Ambiental LO",
+   "de": "2030-01-14",
+   "para": "2030-07-16"
+  },
+  {
+   "id": "86ajvae9b",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | ENG | Emissão de CVCO",
+   "de": "2030-01-15",
+   "para": "2030-07-17"
+  },
+  {
+   "id": "86ajvae8a",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | ENG | Término de Obra",
+   "de": "2030-01-15",
+   "para": "2030-07-17"
+  },
+  {
+   "id": "86agx7eb4",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | ENG | Emissão de CVCO",
+   "de": "2030-04-16",
+   "para": "2030-07-17"
+  },
+  {
+   "id": "86agx7eab",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | PRO | Montagem de Áreas Comuns",
+   "de": "2030-04-16",
+   "para": "2030-07-17"
+  },
+  {
+   "id": "86ajvaea8",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | CEF | Liberação Obra CEF 98%",
+   "de": "2030-02-06",
+   "para": "2030-08-08"
+  },
+  {
+   "id": "86agx7ebb",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | CEF | Liberação Obra CEF 98%",
+   "de": "2030-05-08",
+   "para": "2030-08-08"
+  },
+  {
+   "id": "86ajvae99",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | PRO | Montagem de Áreas Comuns",
+   "de": "2030-02-12",
+   "para": "2030-08-14"
+  },
+  {
+   "id": "86ajvaeaa",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | LEG | Registro de CVCO",
+   "de": "2030-03-05",
+   "para": "2030-09-04"
+  },
+  {
+   "id": "86agx7ebw",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | LEG | Registro de CVCO",
+   "de": "2030-06-04",
+   "para": "2030-09-04"
+  },
+  {
+   "id": "17tpepcex5z",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | ENG | Emissão de CVCO",
+   "de": "2030-04-14",
+   "para": "2030-09-12"
+  },
+  {
+   "id": "17tpepcex5v",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | ENG | Término de Obra",
+   "de": "2030-04-14",
+   "para": "2030-09-12"
+  },
+  {
+   "id": "86agx7edj",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | MKT | Evento de Entrega",
+   "de": "2030-06-17",
+   "para": "2030-09-17"
+  },
+  {
+   "id": "86ajvaec9",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | CEF | Liberação Obra CEF 100%",
+   "de": "2030-03-27",
+   "para": "2030-09-26"
+  },
+  {
+   "id": "86agx7eea",
+   "lista": "EP | Al Nasser 1",
+   "nome": "📌 AN1 | CEF | Liberação Obra CEF 100%",
+   "de": "2030-06-26",
+   "para": "2030-09-26"
+  },
+  {
+   "id": "17tpepcex62",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | CEF | Liberação Obra CEF 98%",
+   "de": "2030-05-07",
+   "para": "2030-10-04"
+  },
+  {
+   "id": "17tpepcex5x",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | PRO | Montagem de Áreas Comuns",
+   "de": "2030-05-14",
+   "para": "2030-10-11"
+  },
+  {
+   "id": "86ajvaec2",
+   "lista": "EP | Zago",
+   "nome": "📌 ZAG | MKT | Evento de Entrega",
+   "de": "2030-04-15",
+   "para": "2030-10-15"
+  },
+  {
+   "id": "17tpepcex65",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | LEG | Registro de CVCO",
+   "de": "2030-06-03",
+   "para": "2030-10-31"
+  },
+  {
+   "id": "17tpepcex66",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | MKT | Evento de Entrega",
+   "de": "2030-06-14",
+   "para": "2030-11-13"
+  },
+  {
+   "id": "17tpepcex6b",
+   "lista": "EP | Rafitec ",
+   "nome": "📌 RAF | CEF | Liberação Obra CEF 100%",
+   "de": "2030-06-25",
+   "para": "2030-11-22"
+  },
+  {
+   "id": "86aha2atx",
+   "lista": "EP | Al Nasser 2",
+   "nome": "📌 AN2 | ENG | Término de Obra",
+   "de": "2030-09-16",
+   "para": "2030-12-17"
+  },
+  {
+   "id": "86aha2aw4",
+   "lista": "EP | Al Nasser 2",
+   "nome": "📌 AN2 | ENG | Emissão de CVCO",
+   "de": "2030-10-15",
+   "para": "2031-01-15"
+  },
+  {
+   "id": "86aha2av9",
+   "lista": "EP | Al Nasser 2",
+   "nome": "📌 AN2 | PRO | Montagem de Áreas Comuns",
+   "de": "2030-10-15",
+   "para": "2031-01-15"
+  },
+  {
+   "id": "86ad270da",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | ENG | Emissão de CVCO",
+   "de": "2030-05-16",
+   "para": "2031-01-15"
+  },
+  {
+   "id": "86ad270ce",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | ENG | Término de Obra",
+   "de": "2030-05-16",
+   "para": "2031-01-15"
+  },
+  {
+   "id": "86aha2axc",
+   "lista": "EP | Al Nasser 2",
+   "nome": "📌 AN2 | CEF | Liberação Obra CEF 98%",
+   "de": "2030-11-06",
+   "para": "2031-02-06"
+  },
+  {
+   "id": "86ad270dp",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | CEF | Liberação Obra CEF 98%",
+   "de": "2030-06-07",
+   "para": "2031-02-06"
+  },
+  {
+   "id": "86ad270cz",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | PRO | Montagem de Áreas Comuns",
+   "de": "2030-06-15",
+   "para": "2031-02-14"
+  },
+  {
+   "id": "86aha2axm",
+   "lista": "EP | Al Nasser 2",
+   "nome": "📌 AN2 | LEG | Registro de CVCO",
+   "de": "2030-12-03",
+   "para": "2031-03-05"
+  },
+  {
+   "id": "86ad270e8",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | LEG | Registro de CVCO",
+   "de": "2030-07-04",
+   "para": "2031-03-05"
+  },
+  {
+   "id": "86aha2ayj",
+   "lista": "EP | Al Nasser 2",
+   "nome": "📌 AN2 | MKT | Evento de Entrega",
+   "de": "2030-12-16",
+   "para": "2031-03-18"
+  },
+  {
+   "id": "86aha2az1",
+   "lista": "EP | Al Nasser 2",
+   "nome": "📌 AN2 | CEF | Liberação Obra CEF 100%",
+   "de": "2030-12-25",
+   "para": "2031-03-27"
+  },
+  {
+   "id": "86ad270h1",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | CEF | Liberação Obra CEF 100%",
+   "de": "2030-07-26",
+   "para": "2031-03-27"
+  },
+  {
+   "id": "86ad270gn",
+   "lista": "ALV | Vert (Follador)",
+   "nome": "📌 VER | MKT | Evento de Entrega",
+   "de": "2030-08-15",
+   "para": "2031-04-16"
+  }
+ ]
+}
