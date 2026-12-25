@@ -130,13 +130,23 @@ export function validarPerfil(b) {
   return { nome, cargo: String(b.cargo || "").trim().slice(0, 80) || null, cor, foto };
 }
 export async function perfil(db, email) {
-  return db.prepare("SELECT email, nome, cargo, cor, foto, criado_em, atualizado_em FROM usuarios WHERE email = ?").bind(email).first();
+  return db.prepare("SELECT email, nome, cargo, cor, foto, tema, criado_em, atualizado_em FROM usuarios WHERE email = ?").bind(email).first();
 }
 export async function salvarPerfil(db, email, p) {
   await db.prepare(`INSERT INTO usuarios (email, nome, cargo, cor, foto, criado_em, atualizado_em) VALUES (?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(email) DO UPDATE SET nome = excluded.nome, cargo = excluded.cargo, cor = excluded.cor, foto = excluded.foto, atualizado_em = excluded.atualizado_em`)
     .bind(email, p.nome, p.cargo, p.cor, p.foto, ...Array(2).fill(agora())).run();
   return perfil(db, email);
+}
+/* tema do usuário: cor de destaque (hex) e modo claro/escuro/automático; só grava se o perfil já existir */
+export function validarTema(b) {
+  const acento = b && /^#[0-9a-f]{6}$/i.test(b.acento || "") ? b.acento.toUpperCase() : null;
+  const modo = ["claro", "escuro", "auto"].includes(b?.modo) ? b.modo : "auto";
+  return acento ? { acento, modo } : { erro: "cor inválida" };
+}
+export async function salvarTema(db, email, t) {
+  await db.prepare("UPDATE usuarios SET tema = ? WHERE email = ?").bind(JSON.stringify(t), email).run();
+  return t;
 }
 export async function usuarios(db) {
   const { results } = await db.prepare("SELECT email, nome, cargo, cor, foto, admin, criado_em FROM usuarios ORDER BY nome").all();
@@ -391,6 +401,11 @@ export function validarEdicao(b) {
     if (op.valor !== null && op.valor !== undefined && JSON.stringify(op.valor).length > 4000) return { erro: "valor grande demais" };
     return { lista, tarefa, base, op: { tipo: "campo", campo, valor: op.valor ?? null } };
   }
+  if (op.tipo === "pai") {
+    const pai = String(op.pai || "");
+    if (!/^[a-z0-9]+$/.test(pai) || pai === tarefa) return { erro: "tarefa mãe inválida" };
+    return { lista, tarefa, base, op: { tipo: "pai", pai } };
+  }
   return { erro: "tipo de edição desconhecido" };
 }
 
@@ -444,7 +459,7 @@ export async function aplicarEdicao(env, v, email, { cliente, db = env.DB } = {}
   const cu = cliente, op = v.op;
   const t = await cu.get(`/task/${v.tarefa}`);
   if (String(t.list?.id || "") !== v.lista) return { status: 400, erro: "tarefa fora deste cronograma" };
-  if ((op.tipo === "status" || op.tipo === "campo") && String(t.date_updated || "") !== v.base)
+  if ((op.tipo === "status" || op.tipo === "campo" || op.tipo === "pai") && String(t.date_updated || "") !== v.base)
     return { status: 409, erro: "alguém alterou esta tarefa no ClickUp depois da sua leitura; atualize e tente de novo", tarefa: tarefaApp(t) };
 
   let reg, gravar, conferir;
@@ -465,6 +480,14 @@ export async function aplicarEdicao(env, v, email, { cliente, db = env.DB } = {}
     reg = { campo: "responsavel", antes: (t.assignees || []).map(a => a.username || a.email).join(", "), depois: (op.acao === "add" ? "+ " : "− ") + nome };
     gravar = () => (tem(t) === (op.acao === "add") ? null : cu.put(`/task/${v.tarefa}`, { assignees: { [op.acao]: [op.id] } }));
     conferir = x => tem(x) === (op.acao === "add");
+  } else if (op.tipo === "pai") {
+    /* tornar subtarefa de outra tarefa do mesmo cronograma (o ClickUp não permite o caminho inverso pela API) */
+    const p = await cu.get(`/task/${op.pai}`);
+    if (String(p.list?.id || "") !== v.lista) return { status: 400, erro: "a nova tarefa mãe é de outro cronograma" };
+    for (let x = p, n = 0; x?.parent && n < 8; n++) { if (x.parent === v.tarefa) return { status: 400, erro: "a nova tarefa mãe é subtarefa desta tarefa" }; x = await cu.get(`/task/${x.parent}`); }
+    reg = { campo: "pai", antes: t.parent || "", depois: op.pai };
+    gravar = () => (t.parent === op.pai ? null : cu.put(`/task/${v.tarefa}`, { parent: op.pai }));
+    conferir = x => String(x.parent || "") === op.pai;
   } else if (op.tipo === "status") {
     const statuses = ((await cu.get(`/list/${v.lista}`)).statuses || []).map(s => s.status);
     const nome = statuses.find(s => s.toLowerCase() === op.nome.toLowerCase());
