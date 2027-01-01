@@ -3,6 +3,7 @@
 import { esc, tip, avatar, br } from "./campos.js";
 import { metaDe, renderTrilho, aplicarFixa, atualizarGaveta, marcarGaveta, ligarBusca, ligarCalendario, LOGO } from "./estrutura.js";
 import { renderLista, configPadrao } from "./lista.js";
+import { moverAbas } from "./vidro.js";
 import { abrirDetalhe, fecharDetalhe } from "./detalhe.js";
 import { renderGantt, configGantt, rascunhoAtivo, descartarRascunho, nPendentes, invalidarCalculo } from "./cronograma.js";
 import { renderQuadro, configQuadro } from "./quadro.js";
@@ -13,6 +14,7 @@ import { paginaInicio, lerLinks } from "./home.js";
 import { paginaConfig } from "./config.js";
 import { ligarNotificacoes, atualizarNotificacoes } from "./notificacoes.js";
 import { faixaRascunho, ligarFaixa } from "./rascunho.js";
+import { ic } from "./icones.js";
 
 const $ = s => document.querySelector(s);
 export const S = { gEditando: false, eu: null, usuarios: [], est: null, emp: [], lista: null, vis: [], visAtual: "padrao", cfg: null, cfgBase: null, tarefa: null };
@@ -176,22 +178,22 @@ function renderTopo() {
   const d = S.lista; if (!d) return;
   const mod = modificada(), vAtual = S.vis.find(x => String(x.id) === S.visAtual);
   const meta = d.info.grupo === "Testes" || d.info.rascunho ? null : metaDe(d.lista), co = d.info.empresa === "gadens" ? "gadens" : "makeit";
-  const local = meta ? [meta.cidade && meta.bairro ? `${meta.cidade} – ${meta.bairro}` : meta.cidade, meta.linha, meta.uh ? meta.uh + " UH" : null].filter(Boolean) : [];
+  const local = meta ? [meta.cidade && meta.bairro ? `${meta.cidade}, ${meta.bairro}` : meta.cidade, meta.linha, meta.uh ? meta.uh + " unidades" : null].filter(Boolean) : [];
   const aba = (id, nome, ico, extra = "") => `<button class="aba" role="tab" data-v="${id}" aria-selected="${S.visAtual === id}"${extra}>${ico}${nome}${S.visAtual === id && mod ? '<i class="mod"></i>' : ""}</button>`;
   $("#topo").innerHTML = `
     <div class="tb-2">
-      <img class="emp-logo" src="${LOGO[co]}" alt="${co === "gadens" ? "Gadens" : "Make It"}">
+      <span class="emp-ic" data-tip="Cronograma">${ic("cronogramaEmp")}</span><img class="emp-logo" src="${LOGO[co]}" alt="${co === "gadens" ? "Gadens" : "Make It"}">
       <h1>${esc(meta?.nome || d.lista.curto)}</h1>
       ${local.length ? `<span class="emp-meta">${local.map(esc).join('<i>|</i>')}</span>` : d.info.empresa === "teste" || !meta ? `<span class="emp-meta">${esc(d.info.grupo)} · ${esc(d.info.pasta)}</span>` : ""}
       ${meta?.fase ? `<span class="emp-fase" data-tip="Fase no Painel de Controle">${esc(meta.faseNome || meta.fase)}</span>` : ""}
       <span class="sp"></span>
-      <a class="btn icon" href="${CLICKUP(esc(d.lista.id))}" target="_blank" rel="noopener" data-tip="Abrir este cronograma no ClickUp" aria-label="Abrir no ClickUp"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8.5 8.5M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg></a>
+      <a class="cu-link lgb" href="${CLICKUP(esc(d.lista.id))}" target="_blank" rel="noopener" data-tip="Abrir este cronograma no ClickUp" aria-label="Abrir no ClickUp">${ic("clickup")}${ic("abrir")}</a>
     </div>
     <nav class="abas" role="tablist">
       ${aba("relatorios", "Relatórios", ICO_V.relatorios)}<span class="aba-sep"></span>
       ${aba("padrao", "Lista", ICO_V.lista)}${aba("gantt", "Gantt", ICO_V.gantt)}${aba("quadro", "Quadro", ICO_V.quadro)}${aba("vinculos", "Vínculos", ICO_V.vinculos)}
       ${S.vis.map(v => aba(String(v.id), esc(v.nome), ICO_V[v.tipo] || ICO_V.lista, ` data-tip="${tip("Criada por " + (nomeDe(v.criado_por)), v.atualizado_por && v.atualizado_em !== v.criado_em ? "Alterada por " + nomeDe(v.atualizado_por) + " em " + br(v.atualizado_em.slice(0, 10)) : "")}"`)).join("")}
-      <span class="aba-sep"></span><button class="aba mais" id="novaVis">+ Visualização</button>
+      <span class="aba-sep"></span><button class="aba mais" id="novaVis">+ Visualização</button><i class="aba-ind" aria-hidden="true"></i>
       ${mod ? `<span class="aba-acts">${vAtual ? `<button class="btn" id="salvar">Salvar para todos</button>` : ""}<button class="btn primary" id="salvarNova">Salvar como nova visualização</button><button class="btn" id="descartar">Descartar</button></span>`
         : vAtual ? `<span class="aba-acts"><button class="btn icon" id="exclVis" data-tip="Excluir esta visualização">🗑</button></span>` : ""}
     </nav>${faixaRascunho()}`;
@@ -206,7 +208,7 @@ function renderTopo() {
   $("#salvarNova")?.addEventListener("click", () => salvarVisualizacao(true));
   $("#descartar")?.addEventListener("click", () => { S.cfg = JSON.parse(S.cfgBase); mudouConfig(); });
   $("#exclVis")?.addEventListener("click", excluirVisualizacao);
-  pintarAtualizar();
+  pintarAtualizar(); moverAbas();
 }
 async function novaVisualizacao(tipo) {
   const nome = prompt("Nome da nova visualização (fica visível para toda a equipe):", VISOES[tipo].nome); if (!nome) return;
@@ -220,11 +222,9 @@ async function novaVisualizacao(tipo) {
 /* abas fixas que não são visualizações salvas */
 const FIXAS = { relatorios: () => renderRelatorios() };
 const ICO_V = {
-  lista: '<svg viewBox="0 0 16 16" class="iv"><path d="M3 4h10M3 8h10M3 12h7"/></svg>',
-  gantt: '<svg viewBox="0 0 16 16" class="iv"><path d="M3 4h5M5.5 8h6M8 12h5"/></svg>',
-  quadro: '<svg viewBox="0 0 16 16" class="iv"><rect x="2.5" y="3" width="3.2" height="10" rx="1"/><rect x="7.4" y="3" width="3.2" height="7" rx="1"/><rect x="12.3" y="3" width="1.2" height="4" rx=".6"/></svg>',
-  vinculos: '<svg viewBox="0 0 16 16" class="iv"><circle cx="4" cy="4" r="1.8"/><circle cx="12" cy="8" r="1.8"/><circle cx="4" cy="12" r="1.8"/><path d="M5.6 4.8 10.3 7.2M5.6 11.2l4.7-2.4"/></svg>',
-  relatorios: '<svg viewBox="0 0 16 16" class="iv"><path d="M4 2.5h5.5L12.5 5.5V13a.5.5 0 0 1-.5.5H4a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5z"/><path d="M6 8h4.5M6 10.5h4.5"/></svg>',
+  lista: `<span class="iv">${ic("tabLista")}</span>`, gantt: `<span class="iv">${ic("tabGantt")}</span>`,
+  quadro: `<span class="iv">${ic("tabQuadro")}</span>`, vinculos: `<span class="iv">${ic("tabVinc")}</span>`,
+  relatorios: `<span class="iv">${ic("tabRel")}</span>`,
 };
 export const nomeDe = email => S.usuarios.find(u => u.email === email)?.nome || (email || "").split("@")[0] || "—";
 
@@ -237,7 +237,7 @@ function marcarAmbiente(amb) {
   document.documentElement.classList.add("amb-teste"); document.title = "[TESTE] " + document.title;
   document.querySelector(".bot-l")?.insertAdjacentHTML("beforeend", `<span class="amb-tag" data-tip="Cópia para testar mudanças antes de publicar. O que você fizer aqui não muda o aplicativo oficial nem envia desvios ao ClickUp.">AMBIENTE DE TESTES</span>`);
 }
-function renderEu() { $("#eu").innerHTML = `${avatar(eu())}<b>${esc(eu().nome)}</b>`; }
+function renderEu() { $("#eu").innerHTML = `<b>${esc(eu().nome)}</b><span class="eu-av">${avatar(eu())}<i class="online"></i></span>`; }
 export function editarPerfil(primeira) {
   const p = S.eu.perfil || {}; let foto = p.foto || null, cor = p.cor || CORES[0];
   const sugestao = S.eu.email.split("@")[0].split(/[._-]/).filter(Boolean).map(x => x[0].toUpperCase() + x.slice(1)).join(" ");
@@ -287,7 +287,39 @@ $("#atualizar").onclick = async () => {
     else { S.emp = await api("/empreendimentos?fresco=1").catch(() => S.emp); renderPagina(sec, partes().slice(1)); toast("Atualizado."); }
   } finally { setTimeout(() => b.classList.remove("girando"), 500); }
 };
-$("#tema").onclick = () => { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; try { localStorage.setItem("dash-tema", t); } catch {} };
+/* ---------- tema do usuário: cor de destaque + claro/escuro/automático, salvo no perfil (e numa cópia local) ---------- */
+export const ACENTOS = [["#4F2FE5", "Violeta"], ["#7F56D9", "Lilás"], ["#6172F3", "Índigo"], ["#2E90FA", "Azul"], ["#0BA5EC", "Céu"], ["#15B79E", "Verde-água"],
+  ["#66C61C", "Verde"], ["#EF6820", "Laranja"], ["#EE46BC", "Rosa"], ["#F04438", "Vermelho"], ["#667085", "Grafite"]];
+const temaPadrao = () => ({ acento: ACENTOS[0][0], modo: "auto" });
+function aplicarTema(t, gravar) {
+  t = { ...temaPadrao(), ...(t || {}) };
+  const d = document.documentElement, escuro = t.modo === "escuro" || (t.modo === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+  d.dataset.theme = escuro ? "dark" : "light"; d.style.setProperty("--acc", t.acento);
+  try { localStorage.setItem("app-tema", JSON.stringify(t)); if (t.modo === "auto") localStorage.removeItem("dash-tema"); else localStorage.setItem("dash-tema", d.dataset.theme); } catch {}
+  $("#regFrame")?.contentWindow?.postMessage({ gpi: "tema", tema: d.dataset.theme }, location.origin);
+  if (gravar) { clearTimeout(aplicarTema.t); aplicarTema.t = setTimeout(() => api("/perfil/tema", { method: "PUT", body: JSON.stringify(t) }).catch(e => toast("Tema não salvo no perfil: " + e.message)), 600); }
+  return t;
+}
+const temaAtual = () => { try { return JSON.parse(localStorage.getItem("app-tema")) || temaPadrao(); } catch { return temaPadrao(); } };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (temaAtual().modo === "auto") aplicarTema(temaAtual()); });
+$("#tema").onclick = ev => {
+  if ($("#menu.tema-pop")) return fecharMenu();
+  const desenha = mn => {
+    const t = temaAtual();
+    mn.innerHTML = `<h5>Aparência</h5><div class="seg tema-modo">${[["claro", "Claro"], ["escuro", "Escuro"], ["auto", "Automático"]].map(([k, n]) => `<button data-modo="${k}" aria-pressed="${t.modo === k}">${n}</button>`).join("")}</div>
+      <h5>Cor de destaque</h5><div class="tema-cores">${ACENTOS.map(([c, n]) => `<button style="--c:${c}" data-acento="${c}" aria-pressed="${t.acento === c}" aria-label="${n}" data-tip="${n}"></button>`).join("")}
+      <label class="tema-livre" data-tip="Outra cor" style="--c:${ACENTOS.some(([c]) => c === t.acento) ? "transparent" : t.acento}" aria-pressed="${!ACENTOS.some(([c]) => c === t.acento)}">${ic("mais")}<input type="color" value="${t.acento.toLowerCase()}" aria-label="Escolher outra cor"></label></div>
+      <p class="cap">A cor das empresas continua só nos logos e nos ícones de empreendimento.</p>`;
+    mn.querySelectorAll("[data-modo]").forEach(b => b.onclick = () => { aplicarTema({ ...temaAtual(), modo: b.dataset.modo }, true); desenha(mn); });
+    mn.querySelectorAll("[data-acento]").forEach(b => b.onclick = () => { aplicarTema({ ...temaAtual(), acento: b.dataset.acento }, true); desenha(mn); });
+    const cor = mn.querySelector("input[type=color]");
+    cor.oninput = () => aplicarTema({ ...temaAtual(), acento: cor.value.toUpperCase() }, true);
+    cor.onchange = () => desenha(mn);
+  };
+  const m = menu(ev.currentTarget, "", desenha); m.classList.add("tema-pop");
+  const r = ev.currentTarget.getBoundingClientRect();
+  m.style.top = Math.max(8, r.top - m.offsetHeight - 8) + "px"; m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 12)) + "px";
+};
 $("#fixar").onclick = () => aplicarFixa(!document.documentElement.classList.contains("fixa"));
 
 /* ---------- páginas fora dos cronogramas ---------- */
@@ -309,12 +341,14 @@ function paginaRegistro([co, lista, etapa]) {
   $("#conteudo").innerHTML = `<iframe id="regFrame" class="reg-frame" title="Registro de Desvios" src="/registro?${q}"></iframe>`;
 }
 /* ---------- início ---------- */
+document.querySelectorAll("[data-ic]").forEach(e => e.insertAdjacentHTML("afterbegin", ic(e.dataset.ic)));
 $("#eu").onclick = () => editarPerfil(false);
 (async () => {
   try { [S.eu, S.usuarios, S.est] = await Promise.all([api("/perfil"), api("/usuarios"), api("/estrutura")]); }
   catch (e) { $("#conteudo").innerHTML = `<p class="msg err" style="margin:22px">${e.status === 401 ? "Acesso não autorizado: entre pelo Cloudflare Access com um e-mail autorizado." : "Não foi possível abrir o aplicativo: " + esc(e.message)}</p>`; return; }
   S.emp = await api("/empreendimentos").catch(() => []);
-  S.eu.admin = !!S.eu.admin; renderEu(); marcarAmbiente(S.eu.ambiente); aplicarFixa(); ligarBusca(); ligarCalendario(); ligarNotificacoes();
+  S.eu.admin = !!S.eu.admin; renderEu();
+  if (S.eu.perfil?.tema) { try { aplicarTema(JSON.parse(S.eu.perfil.tema)); } catch {} } marcarAmbiente(S.eu.ambiente); aplicarFixa(); ligarBusca(); ligarCalendario(); ligarNotificacoes();
   lerLinks().then(() => atualizarGaveta());
   if (!S.eu.perfil) editarPerfil(true);
   aplicarRota();

@@ -58,7 +58,7 @@ export function descartarRascunho() { R.datas.clear(); R.pred.clear(); R.status.
 const guardaPasso = () => { R.pilha.push({ datas: new Map(R.datas), pred: new Map(R.pred), status: new Map(R.status), dur: new Map(R.dur) }); if (R.pilha.length > 50) R.pilha.shift(); };
 function desfazer() { const p = R.pilha.pop(); if (!p) return; Object.assign(R, p); CALC = null; renderGantt(); }
 
-const predTexto = t => (R.pred.has(t.id) ? R.pred.get(t.id) : t.campos[C.pred] || "");
+export const predTexto = t => (R.pred.has(t.id) ? R.pred.get(t.id) : t.campos[C.pred] || "");
 const durTexto = t => (R.dur.has(t.id) ? R.dur.get(t.id) : t.campos[C.duracao] || "");
 /* status com o rascunho aplicado */
 export function stDe(t) {
@@ -168,6 +168,7 @@ function escala(d0, d1, X, px, zoom, cal, H) {
 let primeiraVez = new Set();
 const semTabela = () => { try { return localStorage.getItem("gantt-sem-tabela") === "1"; } catch { return false; } };
 export function renderGantt() {
+  if (S.cfg?.tipo !== "gantt") { const f = FORA; FORA = null; f?.(); return; } // editor de datas aberto pela Lista ou pelo painel
   const m = S.lista.m, cfg = S.cfg, K = calcular(), px = ZOOM[cfg.zoom] || ZOOM.semana;
   const gravavel = !!S.lista.info.gravavel, editando = !!S.gEditando, tabela = !semTabela();
   const disp = new Map(colunasDisponiveis(m).map(c => [c.id, c]));
@@ -399,6 +400,8 @@ function menuStatus(t, ancora) {
 }
 
 /* ---------- vínculos ---------- */
+/* alteração de vínculo vinda de fora do Gantt (painel da tarefa): entra nas alterações pendentes, revisadas e gravadas pelo Gantt */
+export function vinculoPendente(id, fn) { guardaPasso(); editarPred(id, fn); CALC = null; }
 function editarPred(id, fn) {
   const m = S.lista.m, t = m.porId.get(id), vs = M.lerPredecessoras(predTexto(t)).vinculos;
   const novos = fn(vs);
@@ -423,7 +426,7 @@ function menuVinculo(m, sid, pid, tp, ev) {
     mn.querySelector("#vRemove").onclick = () => { fecharMenu(); ancora.remove(); guardaPasso(); editarPred(sid, vs => vs.filter(x => !(x.id === pid && x.tipo === tp))); CALC = null; toast("Vínculo removido."); renderGantt(); };
   });
 }
-const lerDef = txt => { const s = String(txt || "").trim(); if (!s || s === "0") return { n: 0, unidade: "corridos" }; const v = M.lerPredecessoras("x TI " + s); return v.erros.length || !v.vinculos.length ? null : v.vinculos[0].def; };
+export const lerDef = txt => { const s = String(txt || "").trim(); if (!s || s === "0") return { n: 0, unidade: "corridos" }; const v = M.lerPredecessoras("x TI " + s); return v.erros.length || !v.vinculos.length ? null : v.vinculos[0].def; };
 function criarVinculo(m, origem, ladoO, destino, ladoD) {
   if (origem === destino) return;
   const tipo = (ladoO === "T" ? "T" : "I") + (ladoD === "I" ? "I" : "T");
@@ -437,10 +440,22 @@ function criarVinculo(m, origem, ladoO, destino, ladoD) {
   renderGantt();
 }
 /* `a` depende (direta ou indiretamente) de `b`? */
-function dependeDe(m, a, b, vistos = new Set()) {
+export function dependeDe(m, a, b, vistos = new Set()) {
   if (a === b) return true; if (vistos.has(a)) return false; vistos.add(a);
   const t = m.porId.get(a); if (!t) return false;
   return M.lerPredecessoras(predTexto(t)).vinculos.some(v => dependeDe(m, v.id, b, vistos));
+}
+
+/* ---------- datas fora do Gantt (Lista e painel da tarefa) ----------
+   Só tarefas sem subtarefas e não concluídas. O mesmo editor do Gantt calcula a cascata dos vínculos;
+   em seguida abre a revisão para gravar no ClickUp (ou guardar como pendente). */
+let FORA = null;
+export const podeDatas = (t, m = S.lista.m) => !!S.lista?.info?.gravavel && !(m.filhos.get(t.id) || []).length && situacao(t, m) !== "concluida";
+export function editarDatas(id, ancora, foco) {
+  const m = S.lista.m, t = m.porId.get(id);
+  if (!t || !podeDatas(t, m)) return;
+  FORA = () => { if (nPendentes()) verAlteracoes(calcular(), true); };
+  editorTarefa(t, ancora, foco);
 }
 
 /* ---------- editor da tarefa: início, término e duração (com calendário) e vínculos ---------- */

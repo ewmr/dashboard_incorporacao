@@ -138,6 +138,10 @@ async function rotear(request, url, env, ctx, email) {
       return resp(await Rasc.descartar(env, mrasc[1], email));
     }
     if (m === "GET" && p === "/api/app/perfil") return resp({ email, perfil: await App.perfil(env.DB, email), admin: await G.ehAdmin(env, email), ambiente: env.AMBIENTE || "producao" });
+    if (m === "PUT" && p === "/api/app/perfil/tema") {
+      const t = App.validarTema(await request.json().catch(() => null));
+      return t.erro ? erro(400, t.erro) : resp({ tema: await App.salvarTema(env.DB, email, t) });
+    }
     if (m === "PUT" && p === "/api/app/perfil") {
       const v = App.validarPerfil(await request.json().catch(() => null));
       if (v.erro) return erro(400, v.erro);

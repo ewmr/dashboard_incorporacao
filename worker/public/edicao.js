@@ -53,6 +53,34 @@ export async function editar(t, op) {
 
 const atual = id => S.lista.m.porId.get(id);
 
+/** Edição em lote: a mesma alteração em várias tarefas, uma de cada vez (limite do ClickUp), redesenhando no fim.
+    `opDe(t)` devolve a operação para a tarefa ou null para pular. Devolve {ok, falhas}. */
+export async function editarVarios(ids, opDe, aoAndar) {
+  if (gravando) { toast("Aguarde a gravação anterior."); return null; }
+  gravando = true; document.documentElement.classList.add("gravando");
+  let ok = 0; const falhas = [];
+  try {
+    for (const [i, id] of ids.entries()) {
+      const t = atual(id), op = t && opDe(t);
+      if (!op) continue;
+      aoAndar?.(i + 1, ids.length);
+      try {
+        const r = await api("/edicao", { method: "POST", body: JSON.stringify({ lista: S.lista.lista.id, tarefa: t.id, base: t.atualizada, op }) });
+        const k = S.lista.tarefas.findIndex(x => x.id === r.tarefa.id); if (k >= 0) S.lista.tarefas[k] = r.tarefa; ok++;
+      } catch (e) {
+        if (e.dados?.tarefa) { const k = S.lista.tarefas.findIndex(x => x.id === e.dados.tarefa.id); if (k >= 0) S.lista.tarefas[k] = e.dados.tarefa; }
+        falhas.push({ nome: t.nome, erro: e.status === 409 ? "mudou no ClickUp depois da leitura" : e.message });
+      }
+      S.lista.m = modelo(S.lista); // as próximas operações enxergam o que já foi gravado
+    }
+  } finally {
+    gravando = false; document.documentElement.classList.remove("gravando");
+    S.lista.lidoEm = new Date().toISOString(); S.lista.m = modelo(S.lista); renderVisao();
+    if (S.tarefa) abrirDetalhe(S.tarefa, true);
+  }
+  return { ok, falhas };
+}
+
 /** Abre o editor certo para a coluna/propriedade, ancorado no elemento clicado. */
 export function abrirEditor(ancora, id, col) {
   const t = atual(id);
@@ -77,7 +105,7 @@ function menuStatus(ancora, t) {
 }
 
 /* ---------- listas de escolha múltipla (responsáveis, etiquetas) ---------- */
-function menuMultiplo(ancora, titulo, carregar, desenharItem, marcado, alternar) {
+export function menuMultiplo(ancora, titulo, carregar, desenharItem, marcado, alternar) {
   const mn = menu(ancora, `<h5>${esc(titulo)}</h5><p class="cap" style="padding:4px 8px">Carregando…</p>`);
   mn.classList.add("ed-multi");
   carregar().then(itens => {
@@ -177,7 +205,7 @@ function editorCampo(ancora, t, def) {
 
 /* rótulo legível do campo de uma alteração do histórico */
 export function nomeCampoHist(campo) {
-  const fixos = { ini: "Início", fim: "Término", predecessoras: "Predecessoras", status: "Status", duracao: "Duração", etiqueta: "Etiquetas", responsavel: "Responsáveis", comentario: "Comentário" };
+  const fixos = { pai: "Tarefa mãe", ini: "Início", fim: "Término", predecessoras: "Predecessoras", status: "Status", duracao: "Duração", etiqueta: "Etiquetas", responsavel: "Responsáveis", comentario: "Comentário" };
   if (fixos[campo]) return fixos[campo];
   if (campo.startsWith("c:")) return S.lista?.m.defs.get(campo.slice(2))?.nome || "Campo personalizado";
   return campo;
